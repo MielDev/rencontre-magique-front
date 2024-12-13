@@ -1,0 +1,48 @@
+<header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+
+        <a href="/" class="logo d-flex align-items-center me-auto">
+            <!-- Uncomment the line below if you also wish to use an image logo -->
+            <img src="favicon.png" alt="">
+            <h1 class="sitename ">Rencontre Magique</h1>
+            <span>.</span>
+        </a>
+
+        <i class="mobile-nav-toggle d-xl-none" [class]="isMobileMenuOpen ? 'bi bi-x' : 'bi bi-list'"
+            (click)="toggleMobileMenu()"></i>
+
+        <nav id="navmenu" class="navmenu" [ngClass]="{'navbar-mobile': isMobileMenuOpen}">
+            <ul>
+
+                <li>
+                    <div class="coins-container">
+                        <i class="fas fa-coins"></i>
+                        <span class="coins" style="color: white;">65 Coins</span>
+                    </div>
+                </li>
+
+                <li   ><button
+                    class="btn-getstarted" routerLink="/dashboard" style="color: white;" >Aceuill</button>
+            </li>
+
+                <li><button
+                        class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;" >Mon Profil</button>
+                </li>
+
+                <li ><button
+                        class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;" >Acheter des
+                        jetons</button>
+                    </li> 
+                    
+                  
+    
+
+                <li><button class="btn-getstarted active" (click)="onLogout()" style="text-decoration: none;">Déconnexion</button></li>
+                <br>
+
+            </ul>
+        </nav>
+
+    </div>
+    <div class="menu-overlay" (click)="toggleMobileMenu()"></div>
+</header>

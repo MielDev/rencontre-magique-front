@@ -1,0 +1,497 @@
+
+        :root {
+            --primary-color: #800020; 
+            --secondary-color: #fff0f3;
+            --text-color: #1c1e21;
+            --border-radius: 8px;
+            --accent-color: #e91e63;
+            --success-color: #4caf50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fff0f3;
+            color: #1c1e21;
+        }
+
+        .profile-container001 {
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .cover-photo {
+            height: 250px;
+            background-color: #cfd8dc;
+            border-radius: 8px;
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: flex-end;
+            margin-top: -60px;
+            padding: 0 20px;
+        }
+
+        .profile-photo {
+            width: 168px;
+            height: 168px;
+            border-radius: 50%;
+            border: 4px solid white;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #757575;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .profile-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-location {
+            color: #65676b;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .profile-card001 {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1c1e21;
+        }
+
+        .info-grid001 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item001 {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #fff0f3;
+            border-radius: 8px;
+        }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: #800020;
+        }
+
+        .info-content001 {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #65676b;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .about-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1c1e21;
+        }
+
+        .edit-button {
+            background: #fff0f3;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            color: #1c1e21;
+            float: right;
+        }
+
+        .edit-button:hover {
+            background: #e4e6e9;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .profile-photo {
+                margin-bottom: 15px;
+            }
+
+            .cover-photo {
+                height: 200px;
+            }
+
+            .edit-button {
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+        .profile-card001 {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1c1e21;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-grid001 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #65676b;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .birthday-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .birthday-container select,
+        .birthday-container input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .birthday-container input {
+            width: 80px;
+        }
+
+        .birthday-container select {
+            flex: 1;
+        }
+
+        .coins-card {
+            background: linear-gradient(135deg, #800020, var(--accent-color));
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .coins-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .coins-amount {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .recharge-button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .recharge-button:hover {
+            background: #45a049;
+        }
+
+        .promo-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #e91e63;
+            margin-bottom: 20px;
+        }
+
+        .promo-price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e91e63;
+            margin-bottom: 10px;
+        }
+
+        .promo-details {
+            color: #65676b;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .private-info {
+            color: #65676b;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .profile-photo {
+                margin-bottom: 15px;
+            }
+
+            .cover-photo {
+                height: 200px;
+            }
+
+            .birthday-container {
+                flex-direction: column;
+            }
+
+            .birthday-container input,
+            .birthday-container select {
+                width: 100%;
+            }
+
+            .coins-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .recharge-button {
+                width: 100%;
+            }
+        }
+
+  
+        
+        
+
+       
+        body {
+            font-family: 'Arial', sans-serif;
+            /* background-color: #f4f4f4; */
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: white;
+            width: 800px;
+            height: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .close-button {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close-button:hover {
+            color: #dc3545;
+        }
+        
+        .modal-body {
+            padding: 25px 20px;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        
+        .modal-footer {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .info-content001 {
+            justify-content: space-between; /* Assure une séparation maximale */
+            display: flex;
+            align-items: center;
+            gap: 16px; /* Espacement entre l'icône et le contenu */
+        }
+        
+        .edit-icon {
+            font-size: 16px;
+            margin-left: 40px; /* Ajustez cette valeur pour éloigner davantage l'icône */
+
+            color: #000000; /* Couleur de l'icône */
+            cursor: pointer; /* Indique que l'icône est cliquable */
+            transition: color 0.3s;
+        }
+        
+        .edit-icon:hover {
+            color: #808080; /* Couleur au survol */
+        }
+        

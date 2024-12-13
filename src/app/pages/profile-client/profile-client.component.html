@@ -1,0 +1,322 @@
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<br><br><br><br>
+
+<body>
+    <div class="profile-container001" *ngIf="clientLog">
+        <div class="cover-photo"></div>
+<br>
+        <div class="profile-header">
+            <div class="profile-photo" id="profilePhoto">
+                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Masculin' ? '/img/homme.com.png' : '/img/femme.png')"
+                    alt="Photo de profil">
+            </div>
+
+            <div class="profile-info">
+                <h1 class="profile-name">{{ clientLog.nom }} {{ clientLog.prenom }}</h1>
+                <div class="profile-location">
+                    <i class="fas fa-map-marker-alt"></i> {{ clientLog.ville }}
+                </div>
+            </div>
+        </div>
+        <div class="profile-card001">
+
+            <button class="edit-button" (click)="modifierClientLog(clientLog.id)">
+                <i class="fas fa-pencil-alt"></i> Modifier le profil
+            </button>
+            <h2 class="profile-section-title">À propos</h2>
+            <p class="about-text">Dites quelque chose sur vous </p>
+        </div>
+
+
+
+        <div class="profile-card001">
+            <h2 class="profile-section-title">Informations personnelles</h2>
+            <div class="info-grid001">
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="info-content001">
+
+                        <div>
+                            <div class="info-label">Je recherche</div>
+                            <div class="info-value">{{ clientLog.interresser_par }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon" ></i> -->
+                    </div>
+
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Statut</div>
+                            <div class="info-value">{{ clientLog.situation_matrimoniale }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Scolarité</div>
+                            <div class="info-value">{{ clientLog.scolarite }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Profession</div>
+                            <div class="info-value">{{ clientLog.profession }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Langue</div>
+                            <div class="info-value">{{ clientLog.langue }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-ruler"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Taille</div>
+                            <div class="info-value">{{ clientLog.taille }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-shapes"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Forme du corps</div>
+                            <div class="info-value">{{ clientLog.forme_du_corps }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-smoking"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Fumeur</div>
+                            <div class="info-value">{{ clientLog.fumeur ? 'Oui' : 'Non' }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Ville</div>
+                            <div class="info-value">{{ clientLog.ville }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Âge</div>
+                            <div class="info-value">{{ clientLog.age }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="profile-card001">
+            <h2 class="profile-section-title">
+                Informations privées
+                <i class="fas fa-lock" style="font-size: 16px; color: #65676b;"></i>
+            </h2>
+            <p class="private-info">* Ces informations ne seront pas publiées</p>
+
+            <form [formGroup]="profileForm">
+                <div class="form-group">
+                    <label class="form-label">Date de naissance</label>
+                    <div class="birthday-container">
+                        <input type="number" id="birthdayDay" min="1" max="31" value="30" placeholder="Jour">
+                        <select id="birthdayMonth">
+                            <option>Janvier</option>
+                            <option>Février</option>
+                            <option selected>Mars</option>
+                            <option>Avril</option>
+                            <option>Mai</option>
+                            <option>Juin</option>
+                            <option>Juillet</option>
+                            <option>Août</option>
+                            <option>Septembre</option>
+                            <option>Octobre</option>
+                            <option>Novembre</option>
+                            <option>Décembre</option>
+                        </select>
+                        <input type="number" id="birthdayYear" min="1900" max="2023" value="2000" placeholder="Année">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Adresse e-mail</label>
+                    <input type="email" id="emailInput" class="form-control" value="{{clientLog.email}}">
+                </div>
+            </form>
+        </div>
+
+        <div class="coins-card">
+            <div class="coins-header">
+                <div class="coins-amount">
+                    <i class="fas fa-coins"></i> 65 Coins
+                </div>
+                <button class="recharge-button" [routerLink]="['/dashboard/buy-coins']">
+                    <i class="fas fa-plus-circle"></i> Recharger des pièces
+                </button>
+            </div>
+        </div>
+
+        <div class="promo-card">
+            <div class="promo-price">24.99 EUR</div>
+            <div class="promo-details">
+                <strong>Pack best-seller</strong><br>
+                1000 Coins<br>
+                <span style="color: var(--success-color)">+1000 Jetons Bonus</span>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div class="modal-overlay" *ngIf="isModalOpen && clientLog">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Modifier le profil</h3>
+                <button class="close-button" (click)="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client()">
+                    <div class="col-md-6 mb-3">
+                        <label for="photo_profil" class="form-label">Photo de profile </label>
+                        <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
+                            accept="image/*,.pdf" />
+                        
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" id="nom" class="form-control" formControlName="nom">
+                        </div>
+                        <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" id="prenom" class="form-control" formControlName="prenom">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Je recherche</label>
+                            <input type="text" id="interresser_par" class="form-control"
+                                formControlName="interresser_par">
+                        </div>
+                        <div class="form-group">
+                            <label>Statut</label>
+                            <input type="text" id="situation_matrimoniale" class="form-control"
+                                formControlName="situation_matrimoniale">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Scolarité</label>
+                            <input type="text" id="scolarite" class="form-control" formControlName="scolarite">
+                        </div>
+                        <div class="form-group">
+                            <label>Profession</label>
+                            <input type="text" id="profession" class="form-control" formControlName="profession">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Langue</label>
+                            <input type="text" id="langue" class="form-control" formControlName="langue">
+                        </div>
+                        <div class="form-group">
+                            <label>Taille</label>
+                            <input type="number" id="taille" class="form-control" formControlName="taille">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Forme du corps</label>
+                            <input type="text" id="forme_du_corps" class="form-control"
+                                formControlName="forme_du_corps">
+                        </div>
+                        <div class="form-group">
+                            <label>Fumeur</label>
+                            <select id="fumeur" class="form-control" formControlName="fumeur">
+                                <option [value]="true">Oui</option>
+                                <option [value]="false">Non</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Ville</label>
+                            <input type="text" id="ville" class="form-control" formControlName="ville">
+                        </div>
+                        <div class="form-group">
+                            <label>Âge</label>
+                            <input type="number" id="age" class="form-control" formControlName="age">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+
+
+</body>

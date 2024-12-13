@@ -1,0 +1,173 @@
+:root {
+  --nav-color: #ffeae3;
+  --nav-hover-color: #ff6b6b;
+  --nav-mobile-background-color: #5b2333;
+  --nav-dropdown-background-color: #ffffff;
+  --nav-dropdown-color: #5a5a5a;
+  --nav-dropdown-hover-color: #ff6b6b;
+  --light-background: #fff7f3;
+  --surface-color: #ffffff;
+  --dark-background: #5b2333;
+  --default-color: #ffffff;
+  --heading-color: #ffffff;
+  --dark-surface-color: #7a3c4b;
+  --contrast-color: #f5f5f5;
+  --button-transition: all 0.5s ease;
+}
+
+/* Coins Container Styling */
+.coins-container {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  margin-bottom: 15px;
+  background-color: rgba(255, 107, 107, 0.1);
+  padding: 10px 15px;
+  border-radius: 8px;
+  transition: var(--button-transition);
+}
+
+.coins-container:hover {
+  background-color: rgba(255, 107, 107, 0.2);
+  transform: scale(1.02);
+}
+
+.coins-container i {
+  color: var(--nav-hover-color);
+  margin-right: 10px;
+  transition: transform 0.5s ease;
+}
+
+.coins-container:hover i {
+  transform: rotate(20deg);
+}
+
+.coins {
+  font-weight: bold;
+  color: var(--nav-mobile-background-color);
+}
+
+/* Button Styling */
+.btn-getstarted {
+  background-color: var(--nav-hover-color);
+  color: var(--default-color);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--button-transition);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin: 5px;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-getstarted:hover {
+  background-color: var(--nav-mobile-background-color);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-getstarted:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-getstarted.active {
+  background-color: var(--dark-surface-color);
+}
+
+/* Buy Button Specific Styling */
+.buy-button {
+  width: 100%;
+  background-color: var(--nav-hover-color);
+  color: var(--default-color);
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: var(--button-transition);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.buy-button:hover {
+  background-color: var(--nav-mobile-background-color);
+  transform: scale(1.02);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 1199px) {
+  .navmenu {
+      display: none;
+  }
+
+  .navbar-mobile {
+      display: block;
+      position: fixed;
+      top: 55px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.9);
+      overflow-y: auto;
+      transition: 0.3s;
+      padding: 20px 0;
+  }
+
+  .navbar-mobile ul {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-right: 20px;
+  }
+
+  .navbar-mobile li {
+      padding: 10px 0;
+      width: 100%;
+      text-align: right;
+  }
+
+  .btn-getstarted {
+      width: 100%;
+      text-align: right;
+  }
+}
+
+/* Mobile Nav Toggle */
+.mobile-nav-toggle {
+  position: relative;
+  font-size: 20px;
+  cursor: pointer;
+  color: #fff;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+.mobile-nav-toggle:hover {
+  transform: rotate(90deg);
+}
+
+/* Menu Overlay */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.menu-overlay.active {
+  display: block;
+  opacity: 1;
+}

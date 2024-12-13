@@ -1,0 +1,252 @@
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { AuthService } from '../../services/auth.service';
+import { CompteFictifService } from '../../services/compte-fictif.service';
+import { RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
+
+interface CompteFictif {
+  id: number;
+    nom: string;
+    prenom: string;
+    email: string;
+    password: string;
+    role: string;
+    sexe: string;
+    age: number;
+    ville: string;
+    pays: string;
+    interresser_par: string;
+    situation_matrimoniale: string;
+    taille: number;
+    forme_du_corps: string;
+    langue: string;
+    fumeur: boolean;
+    scolarite: string;
+    profession: string;
+    photo_profil: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [RouterModule, CommonModule],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css' ,
+
+})
+export class DashboardComponent implements OnInit {
+  // compte_fictifs: any[] = [];
+  unreadCount = 3;
+
+  compte_fictifs: CompteFictif[] = [];
+  filteredComptes: CompteFictif[] = [];
+  
+  // Paramètres de pagination
+  currentPage = 1;
+  itemsPerPage = 6;
+  
+  // Filtres
+  searchTerm = '';
+  selectedGender = '';
+  ageRange = { min: 18, max: 43 };
+
+
+  selectedChat: { 
+    name: string; 
+    status: string; 
+    avatarUrl: string 
+  } | null = null;
+  
+  isModalOpen: boolean = false;
+  isMinimized: boolean = false;
+
+  messages = [
+    { 
+      sender: 'Marie', 
+      content: 'Bonjour, comment ça va ?', 
+      timestamp: '10:45', 
+      sentByUser: false 
+    },
+    { 
+      sender: 'Vous', 
+      content: 'Ça va très bien, merci !', 
+      timestamp: '10:46', 
+      sentByUser: true 
+    }
+  ];
+
+  openChat(name: string, status: string, avatarUrl: string) {
+    this.selectedChat = { name, status, avatarUrl };
+    this.isModalOpen = true;
+    this.isMinimized = false;
+  }
+
+  closeChat(event?: Event) {
+    if (event) event.stopPropagation();
+    this.selectedChat = null;
+    this.isModalOpen = false;
+    this.isMinimized = false;
+  }
+
+  toggleMinimize(event?: Event) {
+    if (event) event.stopPropagation();
+    this.isMinimized = !this.isMinimized;
+  }
+
+  sendMessage(content: string) {
+    if (content.trim()) {
+      this.messages.push({
+        sender: 'Vous',
+        content,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sentByUser: true
+      });
+    }
+  }
+
+  constructor(
+    private authService: AuthService,
+    private compteFictifService: CompteFictifService
+  ) { }
+
+  ngOnInit(): void {
+    this.fetchCompte_fictifs();
+    this.setupAgeSlider();
+    this.setupGenderButtons();
+    this.setupSearchButton();
+  }
+
+  private fetchCompte_fictifs(): void {
+    this.compteFictifService.getCompte_fictifs().subscribe({
+      next: (data) => {
+        this.compte_fictifs = data;
+        this.applyFilters();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des comptes fictifs', error);
+      }
+    });
+  }
+
+  private setupAgeSlider(): void {
+    const ageSlider = document.getElementById('age-slider') as HTMLInputElement;
+    const ageValue = document.getElementById('age-value');
+
+    ageSlider.addEventListener('input', () => {
+      const value = ageSlider.value;
+      if (ageValue) {
+        ageValue.textContent = `18 - ${value}`;
+        this.ageRange.max = parseInt(value);
+        this.applyFilters();
+      }
+    });
+  }
+
+  private setupGenderButtons(): void {
+    const genderButtons = document.querySelectorAll('.gender-btn');
+    
+    genderButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        // Retirer la classe 'active' de tous les boutons
+        genderButtons.forEach(btn => {
+          btn.classList.remove('active');
+          btn.setAttribute('style', 'color: black;');
+        });
+
+        // Ajouter la classe 'active' au bouton cliqué
+        button.classList.add('active');
+        button.setAttribute('style', 'color: white;');
+
+        // Déterminer le genre sélectionné
+        const iconElement = button.querySelector('i');
+        if (iconElement) {
+          this.selectedGender = iconElement.classList.contains('fa-female') ? 'Féminin' : 'Masculin';
+        }
+        this.applyFilters();
+      });
+    });
+  }
+
+  private setupSearchButton(): void {
+    const searchInput = document.querySelector('.search-input') as HTMLInputElement;
+    const searchButton = document.querySelector('.search-button');
+
+    if (searchButton) {
+      searchButton.addEventListener('click', () => {
+        this.searchTerm = searchInput.value.toLowerCase();
+        this.applyFilters();
+      });
+    }
+  }
+
+  private applyFilters(): void {
+    // Filtrer les comptes selon les critères
+    this.filteredComptes = this.compte_fictifs.filter(compte => {
+      const matchesSearch = !this.searchTerm || 
+        compte.prenom.toLowerCase().includes(this.searchTerm);
+      
+      const matchesGender = !this.selectedGender || 
+        compte.sexe === this.selectedGender;
+      
+      const matchesAge = compte.age >= this.ageRange.min && 
+        compte.age <= this.ageRange.max;
+
+      return matchesSearch && matchesGender && matchesAge;
+    });
+
+    // Gérer la pagination
+    this.updatePagination();
+  }
+
+  private updatePagination(): void {
+    const prevButton = document.getElementById('prevPage') as HTMLButtonElement;
+    const nextButton = document.getElementById('nextPage') as HTMLButtonElement;
+    const currentPageSpan = document.getElementById('currentPage');
+
+    // Calculer le nombre total de pages
+    const totalPages = Math.ceil(this.filteredComptes.length / this.itemsPerPage);
+
+    // Ajuster la page courante si nécessaire
+    this.currentPage = Math.min(this.currentPage, totalPages);
+
+    // Mettre à jour les boutons de pagination
+    if (prevButton) {
+      prevButton.disabled = this.currentPage === 1;
+    }
+    if (nextButton) {
+      nextButton.disabled = this.currentPage === totalPages;
+    }
+
+    // Mettre à jour le texte de la page courante
+    if (currentPageSpan) {
+      currentPageSpan.textContent = `Page ${this.currentPage}`;
+    }
+
+    // Ajouter des écouteurs d'événements pour la pagination
+    prevButton.addEventListener('click', () => this.changePage(-1));
+    nextButton.addEventListener('click', () => this.changePage(1));
+  }
+
+  private changePage(direction: number): void {
+    const totalPages = Math.ceil(this.filteredComptes.length / this.itemsPerPage);
+    
+    this.currentPage += direction;
+    this.currentPage = Math.max(1, Math.min(this.currentPage, totalPages));
+
+    this.updatePagination();
+  }
+
+  // Méthode pour obtenir les comptes de la page courante
+  getPaginatedComptes(): CompteFictif[] {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const endIndex = startIndex + this.itemsPerPage;
+    return this.filteredComptes.slice(startIndex, endIndex);
+  }
+
+  onLogout(): void {
+    this.authService.logout();
+  }
+}

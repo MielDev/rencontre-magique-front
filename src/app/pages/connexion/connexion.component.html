@@ -1,0 +1,186 @@
+<main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-in">
+                    <h1>Bienvenu sur notre site de rencontre</h1>
+                    <p>Vous voulez passer votre temps à chatter et flirter avec des personnes passionnantes ?
+                        Alors E-Flirts est le site de chat et de flirts qu'il vous faut !</p>
+                    <div class="d-flex">
+                        <a href="#about" class="btn-get-started">Démarrer</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
+                    <img src="img/hero-img.png" class="img-fluid animated" alt="">
+                </div>
+            </div>
+        </div>
+
+    </section><!-- /Hero Section -->
+
+
+
+    <!-- Features Section -->
+    <section id="connexion" class="features section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Connexion</h2>
+            <p>Trouver rapidement et facilement de nouveaux contacts de flirt</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+
+            <div class="row gy-4 align-items-center features-item">
+                <div class="col-md-5 d-flex align-items-center" data-aos="zoom-out" data-aos-delay="100">
+                    <img src="img/features-1.svg" class="img-fluid" alt="">
+                </div>
+                <div class="col-md-7" data-aos="fade-up" data-aos-delay="100">
+                    <div class="form-container">
+                        <h1>
+
+                        </h1>
+                        <div class="text-center">
+                            <h1>
+                                Connectez-vous
+                            </h1>
+                        </div>
+                        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                            <div class="form-group">
+                                <label for="email">Nom d'utilisateur ou email *</label>
+                                <input type="text" id="email" formControlName="email" required class="form-control" />
+                                <div *ngIf="loginForm.get('email')?.hasError('required')" class="text-danger">
+                                    Email ou nom d'utilisateur requis
+                                  </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="password">Mot de passe *</label>
+                                <input type="password" id="password" formControlName="password" required
+                                    class="form-control" />
+                                    <div *ngIf="loginForm.get('password')?.hasError('required')" class="text-danger">
+                                        Mot de passe requis
+                                      </div>
+                            </div>
+
+                            <div class="form-group">
+                                <input type="checkbox" id="remember-me" formControlName="rememberMe" />
+                                <label for="remember-me">Se souvenir de moi</label>
+                            </div>
+
+                            <button type="submit" class="submit-btn" [disabled]="loginForm.invalid">Se
+                                connecter</button>
+
+                            <br />
+
+                            <div class="text-center">
+                                <p>
+                                    Vous n'avez pas de compte ?
+                                    <span><a href="inscription.html">Inscrivez-vous</a></span>
+                                </p>
+                            </div>
+                        </form>
+
+
+                    </div>
+                </div>
+            </div><!-- Features Item -->
+
+        </div>
+
+    </section><!-- /Features Section -->
+
+
+
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact section light-background">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Contact</h2>
+            <p>Nous Contactez</p>
+        </div><!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4">
+                <div class="col-lg-6 ">
+                    <div class="row gy-4">
+
+                        <div class="col-lg-12">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="200">
+                                <i class="bi bi-geo-alt"></i>
+                                <h3>Address</h3>
+                                <p>A108 Adam Street, New York, NY 535022</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                        <div class="col-md-6">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="300">
+                                <i class="bi bi-telephone"></i>
+                                <h3>Call Us</h3>
+                                <p>+1 5589 55488 55</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                        <div class="col-md-6">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="400">
+                                <i class="bi bi-envelope"></i>
+                                <h3>Email Us</h3>
+                                <p>infoexample.com</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up"
+                        data-aos-delay="500">
+                        <div class="row gy-4">
+
+                            <div class="col-md-6">
+                                <input type="text" name="name" class="form-control" placeholder="Your Name" required="">
+                            </div>
+
+                            <div class="col-md-6 ">
+                                <input type="email" class="form-control" name="email" placeholder="Your Email"
+                                    required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <input type="text" class="form-control" name="subject" placeholder="Subject"
+                                    required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <textarea class="form-control" name="message" rows="4" placeholder="Message"
+                                    required=""></textarea>
+                            </div>
+
+                            <div class="col-md-12 text-center">
+                                <div class="loading">Loading</div>
+                                <div class="error-message"></div>
+                                <div class="sent-message">Your message has been sent. Thank you!</div>
+
+                                <button type="submit">Send Message</button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div><!-- End Contact Form -->
+
+            </div>
+
+        </div>
+
+    </section><!-- /Contact Section -->
+
+</main>

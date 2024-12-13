@@ -22,7 +22,13 @@
     "lib": [
       "ES2022",
       "dom"
-    ]
+    ],
+    "types": [
+      // ... autres types existants ...
+    ],
+    "paths": {
+      "emoji-picker-element": ["./src/types/emoji-picker-element.d.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -30,4 +36,6 @@
     "strictInputAccessModifiers": true,
     "strictTemplates": true
   }
+  
 }
+

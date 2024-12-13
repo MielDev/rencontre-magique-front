@@ -1,0 +1,206 @@
+quand je passe en mode téléphone je veux que tu m'aide a quand meme voir les message pas dans le side barre a droit  en modifiant
+ces deux composant de mon projert angular tu peux ajouter du type script pour faire déclancher des evenement mais
+ autrement mais j'ai pas d'ideé genre ce que je t'explique c'est que en mode téléphone aside disparait et tu mettra peux 
+ etre un boutton message flottan en bas ou autre je te laisse trouver la solution ensuite                                
+
+
+
+
+        <aside class="right-sidebar">
+            <div class="sidebar-header">
+                <h3>Messages reçus</h3>
+                <span class="message-count">3 nouveaux</span>
+            </div>
+            
+            <div class="messages-container">
+                <!-- Message 1 -->
+                <div class="message-notification unread">
+                    <div class="message-avatar">
+                        <img src="/img/services-3.jpg" alt="Photo de Marie">
+                        <span class="status-dote online"></span>
+                    </div>
+                    
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender-name">Marie Dubois</span>
+                            <span class="message-time">10:45</span>
+                        </div>
+                        <p class="message-preview">Bonjour ! J'ai bien reçu votre message concernant notre rendez-vous de demain. Je voulais confirmer que...</p>
+                    </div>
+                </div>
+        
+                <!-- Message 2 -->
+                <div class="message-notification">
+                    <div class="message-avatar">
+                        <img src="/img/services-3.jpg" alt="Photo de Thomas">
+                        <span class="status-dote"></span>
+                    </div>
+                    
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender-name">Thomas Martin</span>
+                            <span class="message-time">Hier</span>
+                        </div>
+                        <p class="message-preview">Merci pour les photos ! Elles sont vraiment superbes. Je pensais qu'on pourrait se retrouver...</p>
+                    </div>
+                </div>
+        
+                <!-- Message 3 -->
+                <div class="message-notification unread">
+                    <div class="message-avatar">
+                        <img src="/img/services-3.jpg" alt="Photo de Sophie">
+                        <span class="status-dote online"></span>
+                    </div>
+                    
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender-name">Sophie Bernard</span>
+                            <span class="message-time">09:15</span>
+                        </div>
+                        <p class="message-preview">Est-ce que tu serais disponible ce weekend pour une séance photo ? J'ai repéré un super endroit...</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+ 
+ .right-sidebar {
+    width: 350px;
+    background-color: var(--surface-color);
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-header h3 {
+    color: #333;
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.message-count {
+    background-color: var(--nav-hover-color);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+}
+
+.messages-container {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.message-notification {
+    display: flex;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+    gap: 15px;
+}
+
+.message-notification:hover {
+    background-color: #f8f9fa;
+}
+
+.message-notification.unread {
+    background-color: #f0f7ff;
+}
+
+.message-notification.unread:hover {
+    background-color: #e5f1ff;
+}
+
+.message-avatar {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.message-avatar img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.status-dot {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #ccc;
+    border: 2px solid white;
+}
+
+.status-dot.online {
+    background-color: #2ecc71;
+}
+
+.message-content {
+    flex: 1;
+    min-width: 0; /* Pour que text-overflow fonctionne correctement */
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.sender-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.message-time {
+    color: #888;
+    font-size: 0.8rem;
+}
+
+.message-preview {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .right-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 400px;
+    }
+}
+
+@media (max-width: 480px) {
+    .message-notification {
+        padding: 12px 15px;
+    }
+    
+    .message-avatar img {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .message-preview {
+        font-size: 0.85rem;
+    }
+}

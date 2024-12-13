@@ -1,0 +1,225 @@
+
+<br><br><br><br>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nos Packages Cloud Expert</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --background-color: #fdf5f1;
+            --default-color: #5a5a5a;
+            --heading-color: #5b2333;
+            --accent-color: #ff6b6b;
+            --surface-color: #ffffff;
+            --contrast-color: #2e2e2e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            color: var(--default-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-title h2 {
+            color: var(--heading-color);
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .section-title p {
+            color: var(--default-color);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .pricing-item {
+            background-color: var(--surface-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 25px;
+            text-align: center;
+            width: calc(33.333% - 20px);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .pricing-item h3 {
+            color: var(--heading-color);
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .pricing-item h4 {
+            color: var(--accent-color);
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .pricing-item h4 sup {
+            font-size: 0.5em;
+            top: -1em;
+        }
+
+        .pricing-item ul {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .pricing-item ul li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pricing-item ul li i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .pricing-item .buy-btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .pricing-item .buy-btn:hover {
+            background-color: var(--heading-color);
+        }
+
+        .pricing-item.featured {
+            border: 2px solid var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 1024px) {
+            .pricing-item {
+                width: calc(50% - 20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .pricing-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section id="pricing" class="pricing section">
+        <div class="container section-title">
+            <h2>Nos Packages Rencontre magique </h2>
+            <p>Découvrez nos solutions adaptées à tous vos besoins, du pack de base au pack premium
+                pour recharger votre compte
+            </p>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <div class="pricing-item">
+                    <h3>Pack Base</h3>
+                    <h4><sup>€</sup>3.99</h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 100 Pièces</li>
+                        <li><i class="bi bi-check"></i> 160 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+
+                
+
+                <div class="pricing-item featured">
+                    <h3>Pack Standard</h3>
+                    <h4><sup>€</sup>6.99</h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 200 Pièces</li>
+                        <li><i class="bi bi-check"></i> 280 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+
+                <div class="pricing-item">
+                    <h3>Pack Pro</h3>
+                    <h4><sup>€</sup>13.99</h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 400 Pièces</li>
+                        <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="pricing-item">
+                    <h3>Pack Best Seller</h3>
+                    <h4><sup>€</sup>34.99</h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 1000 Pièces</li>
+                        <li><i class="bi bi-check"></i> 1200 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+
+                <div class="pricing-item">
+                    <h3>Pack Platine</h3>
+                    <h4><sup>€</sup>69.99<span> / mois</span></h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 2000 Pièces</li>
+                        <li><i class="bi bi-check"></i> 2300 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+
+                <div class="pricing-item">
+                    <h3>Pack Full Happiness</h3>
+                    <h4><sup>€</sup>139.99<span> </span></h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 4000 Pièces</li>
+                        <li><i class="bi bi-check"></i> 4500 Pièces Supplémentaires</li>
+                    </ul>
+                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
