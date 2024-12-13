@@ -21,26 +21,22 @@
     <div class="search-container">
       <div class="search-box">
         <i class="bi bi-search"></i>
-        <input type="text" 
-               placeholder="Rechercher ou démarrer une nouvelle discussion"
-               (input)="searchChats($event)">
+        <input type="text" placeholder="Rechercher ou démarrer une nouvelle discussion" (input)="searchChats($event)">
       </div>
     </div>
 
     <div class="chats-list">
-      <div class="chat-item" 
-           *ngFor="let chat of chats"
-           [class.active]="selectedChat?.id === chat.id"
-           (click)="selectChat(chat)">
+      <div class="chat-item" *ngFor="let chat of conversations" [class.active]="selectedChat?.id === chat.id"
+        (click)="selectChat(chat)">
         <div class="profile-img">
           <i class="bi bi-person"></i>
         </div>
         <div class="chat-content">
           <div class="chat-header">
-            <span class="chat-name">{{chat.name}}</span>
-            <span class="chat-time">{{chat.timestamp}}</span>
+            <span class="chat-name">{{chat.ProfilFictif.prenom}} {{chat.ProfilFictif.nom}}</span>
+            <span class="chat-time">{{chat.Messages[0].createdAt | date: 'HH:mm' }}</span>
           </div>
-          <div class="chat-message">{{chat.lastMessage}}</div>
+          <div class="chat-message">{{chat.Messages[0].contenu}}</div>
           <div class="unread-badge" *ngIf="chat.unread > 0">
             {{chat.unread}}
           </div>
@@ -53,9 +49,7 @@
   <main class="main-chat" *ngIf="selectedChat || !isMobileView">
     <div class="chat-header">
       <div class="chat-header-info">
-        <span class="back-button" 
-              *ngIf="isMobileView"
-              (click)="backToList()">
+        <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
           <i class="bi bi-arrow-left"></i>
         </span>
         <div class="profile-img">
@@ -76,12 +70,10 @@
     </div>
 
     <div class="messages-container" #scrollContainer>
-      <div class="message"
-           *ngFor="let message of selectedChat?.messages"
-           [ngClass]="message.type">
+      <div class="message" *ngFor="let message of selectedChat?.messages" [ngClass]="message.type">
         {{message.content}}
         <span class="message-time">
-          <i class="bi bi-check2-all" *ngIf="message.type === 'sent'"></i>
+          <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
           {{message.timestamp}}
         </span>
       </div>
@@ -90,11 +82,8 @@
     <div class="input-area">
       <!-- <i class="bi bi-emoji-smile"></i> -->
       <div class="input-container">
-        <input type="text" 
-               class="message-input" 
-               placeholder="Tapez un message"
-               [(ngModel)]="newMessage"
-               (keypress)="handleKeyPress($event)">
+        <input type="text" class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
+          (keypress)="handleKeyPress($event)">
         <i class="bi bi-paperclip"></i>
       </div>
       <i class="bi bi-mic" *ngIf="!newMessage"></i>

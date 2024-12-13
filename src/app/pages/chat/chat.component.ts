@@ -5,23 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 
-interface ChatItem {
-  id: number;
-  name: string;
-  timestamp: string;
-  lastMessage: string;
-  unread: number;
-  profilFictifId: number;
-  isOnline?: boolean;
-  messages?: Message[];
-}
 
-interface Message {
-  id?: number;
-  content: string;
-  type: 'sent' | 'received';
-  timestamp: string;
-}
 
 @Component({
   selector: 'app-chat',
@@ -38,10 +22,11 @@ export class ChatComponent implements OnInit {
   isMobileView: boolean = window.innerWidth <= 768;
 
   // Chat data
-  chats: ChatItem[] = [];
-  selectedChat: ChatItem | null = null;
+  chats: any[] = [];
+  conversations!: any;
+  selectedChat: any | null = null;
   newMessage: string = '';
-  currentClientId: number = 1; // Remplacer par l'ID du client connecté
+  currentClientId: number = 1; // Replace with the ID of the connected client
 
   constructor(
     private messageService: MessageService,
@@ -57,6 +42,10 @@ export class ChatComponent implements OnInit {
     console.log('Initialisation du composant Chat');
     this.loadConversations();
   }
+  formatTime(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
 
   loadConversations() {
     console.log(`Chargement des conversations pour le client ID: ${this.currentClientId}`);
@@ -64,19 +53,9 @@ export class ChatComponent implements OnInit {
       .subscribe({
         next: (conversations) => {
           console.log(`Conversations chargées : ${conversations.length}`);
-          this.chats = conversations.map((conv: any) => ({
-            id: conv.id,
-            name: `Profil ${conv.profil_fictif_id}`,
-            profilFictifId: conv.profil_fictif_id,
-            lastMessage: '',
-            unread: 0,
-            timestamp: conv.updatedAt,
-            isOnline: conv.status === 'active',
-            messages: []
-          }));
-
-          // Charger les messages pour chaque conversation
-          this.chats.forEach(chat => this.loadMessagesForChat(chat));
+          this.conversations = conversations;
+          console.log("cv", this.conversations);
+        
         },
         error: (error) => {
           console.error('Erreur lors du chargement des conversations :', error);
@@ -84,7 +63,9 @@ export class ChatComponent implements OnInit {
       });
   }
 
-  loadMessagesForChat(chat: ChatItem) {
+
+
+  loadMessagesForChat(chat: any) {
     console.log(`Chargement des messages pour la conversation ${chat.id}`);
     this.messageService.getAllMessageByClient(this.currentClientId)
       .subscribe({
@@ -95,18 +76,15 @@ export class ChatComponent implements OnInit {
               id: msg.id,
               content: msg.contenu,
               type: msg.expediteur_type === 'client' ? 'sent' : 'received',
-              timestamp: msg.createdAt
+              timestamp: this.formatTime(msg.createdAt) // Utilisation de la méthode formatTime
             }));
-
 
           // Mettre à jour le dernier message
           if (chat.messages && chat.messages.length > 0) {
-
             console.log(`Messages chargés pour la conversation ${chat.id} : ${chat.messages.length}`);
-
             const lastMsg = chat.messages[chat.messages.length - 1];
             chat.lastMessage = lastMsg.content;
-            chat.timestamp = lastMsg.timestamp;
+            chat.timestamp = this.formatTime(lastMsg.timestamp); // Utilisation de formatTime
             console.log(`Dernier message mis à jour : ${lastMsg.content}`);
           }
         },
@@ -116,21 +94,12 @@ export class ChatComponent implements OnInit {
       });
   }
 
-  selectChat(chat: ChatItem) {
+
+  selectChat(chat: any) {
     console.log(`Conversation sélectionnée : ${chat.id}`);
     this.selectedChat = chat;
-    // Marquer tous les messages comme lus
-    if (this.selectedChat.messages) {
-      this.selectedChat.messages.forEach(msg => {
-        if (msg.id) {
-          this.messageService.updateMessage(msg.id, { lu: true })
-            .subscribe({
-              next: () => console.log(`Message ${msg.id} marqué comme lu`),
-              error: (error) => console.error(`Erreur lors du marquage du message ${msg.id}:`, error)
-            });
-        }
-      });
-    }
+    this.loadMessagesForChat(this.selectedChat);
+  
     this.scrollToBottom();
   }
 

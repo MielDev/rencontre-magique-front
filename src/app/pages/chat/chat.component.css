@@ -418,12 +418,4 @@ body {
   }
 
   
-  .message.sent {
-  align-self: flex-end;
-  background-color: #e5efff;
-}
-
-.message.received {
-  align-self: flex-start;
-  background-color: #f0f0f0;
-}
+ 
