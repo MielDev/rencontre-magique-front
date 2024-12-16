@@ -4,10 +4,11 @@
 <body>
     <div class="profile-container001" *ngIf="clientLog">
         <div class="cover-photo"></div>
-<br>
+        <br>
         <div class="profile-header">
             <div class="profile-photo" id="profilePhoto">
-                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Masculin' ? '/img/homme.com.png' : '/img/femme.png')"
+
+                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'masculin' ? '/img/homme.com.png' : '/img/femme.png')"
                     alt="Photo de profil">
             </div>
 
@@ -156,6 +157,18 @@
                         <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                     </div>
                 </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-venus-mars"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Sexe</div>
+                            <div class="info-value">{{ clientLog.sexe }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -230,10 +243,12 @@
             </div>
             <div class="modal-body">
                 <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client()">
+                   
+
                     <div class="col-md-6 mb-3">
                         <label for="photo_profil" class="form-label">Photo de profile </label>
                         <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
-                            accept="image/*,.pdf" />
+                            (change)="onFileSelected($event, 'photo_profil')" accept="image/*,.pdf" />
                         
                     </div>
 

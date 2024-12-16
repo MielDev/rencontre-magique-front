@@ -67,3 +67,45 @@ KadmielDev
     SSLCertificateKeyFile /etc/letsencrypt/live/rencontremagique.com/privkey.pem
     AddHandler application/x-httpd-php83 .php .php7 .phtml
 </VirtualHost>
+
+
+
+
+
+
+
+
+<VirtualHost *:80>
+
+    ServerName api.cloudexpertremote.com
+    ServerAlias www.api.cloudexpertremote.com
+    ServerAdmin cloudexpertremote@gmail.com
+    SuexecUserGroup cloud1626 cloud1626
+    DocumentRoot /home/cloudexpertremote.com/api
+    Alias /.well-known/acme-challenge /usr/local/lsws/Example/html/.well-known/acme-challenge
+    CustomLog /home/cloudexpertremote.com/logs/cloudexpertremote.com.access_log combined
+    AddHandler application/x-httpd-php83 .php .php7 .phtml
+    <IfModule LiteSpeed>
+        CacheRoot lscache
+        CacheLookup on
+    </IfModule>
+
+</VirtualHost>
+<VirtualHost *:443>
+
+    ServerName api.cloudexpertremote.com
+    ServerAlias www.api.cloudexpertremote.com
+    ServerAdmin example@example.org
+    SuexecUserGroup cloud1626 cloud1626
+    DocumentRoot /home/cloudexpertremote.com/api
+    CustomLog /home/api.cloudexpertremote.com/logs/api.cloudexpertremote.com.access_log combined
+    <IfModule LiteSpeed>
+            CacheRoot lscache
+            CacheLookup on
+        </IfModule>
+        SSLEngine on
+    SSLVerifyClient none
+    SSLCertificateFile /etc/letsencrypt/live/api.cloudexpertremote.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/api.cloudexpertremote.com/privkey.pem
+    AddHandler application/x-httpd-php83 .php .php7 .phtml
+</VirtualHost>

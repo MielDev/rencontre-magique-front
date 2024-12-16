@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -36,6 +35,7 @@ export class ClientService {
 
   // Mettre à jour un client
   updateClient(id: string, updateData: any): Observable<any> {
+    console.log(`Updating client with ID: ${id}`, updateData);
     return this.http.put<any>(`${this.apiUrl}/${id}`, updateData).pipe(
       catchError(this.handleError)
     );

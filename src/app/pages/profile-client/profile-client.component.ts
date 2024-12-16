@@ -174,22 +174,22 @@ export class ProfileClientComponent {
   
     console.log('Formulaire valide, préparation des données');
     const formData = new FormData();
+    console.log('Formulaire valide, préparation des données', formData );
     const formValues = this.profileForm.value;
     console.log('Valeurs du formulaire:', formValues);
   
+    // Ajouter tous les champs au FormData
     Object.keys(formValues).forEach(key => {
       if (formValues[key] instanceof File) {
-        console.log(`Ajout du fichier ${key}:`, formValues[key].name);
         formData.append(key, formValues[key], formValues[key].name);
-      } else {
-        console.log(`Ajout du champ ${key}:`, formValues[key]);
+      } else if (formValues[key] !== null && formValues[key] !== undefined) {
         formData.append(key, formValues[key]);
       }
     });
   
     if (this.currentCompte_ClientId) {
       console.log('Envoi de la mise à jour pour le client ID:', this.currentCompte_ClientId);
-      this.clientService.updateClient(this.currentCompte_ClientId.toString(), formValues).subscribe({
+      this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
         next: () => {
           console.log('Mise à jour réussie');
           this.ngOnInit();
@@ -198,7 +198,7 @@ export class ProfileClientComponent {
         },
         error: (error) => {
           console.error('Erreur lors de la mise à jour:', error);
-          Swal.fire('Erreur', 'Échec de la mise à jour du Profil client.', 'error');
+          Swal.fire('Erreur', 'Échec de la mise à jour de votre Profil .', 'error');
         }
       });
     } else {
