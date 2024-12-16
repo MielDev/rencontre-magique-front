@@ -55,7 +55,7 @@ export class ChatComponent implements OnInit {
           console.log(`Conversations chargées : ${conversations.length}`);
           this.conversations = conversations;
           console.log("cv", this.conversations);
-        
+
         },
         error: (error) => {
           console.error('Erreur lors du chargement des conversations :', error);
@@ -99,7 +99,7 @@ export class ChatComponent implements OnInit {
     console.log(`Conversation sélectionnée : ${chat.id}`);
     this.selectedChat = chat;
     this.loadMessagesForChat(this.selectedChat);
-  
+
     this.scrollToBottom();
   }
 

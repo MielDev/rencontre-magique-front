@@ -1,3 +1,69 @@
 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
 
 KadmielDev
+
+
+
+
+
+<VirtualHost *:80>
+    ServerName rencontremagique.com
+    ServerAlias www.rencontremagique.com
+    ServerAdmin cloudexpertremote@gmail.com
+    SuexecUserGroup remot2634 remot2634
+    
+    # Point vers votre dossier de build Angular
+    DocumentRoot /home/rencontremagique.com/public_html/rencontremagique/dist/rencontre_magique/browser
+    
+    # Configuration de proxy pour Node.js
+    ProxyPass / http://localhost:5000/
+    ProxyPassReverse / http://localhost:5000/
+    
+    # Gestion du routing Angular
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ /index.html [L]
+    
+    Alias /.well-known/acme-challenge /usr/local/lsws/Example/html/.well-known/acme-challenge
+    CustomLog /home/rencontremagique.com/logs/rencontremagique.com.access_log combined
+    AddHandler application/x-httpd-php83 .php .php7 .phtml
+    
+    <IfModule LiteSpeed>
+        CacheRoot lscache
+        CacheLookup on
+    </IfModule>
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName rencontremagique.com
+    ServerAlias www.rencontremagique.com
+    ServerAdmin cloudexpertremote@gmail.com
+    SuexecUserGroup remot2634 remot2634
+    
+    # Point vers votre dossier de build Angular
+    DocumentRoot /home/rencontremagique.com/public_html/rencontremagique/dist/rencontre_magique/browser
+    
+    # Configuration de proxy pour Node.js
+    ProxyPass / http://localhost:5000/
+    ProxyPassReverse / http://localhost:5000/
+    
+    # Gestion du routing Angular
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ /index.html [L]
+    
+    CustomLog /home/rencontremagique.com/logs/rencontremagique.com.access_log combined
+    
+    <IfModule LiteSpeed>
+        CacheRoot lscache
+        CacheLookup on
+    </IfModule>
+    
+    SSLEngine on
+    SSLVerifyClient none
+    SSLCertificateFile /etc/letsencrypt/live/rencontremagique.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/rencontremagique.com/privkey.pem
+    AddHandler application/x-httpd-php83 .php .php7 .phtml
+</VirtualHost>

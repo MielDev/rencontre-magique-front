@@ -10,15 +10,21 @@
 
         <nav id="navmenu" class="navmenu">
             <ul>
-                <li><a href="#hero" class="active">Acceuil</a></li>
-                <li><a href="#about">A propos</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li routerLinkActive="active" ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="{exact: true}" ><a class="btn-getstarted" routerLink="/inscription" style="color: white;">Inscription</a></li>
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        href="#hero">Acceuil</a></li> 
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        href="#about">A propos</a></li>
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        href="#featured-services">Nos Conseils</a></li>
+
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        href="#contact">Contact</a></li>
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        class="btn-getstarted" routerLink="/inscription" style="color: white;">Inscription</a></li>
                 <br>
-                <li routerLinkActive="active" ariaCurrentWhenActive="page"
-                [routerLinkActiveOptions]="{exact: true}"><a class="btn-getstarted" routerLink="/connexion" style="color: white;">Connexion</a></li>
-                 <br>
+                <li routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><a
+                        class="btn-getstarted" routerLink="/connexion" style="color: white;">Connexion</a></li>
+                <br>
 
             </ul>
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

@@ -40,9 +40,6 @@ export const routes: Routes = [
             { path: 'chat', component: ChatComponent },
         ]
     },
-    { path: 'chat', component: ChatComponent },
-    { path: 'buy-coins', component: BuyCoinsComponent },
-    { path: 'profile-client', component: ProfileClientComponent },
 
 ];
 

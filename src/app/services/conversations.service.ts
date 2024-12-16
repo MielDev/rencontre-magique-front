@@ -28,6 +28,11 @@ export class ConversationService {
     return this.http.get(`${this.apiUrl}/${id}`);
   }
 
+  // Dans votre ConversationService Angular
+  getConversationAndMessagesById(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/messages/${id}`);
+  }
+
   // Récupérer une conversation par client et profil fictif
   getConversationByCltAndProfil(clientId: number, profilFictifId: number): Observable<any> {
     return this.http.get(`${this.apiUrl}/client/${clientId}/profil/${profilFictifId}`);
