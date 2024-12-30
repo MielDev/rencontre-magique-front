@@ -495,3 +495,71 @@
             color: #808080; /* Couleur au survol */
         }
         
+                .gallery-section {
+                    margin: 1.5rem -2rem;
+                    padding: 0 2rem;
+                    border-top: 1px solid #eee;
+                    border-bottom: 1px solid #eee;
+                }
+        
+                .gallery-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                    gap: 1rem;
+                    padding: 1.5rem 0;
+                }
+        
+                .gallery-item {
+                    position: relative;
+                    aspect-ratio: 1;
+                    border-radius: 12px;
+                    overflow: hidden;
+                    cursor: pointer;
+                    transition: transform 0.2s ease;
+                }
+        
+                .gallery-item:hover {
+                    transform: scale(1.02);
+                }
+        
+                .gallery-item img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+        
+                .gallery-overlay {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.4);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    opacity: 0;
+                    transition: opacity 0.2s ease;
+                }
+        
+                .gallery-item:hover .gallery-overlay {
+                    opacity: 1;
+                }
+        
+                .overlay-icon {
+                    color: white;
+                    font-size: 1.5rem;
+                }
+        
+                @media (max-width: 600px) {
+                    .gallery-section {
+                        margin: 1rem -1.5rem;
+                        padding: 0 1.5rem;
+                    }
+        
+                    .gallery-grid {
+                        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                        gap: 0.5rem;
+                        padding: 1rem 0;
+                    }
+                }

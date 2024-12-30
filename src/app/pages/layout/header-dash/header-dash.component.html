@@ -5,8 +5,13 @@
             <!-- Uncomment the line below if you also wish to use an image logo -->
             <img src="favicon.png" alt="">
             <h1 class="sitename ">Rencontre Magique</h1>
-            <span>.</span>
+
+          
+
         </a>
+
+
+        
 
         <i class="mobile-nav-toggle d-xl-none" [class]="isMobileMenuOpen ? 'bi bi-x' : 'bi bi-list'"
             (click)="toggleMobileMenu()"></i>
@@ -15,34 +20,41 @@
             <ul>
 
                 <li>
-                    <div class="coins-container">
+                    <div class="coins-container ">
                         <i class="fas fa-coins"></i>
-                        <span class="coins" style="color: white;">65 Coins</span>
+                        <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
                     </div>
                 </li>
 
-                <li   ><button
-                    class="btn-getstarted" routerLink="/dashboard" style="color: white;" >Aceuill</button>
-            </li>
-
-                <li><button
-                        class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;" >Mon Profil</button>
+                <li><button class="btn-getstarted" routerLink="/dashboard" style="color: white;">Aceuill</button>
                 </li>
 
-                <li ><button
-                        class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;" >Acheter des
-                        jetons</button>
-                    </li> 
-                    
-                  
-    
+                <li><button class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;">Mon
+                        Profil</button>
+                </li>
 
-                <li><button class="btn-getstarted active" (click)="onLogout()" style="text-decoration: none;">Déconnexion</button></li>
+                <li><button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;">Acheter des
+                        jetons</button>
+                </li>
+
+
+
+
+
+                <li><button class="btn-getstarted active" (click)="onLogout()"
+                        style="text-decoration: none;">Déconnexion</button></li>
                 <br>
 
             </ul>
         </nav>
+        
 
     </div>
+  
+            <div class="coins-container d-xl-none" style="font-size: 0.8em;">
+                <i class="fas fa-coins"></i>
+                <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
+            </div>
+     
     <div class="menu-overlay" (click)="toggleMobileMenu()"></div>
 </header>

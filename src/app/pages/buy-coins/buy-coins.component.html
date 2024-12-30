@@ -1,7 +1,7 @@
-
 <br><br><br><br>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -64,7 +64,7 @@
         .pricing-item {
             background-color: var(--surface-color);
             border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
             padding: 25px;
             text-align: center;
             width: calc(33.333% - 20px);
@@ -144,6 +144,7 @@
         }
     </style>
 </head>
+
 <body>
     <section id="pricing" class="pricing section">
         <div class="container section-title">
@@ -155,71 +156,94 @@
 
         <div class="container">
             <div class="row">
+
                 <div class="pricing-item">
-                    <h3>Pack Base</h3>
-                    <h4><sup>€</sup>3.99</h4>
+                    <h3>Pack de test</h3>
+                    <h4><sup>€</sup>0.5</h4>
                     <ul>
                         <li><i class="bi bi-check"></i> 100 Pièces</li>
-                        <li><i class="bi bi-check"></i> 160 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 50 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']" [queryParams]="{name: 'Pack Base', price: 0.5, coins: 150}"
+                        class="buy-btn">Choisir ce pack</a>
                 </div>
 
-                
+                <div class="pricing-item">
+                    <h3>Pack Base</h3>
+                    <h4><sup>€</sup>4.6</h4>
+                    <ul>
+                        <li><i class="bi bi-check"></i> 100 Pièces</li>
+                        <li><i class="bi bi-check"></i> 50 Pièces Supplémentaires</li>
+                    </ul>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Base', price: 4.6, coins: 150}" class="buy-btn">Choisir ce pack</a>
+                </div>
 
-                <div class="pricing-item featured">
+
+
+                <div class="pricing-item ">
                     <h3>Pack Standard</h3>
-                    <h4><sup>€</sup>6.99</h4>
+                    <h4><sup>€</sup>9.2</h4>
                     <ul>
                         <li><i class="bi bi-check"></i> 200 Pièces</li>
-                        <li><i class="bi bi-check"></i> 280 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 100 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Standard', price: 9.2, coins: 300}" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
 
                 <div class="pricing-item">
                     <h3>Pack Pro</h3>
-                    <h4><sup>€</sup>13.99</h4>
+                    <h4><sup>€</sup>23</h4>
                     <ul>
-                        <li><i class="bi bi-check"></i> 400 Pièces</li>
-                        <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 500 Pièces</li>
+                        <li><i class="bi bi-check"></i> 250 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Pro', price: 23, coins: 750}" class="buy-btn">Choisir ce pack</a>
                 </div>
             </div>
 
             <div class="row mt-4">
-                <div class="pricing-item">
+                <div class="pricing-item featured" >
                     <h3>Pack Best Seller</h3>
-                    <h4><sup>€</sup>34.99</h4>
+                    <h4><sup>€</sup>41.4</h4>
                     <ul>
                         <li><i class="bi bi-check"></i> 1000 Pièces</li>
-                        <li><i class="bi bi-check"></i> 1200 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 350 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Best Seller', price: 41.4, coins: 1350}" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
 
                 <div class="pricing-item">
                     <h3>Pack Platine</h3>
-                    <h4><sup>€</sup>69.99<span> / mois</span></h4>
+                    <h4><sup>€</sup>82.8</h4>
                     <ul>
-                        <li><i class="bi bi-check"></i> 2000 Pièces</li>
-                        <li><i class="bi bi-check"></i> 2300 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 2200 Pièces</li>
+                        <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Platine', price: 82.8, coins: 2700}" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
 
                 <div class="pricing-item">
                     <h3>Pack Full Happiness</h3>
-                    <h4><sup>€</sup>139.99<span> </span></h4>
+                    <h4><sup>€</sup>99.99<span> </span></h4>
                     <ul>
-                        <li><i class="bi bi-check"></i> 4000 Pièces</li>
-                        <li><i class="bi bi-check"></i> 4500 Pièces Supplémentaires</li>
+                        <li><i class="bi bi-check"></i> 2500 Pièces</li>
+                        <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
                     </ul>
-                    <a routerLink="/dashboard/paiement-step-2"class="buy-btn">Choisir ce pack</a>
+                    <a [routerLink]="['/dashboard/paiement-step-2']"
+                        [queryParams]="{name: 'Pack Full Happiness', price: 99.99, coins: 3000}"
+                        class="buy-btn">Choisir ce pack</a>
                 </div>
             </div>
         </div>
     </section>
 </body>
+
 </html>

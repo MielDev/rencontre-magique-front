@@ -1,58 +1,77 @@
-<br><br><br><br>
+<br><br><br><br><br>
 <div class="container" *ngIf="compte_fictifs">
-   
+
 
     <h2>Profile de {{compte_fictifs.prenom}}</h2>
 
     <!-- HTML -->
-    
+
     <div class="profiles-container">
         <div class="profile">
             <div class="profile-header">
                 <!-- Photo de profil -->
                 <div class="profile-image" id="profileImage">
                     <div class="profile-photo" id="profilePhoto">
-                        <img [src]="compte_fictifs.photo_profil || (compte_fictifs.sexe === 'Masculin' ? '/img/homme.com.png' : '/img/femme.png')" 
-                                      alt="Photo de profil">
+                        <img [src]="compte_fictifs.photo_profil || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
                     </div>
                 </div>
-    
+        
                 <!-- Informations principales -->
                 <div class="profile-main-info">
                     <div class="name-status-container">
-                    <h2 class="profile-name">
-                        {{ compte_fictifs.nom }} {{ compte_fictifs.prenom }}
-                    </h2>
-                    <div class="online-status">
-                        <span class="status-dot"></span>
-                        <span class="status-text">En ligne</span>
+                        <h2 class="profile-name">
+                            {{ compte_fictifs.nom }} {{ compte_fictifs.prenom }}
+                        </h2>
+                        <div class="online-status">
+                            <span class="status-dot"></span>
+                            <span class="status-text">En ligne</span>
+                        </div>
                     </div>
-                </div>
-
+        
                     <div class="profile-location">
                         <span class="age">{{ compte_fictifs.age }} ans</span>
                         <span class="separator">•</span>
                         <span class="city">{{ compte_fictifs.ville }}</span>
                     </div>
+        
+                    <!-- Nouveau bouton de message -->
+                    <button class="message-btn " (click)="navigateToChat(compte_fictifs.id)">
+                        <i class="fas fa-envelope" style="color: #800020;"></i>
+                        Écrire un message
+                    </button>
                 </div>
             </div>
-    
+        
             <!-- Galerie photos -->
             <div class="gallery-section">
                 <div class="gallery-grid">
-                    <!-- <div class="gallery-item" *ngFor="let photo of compte_fictifs.autres_photos"> -->
-                        <div class="gallery-item" >
-
-                        <!-- <img [src]="photo" alt="Photo" /> -->
-                        <img src="/img/services-3.jpg" alt="Profile photo">
-
+                    <div class="gallery-item">
+                        <img [src]="compte_fictifs.photo_profil || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
                         <div class="gallery-overlay">
                             <span class="overlay-icon">🔍</span>
                         </div>
                     </div>
+                    <div class="gallery-item">
+                        <img [src]="compte_fictifs.photo1 || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
+                        <div class="gallery-overlay">
+                            <span class="overlay-icon">🔍</span>
+                        </div>
+                    </div>
+                    <div class="gallery-item">
+                        <img [src]="compte_fictifs.photo2 || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
+                        <div class="gallery-overlay">
+                            <span class="overlay-icon">🔍</span>
+                        </div>
+                    </div>
+                  
+                   
                 </div>
             </div>
-    
+        
             <div class="profile-body">
                 <div class="about-section">
                     <h3 class="section-title">À propos de moi</h3>
@@ -62,88 +81,190 @@
                 </div>
             </div>
         </div>
+        
+        <style>
+            .message-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 10px;
+                padding: 8px 16px;
+                background-color: #fff0f3;
+                color: rgb(0, 0, 0);
+                border: none;
+                border-radius: 20px;
+                cursor: pointer;
+                transition: background-color 0.2s;
+            }
+        
+            .message-btn:hover {
+                background-color: #ff879f;
+            }
+        
+            .message-btn i {
+                font-size: 16px;
+            }
+        </style>
     </div>
 
 
-
-    <div class="faits-section">
-        <div class="section-header">
-            <h2 class="section-title">Plus d'information sur {{compte_fictifs.prenom}}</h2>
-
-        </div>
-
-        <div class="faits-grid">
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Je recherche</span>
-                    <span class="fait-value" id="recherche-value">{{compte_fictifs.interresser_par}}</span>
+    <div class="profile-card001">
+        <h2 class="profile-section-title">Informations personnelles sur {{compte_fictifs.prenom}}</h2>
+        <div class="info-grid001">
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="info-content001">
+    
+                    <div>
+                        <div class="info-label">Je recherche</div>
+                        <div class="info-value">{{ compte_fictifs.interresser_par }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon" ></i> -->
+                </div>
+    
+            </div>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Statut</div>
+                        <div class="info-value">{{ compte_fictifs.situation_matrimoniale }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+    
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Intéressé par</span>
-                    <span class="fait-value" id="interesse-value">{{compte_fictifs.interresser_par}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Scolarité</div>
+                        <div class="info-value">{{ compte_fictifs.scolarite }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Situation matrimoniale</span>
-                    <span class="fait-value" id="statut-value">{{compte_fictifs.situation_matrimoniale}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Profession</div>
+                        <div class="info-value">{{ compte_fictifs.profession }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+    
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Taille</span>
-                    <span class="fait-value" id="taille-value">{{compte_fictifs.taille}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-language"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Langue</div>
+                        <div class="info-value">{{ compte_fictifs.langue }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Forme du corps</span>
-                    <span class="fait-value" id="corps-value">{{compte_fictifs.forme_du_corps}}      </span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-ruler"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Taille</div>
+                        <div class="info-value">{{ compte_fictifs.taille }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Enfant</span>
-                    <span class="fait-value" id="enfant-value">{{compte_fictifs.enfant}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-shapes"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Forme du corps</div>
+                        <div class="info-value">{{ compte_fictifs.forme_du_corps }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Langue</span>
-                    <span class="fait-value" id="langue-value">{{compte_fictifs.langue}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-smoking"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Fumeur</div>
+                        <div class="info-value">{{ compte_fictifs.fumeur }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Fumeur</span>
-                    <span class="fait-value" id="fumeur-value">{{compte_fictifs.fumeur}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Pays</div>
+                        <div class="info-value">{{ compte_fictifs.pays }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Scolarité</span>
-                    <span class="fait-value" id="scolarite-value">{{compte_fictifs.scolarite}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Ville</div>
+                        <div class="info-value">{{ compte_fictifs.ville }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
-
-            <div class="fait-item">
-                <div class="fait-content">
-                    <span class="fait-label">Profession</span>
-                    <span class="fait-value" id="profession-value">{{compte_fictifs.profession}}</span>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Âge</div>
+                        <div class="info-value">{{ compte_fictifs.age }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                </div>
+            </div>
+            <div class="info-item001">
+                <div class="info-icon">
+                    <i class="fas fa-venus-mars"></i>
+                </div>
+                <div class="info-content001">
+                    <div>
+                        <div class="info-label">Sexe</div>
+                        <div class="info-value">{{ compte_fictifs.sexe }}</div>
+                    </div>
+                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                 </div>
             </div>
         </div>
     </div>
+
 
 
 </div>
+<br> <br>
+<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
+    loadingText="Veuillez patienter..."></app-heart-loader>

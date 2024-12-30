@@ -36,7 +36,7 @@ export const routes: Routes = [
             { path: 'profile/:id', component: ProfileComponent },
             { path: 'profile-client', component: ProfileClientComponent },
             { path: 'buy-coins', component: BuyCoinsComponent },
-            // { path: 'paiement-step-2', component: PaiementStep2Component },
+            { path: 'paiement-step-2', component: PaiementStep2Component },
             { path: 'chat', component: ChatComponent },
         ]
     },

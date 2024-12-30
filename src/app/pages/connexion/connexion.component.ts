@@ -6,11 +6,12 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { jwtDecode } from 'jwt-decode';
+import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
 
 @Component({
   selector: 'app-connexion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, HeartLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connexion.component.html',
   styleUrl: './connexion.component.css'
@@ -19,7 +20,8 @@ export class ConnexionComponent {
 
   loginForm: FormGroup;
   passwordVisible: boolean = false;
-
+  isDarkMode: boolean = false;
+  isLoading = false;
   // Configuration du toast SweetAlert2
   private Toast = Swal.mixin({
     toast: true,
@@ -53,11 +55,14 @@ export class ConnexionComponent {
   }
 
   onSubmit() {
+    
     console.log('Formulaire soumis :', this.loginForm.value);
 
     if (this.loginForm.valid) {
+      // this.isLoading = true;
       this.authService.loginClient(this.loginForm.value).subscribe({
         next: (response) => {
+          this.isLoading = false;
           if (response && response.token) {
             const tokenString = typeof response.token === 'string' ? response.token : response.token.token;
 
@@ -70,6 +75,7 @@ export class ConnexionComponent {
             try {
               const decodedToken: any = jwtDecode(tokenString);
               if (decodedToken.role) {
+                this.isLoading = false;
                 switch (decodedToken.role) {
                   case 'client':
                     this.router.navigate(['/dashboard']);
@@ -81,21 +87,26 @@ export class ConnexionComponent {
                 }
                 this.statut('success', 'Connexion réussie !');
               } else {
+                this.isLoading = false;
                 this.statut('error', 'Rôle de l\'utilisateur non défini.');
               }
             } catch (error) {
+              this.isLoading = false;
               console.error('Email ou mot de passe incorrect', error);
               this.statut('error', 'Email ou mot de passe incorrect.');
             }
           } else {
+            this.isLoading = false;
             this.statut('error', 'Token manquant dans la réponse.');
           }
         },
         error: () => {
+          this.isLoading = false;
           this.statut('error', 'Une erreur est survenue lors de la connexion.');
         }
       });
     } else {
+      this.isLoading = false;
       this.statut('warning', 'Veuillez remplir tous les champs.');
     }
   }

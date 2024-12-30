@@ -3,13 +3,14 @@
 <br><br><br><br>
 <main class="main">
     <div class="container1">
-        <aside class="sidebar">
+        <aside class="sidebar mobile-top-bar">
             <div class="sidebar-section">
                 <div class="coins-container">
                     <i class="fas fa-coins"></i>
-                    <span class="coins">65 Coins</span>
+                    <span class="coins">{{ clientLog?.jeton }} Coins</span>
                 </div>
-                <button style="color: white;" class="buy-button" routerLink="/dashboard/buy-coins">Acheter des jetons</button>
+                <button style="color: white;" class="buy-button" routerLink="/dashboard/buy-coins">Acheter des
+                    jetons</button>
             </div>
             <div class="sidebar-section">
                 <input type="text" class="search-input" placeholder="Chercher">
@@ -21,16 +22,16 @@
                     <label for="age-slider">Âge: <span id="age-value">18 - 110</span></label>
                     <input type="range" id="age-slider" class="age-slider" min="18" max="110" value="110" step="1">
                 </div>
-                <div class="location">
+                <!-- <div class="location">
                     <i class="fas fa-map-marker-alt"></i>
                     <span>Berlin</span>
-                </div>
+                </div> -->
                 <button class="search-button" style="color: white;">CHERCHER</button>
             </div>
         </aside>
-    
+
         <main class="main-contents">
-            <div class="profiles-containers">
+            <div class="profiles-containers profiles-mobile-grid">
                 @for(compte_fictif of getPaginatedComptes(); track compte_fictif) {
                 <div class="profile-cards">
                     <div class="status-indicator">
@@ -39,8 +40,7 @@
                     </div>
                     <div class="profile-image">
                         <a [routerLink]="['/dashboard/profile', compte_fictif.id]">
-                            <img 
-                                [src]="compte_fictif.photo_profil || (compte_fictif.sexe === 'Masculin' ? '/img/homme.com.png' : '/img/femme.png')" 
+                            <img [src]="compte_fictif.photo_profil || (compte_fictif.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
                                 alt="Photo de profil">
                         </a>
                     </div>
@@ -52,13 +52,14 @@
                         </p>
                     </div>
                     <div class="profile-action">
-                        <button class="action-btn" title="Aimer">
+                        <!-- <button class="action-btn" title="Aimer">
                             <i class="fa fa-heart"></i>
-                        </button>
+                        </button> -->
                         <a [routerLink]="['/dashboard/profile', compte_fictif.id]" class="action-btn" title="Profil">
                             <i class="fa fa-user"></i>
                         </a>
-                        <a routerLink="/dashboard/chat" class="action-btn" title="Messages">
+
+                        <a (click)="navigateToChat(compte_fictif.id)" class="action-btn" title="Messages">
                             <i class="fa fa-envelope"></i>
                         </a>
                     </div>
@@ -71,19 +72,19 @@
                 <button id="nextPage" class="page-btn">Suivant &raquo;</button>
             </div>
         </main>
-    
+
 
         <div class="messages-wrapper">
             <!-- Bouton flottant pour mobile -->
             <button class="floating-messages-btn" routerLink="/dashboard/chat">
                 <i class="fas fa-envelope"></i>
-                <span class="message-badge" *ngIf="unreadCount > 0">3</span>
+                <!-- <span class="message-badge">0 </span> -->
             </button>
 
 
 
             <!-- Sidebar des messages -->
-            <aside class="right-sidebar">
+            <!-- <aside class="right-sidebar">
                 <div class="sidebar-header">
                     <h3>Messages reçus</h3>
                     <span class="message-count">3 nouveaux</span>
@@ -110,9 +111,8 @@
 
                     </div>
 
-                    <!-- Ajoutez ici les autres messages -->
                 </div>
-            </aside>
+            </aside> -->
         </div>
 
 
@@ -163,3 +163,7 @@
 </main>
 <br><br>
 <!-- </div> -->
+
+<!-- your.component.html -->
+<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
+    loadingText="Veuillez patienter..."></app-heart-loader>

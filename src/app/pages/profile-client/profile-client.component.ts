@@ -7,11 +7,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { RouterLink } from '@angular/router';
+import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
 
 @Component({
   selector: 'app-profile-client',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
   templateUrl: './profile-client.component.html',
   styleUrl: './profile-client.component.css',
   encapsulation: ViewEncapsulation.ShadowDom // Par défaut, pour encapsuler les styles
@@ -26,9 +27,14 @@ export class ProfileClientComponent {
   profileForm: FormGroup;
   currentCompte_ClientId: number | null = null;
   selectedImage: string | null = null;
-
+  isDarkMode: boolean = false;
+  isLoading = false;
   selectedFiles: { [key: string]: File | null } = {};
   @ViewChild('photoProfilInput') photoProfilInput!: ElementRef;
+  @ViewChild('photo1Input') photo1Input!: ElementRef;
+  @ViewChild('photo2Input') photo2Input!: ElementRef;
+  @ViewChild('photo3Input') photo3Input!: ElementRef;
+  @ViewChild('photo4Input') photo4Input!: ElementRef;
 
   constructor(
     private authService: AuthService,
@@ -36,8 +42,11 @@ export class ProfileClientComponent {
     private fb: FormBuilder
   ) {
     this.profileForm = this.fb.group({
-      nom:[''],
-      prenom:[''],
+      nom: [''],
+      prenom: [''],
+      email: [''],
+      password: [''],
+      sexe: [''],
       interresser_par: [''],
       situation_matrimoniale: [''],
       scolarite: [''],
@@ -45,34 +54,34 @@ export class ProfileClientComponent {
       langue: [''],
       taille: [''],
       forme_du_corps: [''],
-      fumeur: [false],
+      fumeur: [''],
       ville: [''],
+      pays: [''],
       age: [''],
-      photo_profil: ['']
+      date_anniversaire: [''],
+      description: [['']],
+      photo_profil: [null] , // Initialisé à null pour le fichier
+      photo1: [null],
+      photo2: [null],
+      photo3: [null],
+      photo4: [null]
+      
     });
   }
 
   ngOnInit() {
-    this.clientInfo = this.authService.getUserInfo();  // Récupère les infos de l'utilisateur connecté
-    console.log("Récupère les infos de l'utilisateur connecté", this.clientInfo);
+    this.isLoading = true; // Début du chargement
+    this.clientInfo = this.authService.getUserInfo();
 
-    // Récupère la liste de tous les clientistrateurs
     this.clientService.getAllClients().subscribe({
       next: (clients: Client[]) => {
         this.clients = clients;
-        console.log('Liste des clientistrateurs:', this.clients);
-
-        // Trouve l'clientistrateur connecté en comparant les IDs
         this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
-
-        if (this.clientLog) {
-          console.log('Client trouvé:', this.clientLog);
-        } else {
-          console.error('Clientistrateur non trouvé.');
-        }
+        this.isLoading = false; // Fin du chargement
       },
       error: (error) => {
         console.error('Erreur lors de la récupération des clientistrateurs:', error);
+        this.isLoading = false; // Fin du chargement en cas d'erreur
       }
     });
   }
@@ -116,6 +125,26 @@ export class ProfileClientComponent {
           this.photoProfilInput.nativeElement.value = '';
         } 
         break;
+      case 'photo1':
+        if (this.photo1Input) {
+          this.photo1Input.nativeElement.value = '';
+        }
+        break;
+      case 'photo2':
+        if (this.photo2Input) {
+          this.photo2Input.nativeElement.value = '';
+        }
+        break;
+      case 'photo3':
+        if (this.photo3Input) {
+          this.photo3Input.nativeElement.value = '';
+        }
+        break;
+      case 'photo4':
+        if (this.photo4Input) {
+          this.photo4Input.nativeElement.value = '';
+        }
+        break;
     }
     
     // Réinitialisation de la valeur du formulaire
@@ -151,61 +180,81 @@ export class ProfileClientComponent {
         forme_du_corps: compte_client.forme_du_corps,
         fumeur: compte_client.fumeur,
         ville: compte_client.ville,
-        photo_profil: compte_client.photo_profil
+        pays: compte_client.pays,
+        photo_profil: compte_client.photo_profil,
+        photo1: compte_client.photo1,
+        photo2: compte_client.photo2,
+        photo3: compte_client.photo3,
+        photo4: compte_client.photo4,
+        date_anniversaire: compte_client.date_anniversaire,
+        description: compte_client.description
       });
     }
   }
   
   
-  
-  enregistrerCompte_client(): void {
-    console.log('Début de enregistrerCompte_moderateur');
-  
+  // Modifiez la méthode enregistrerCompte_client :
+  enregistrerCompte_client(clientId: number): void {
     if (this.profileForm.invalid) {
-      console.log('Formulaire invalide:', this.profileForm.errors);
-      Object.keys(this.profileForm.controls).forEach(key => {
-        const control = this.profileForm.get(key);
-        if (control?.errors) {
-          console.log(`Erreur dans le champ ${key}:`, control.errors);
-        }
-      });
+      Swal.fire('Erreur', 'Veuillez remplir correctement tous les champs requis.', 'error');
       return;
     }
-  
-    console.log('Formulaire valide, préparation des données');
+
+    this.isLoading = true;
+    if (!this.currentCompte_ClientId) {
+      Swal.fire('Erreur', 'ID du compte client non trouvé.', 'error');
+      return;
+    }
+
     const formData = new FormData();
-    console.log('Formulaire valide, préparation des données', formData );
     const formValues = this.profileForm.value;
-    console.log('Valeurs du formulaire:', formValues);
-  
-    // Ajouter tous les champs au FormData
+
+    // Ajout des champs au FormData
     Object.keys(formValues).forEach(key => {
-      if (formValues[key] instanceof File) {
-        formData.append(key, formValues[key], formValues[key].name);
+      // Gestion spéciale pour tous les champs de type File
+      if (['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4'].includes(key)) {
+        if (formValues[key] instanceof File) {
+          formData.append(key, formValues[key]);
+        }
       } else if (formValues[key] !== null && formValues[key] !== undefined) {
-        formData.append(key, formValues[key]);
+        // Pour les autres champs
+        if (typeof formValues[key] === 'boolean') {
+          formData.append(key, formValues[key].toString());
+        } else {
+          formData.append(key, formValues[key]);
+        }
       }
     });
-  
-    if (this.currentCompte_ClientId) {
-      console.log('Envoi de la mise à jour pour le client ID:', this.currentCompte_ClientId);
-      this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
-        next: () => {
-          console.log('Mise à jour réussie');
-          this.ngOnInit();
-          Swal.fire('Succès', 'Compte modérateur mis à jour avec succès.', 'success');
+
+    // Ajout de l'ID dans le FormData
+    formData.append('id', this.currentCompte_ClientId.toString());
+
+    // Appel au service avec gestion d'erreur améliorée
+    this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
+      next: (response) => {
+        this.isLoading = false; // Fin du chargement
+        Swal.fire({
+          title: 'Succès',
+          text: 'Profil mis à jour avec succès',
+          icon: 'success',
+          confirmButtonText: 'OK'
+        }).then(() => {
           this.isModalOpen = false;
-        },
-        error: (error) => {
-          console.error('Erreur lors de la mise à jour:', error);
-          Swal.fire('Erreur', 'Échec de la mise à jour de votre Profil .', 'error');
-        }
-      });
-    } else {
-      console.error('currentCompte_ClientId est null ou undefined');
-    }
+          this.ngOnInit(); // Rafraîchir les données
+        });
+      },
+      error: (error) => {
+        this.isLoading = false; // Fin du chargement en cas d'erreur
+        console.error('Erreur lors de la mise à jour:', error);
+        Swal.fire({
+          title: 'Erreur',
+          text: 'Une erreur est survenue lors de la mise à jour du profil',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
   }
-  
 
 
 closeModal() {

@@ -8,24 +8,72 @@
         <div class="profile-header">
             <div class="profile-photo" id="profilePhoto">
 
-                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'masculin' ? '/img/homme.com.png' : '/img/femme.png')"
+                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
                     alt="Photo de profil">
             </div>
 
             <div class="profile-info">
                 <h1 class="profile-name">{{ clientLog.nom }} {{ clientLog.prenom }}</h1>
                 <div class="profile-location">
-                    <i class="fas fa-map-marker-alt"></i> {{ clientLog.ville }}
+                    <i class="fas fa-map-marker-alt"></i> {{ clientLog.ville }} • {{ clientLog.pays }}
                 </div>
             </div>
         </div>
+
         <div class="profile-card001">
+
+            <!-- Galerie photos -->
+            <div class="gallery-section">
+                <div class="gallery-grid">
+                    <div class="gallery-item">
+                        <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
+                        <div class="gallery-overlay">
+                            <span class="overlay-icon">🔍</span>
+                        </div>
+                    </div>
+                    <div class="gallery-item">
+                        <img [src]="clientLog.photo1 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
+                        <div class="gallery-overlay">
+                            <span class="overlay-icon">🔍</span>
+                        </div>
+                    </div>
+                    <div class="gallery-item">
+                        <img [src]="clientLog.photo2 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                            alt="Photo de profil">
+                        <div class="gallery-overlay">
+                            <span class="overlay-icon">🔍</span>
+                        </div>
+                    </div>
+<!-- <div class="gallery-item">
+    <img [src]="clientLog.photo3 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+        alt="Photo de profil">
+    <div class="gallery-overlay">
+        <span class="overlay-icon">🔍</span>
+    </div>
+</div>
+<div class="gallery-item">
+    <img [src]="clientLog.photo4 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+        alt="Photo de profil">
+    <div class="gallery-overlay">
+        <span class="overlay-icon">🔍</span>
+    </div>
+</div> -->
+
+                </div>
+            </div>
 
             <button class="edit-button" (click)="modifierClientLog(clientLog.id)">
                 <i class="fas fa-pencil-alt"></i> Modifier le profil
             </button>
             <h2 class="profile-section-title">À propos</h2>
-            <p class="about-text">Dites quelque chose sur vous </p>
+            <p class="about-text" *ngIf="clientLog.description; else noDescription">
+                {{ clientLog.description }}
+            </p>
+            <ng-template #noDescription>
+                <p class="about-text">Dites quelque chose sur vous</p>
+            </ng-template>
         </div>
 
 
@@ -128,7 +176,19 @@
                     <div class="info-content001">
                         <div>
                             <div class="info-label">Fumeur</div>
-                            <div class="info-value">{{ clientLog.fumeur ? 'Oui' : 'Non' }}</div>
+                            <div class="info-value">{{ clientLog.fumeur }}</div>
+                        </div>
+                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
+                    </div>
+                </div>
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Pays</div>
+                            <div class="info-value">{{ clientLog.pays }}</div>
                         </div>
                         <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
                     </div>
@@ -181,40 +241,38 @@
             </h2>
             <p class="private-info">* Ces informations ne seront pas publiées</p>
 
-            <form [formGroup]="profileForm">
-                <div class="form-group">
-                    <label class="form-label">Date de naissance</label>
-                    <div class="birthday-container">
-                        <input type="number" id="birthdayDay" min="1" max="31" value="30" placeholder="Jour">
-                        <select id="birthdayMonth">
-                            <option>Janvier</option>
-                            <option>Février</option>
-                            <option selected>Mars</option>
-                            <option>Avril</option>
-                            <option>Mai</option>
-                            <option>Juin</option>
-                            <option>Juillet</option>
-                            <option>Août</option>
-                            <option>Septembre</option>
-                            <option>Octobre</option>
-                            <option>Novembre</option>
-                            <option>Décembre</option>
-                        </select>
-                        <input type="number" id="birthdayYear" min="1900" max="2023" value="2000" placeholder="Année">
+            <div class="info-grid001">
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Date de naissance</div>
+                            <br>
+                            <div class="info-value">{{ clientLog.date_anniversaire }}</div>
+                        </div>
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label">Adresse e-mail</label>
-                    <input type="email" id="emailInput" class="form-control" value="{{clientLog.email}}">
+                <div class="info-item001">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content001">
+                        <div>
+                            <div class="info-label">Adresse e-mail</div>
+                            <br>
+                            <div class="info-value">{{ clientLog.email }}</div>
+                        </div>
+                    </div>
                 </div>
-            </form>
+            </div>
         </div>
 
         <div class="coins-card">
             <div class="coins-header">
                 <div class="coins-amount">
-                    <i class="fas fa-coins"></i> 65 Coins
+                    <i class="fas fa-coins"></i> {{ clientLog.jeton }}  Coins
                 </div>
                 <button class="recharge-button" [routerLink]="['/dashboard/buy-coins']">
                     <i class="fas fa-plus-circle"></i> Recharger des pièces
@@ -222,14 +280,14 @@
             </div>
         </div>
 
-        <div class="promo-card">
+        <!-- <div class="promo-card">
             <div class="promo-price">24.99 EUR</div>
             <div class="promo-details">
                 <strong>Pack best-seller</strong><br>
                 1000 Coins<br>
                 <span style="color: var(--success-color)">+1000 Jetons Bonus</span>
             </div>
-        </div>
+        </div> -->
     </div>
 
 
@@ -242,15 +300,44 @@
                 <button class="close-button" (click)="closeModal()">×</button>
             </div>
             <div class="modal-body">
-                <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client()">
-                   
+                <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
+<div class="col-md-6 mb-3">
+    <label for="photo_profil" class="form-label">Photo de profile </label>
+    <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
+        (change)="onFileSelected($event, 'photo_profil')" accept="image/*" />
 
-                    <div class="col-md-6 mb-3">
-                        <label for="photo_profil" class="form-label">Photo de profile </label>
-                        <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
-                            (change)="onFileSelected($event, 'photo_profil')" accept="image/*,.pdf" />
+</div>
+                    <div class="row">
+                       
+                        <div class="col-md-6 mb-3">
+                            <label for="photo1" class="form-label">Galerie de photo 1 </label>
+                            <input type="file" class="form-control" id="photo1" formControlName="photo1"
+                                (change)="onFileSelected($event, 'photo1')" accept="image/*" />
+
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="photo2" class="form-label">Galerie de photo 2 </label>
+                            <input type="file" class="form-control" id="photo2" formControlName="photo2"
+                                (change)="onFileSelected($event, 'photo2')" accept="image/*" />
                         
+                        </div>
                     </div>
+
+                    <!-- <div class="row">
+                       
+                        <div class="col-md-6 mb-3">
+                            <label for="photo3" class="form-label">Galerie de photo 3 </label>
+                            <input type="file" class="form-control" id="photo3" formControlName="photo3"
+                                (change)="onFileSelected($event, 'photo3')" accept="image/*" />
+                    
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="photo4" class="form-label">Galerie de photo 4 </label>
+                            <input type="file" class="form-control" id="photo4" formControlName="photo4"
+                                (change)="onFileSelected($event, 'photo4')" accept="image/*" />
+                        
+                        </div>
+                    </div> -->
 
                     <div class="row">
                         <div class="form-group">
@@ -258,58 +345,137 @@
                             <input type="text" id="nom" class="form-control" formControlName="nom">
                         </div>
                         <div class="form-group">
-                            <label>Prénom</label>
+                            <label>Prénoms</label>
                             <input type="text" id="prenom" class="form-control" formControlName="prenom">
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group">
+                            <label>Sexe</label>
+                            <select id="sexe" class="form-control" formControlName="sexe">
+                                <option value="Homme">Homme</option>
+                                <option value="Femme">Femme</option>
+                            </select>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" id="prenom" class="form-control" formControlName="prenom">
+                        </div> -->
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
                             <label>Je recherche</label>
-                            <input type="text" id="interresser_par" class="form-control"
-                                formControlName="interresser_par">
+                            <select id="interresser_par" class="form-control" formControlName="interresser_par">
+                                <option value="">Pas de réponse</option>
+                                <option value="Femmes">Femmes</option>
+                                <option value="Hommes">Hommes</option>
+                                <option value="Tous">Tous</option>
+                            </select>
                         </div>
                         <div class="form-group">
-                            <label>Statut</label>
-                            <input type="text" id="situation_matrimoniale" class="form-control"
+                            <label>Situation matrimoniale</label>
+                            <select id="situation_matrimoniale" class="form-control"
                                 formControlName="situation_matrimoniale">
+                                <option value="">Pas de réponse</option>
+                                <option value="Célibataire">Célibataire</option>
+                                <option value="Marié">Marié</option>
+                                <option value="C'est compliqué">C'est compliqué</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="form-group">
                             <label>Scolarité</label>
-                            <input type="text" id="scolarite" class="form-control" formControlName="scolarite">
+                            <select id="scolarite" class="form-control" formControlName="scolarite">
+                                <option value="">Pas de réponse</option>
+                                <option value="en_apprentissage">En apprentissage</option>
+                                <option value="Lycée">Lycée</option>
+                                <option value="Collège">Collège</option>
+                                <option value="Brevet">Brevet</option>
+                                <option value="Faculté/Université">Faculté/Université</option>
+                                <option value="Diplômé d'étude supérieur">Diplômé d'étude supérieur</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Profession</label>
-                            <input type="text" id="profession" class="form-control" formControlName="profession">
+                            <select id="profession" class="form-control" formControlName="profession">
+                                <option value="">Pas de réponse</option>
+                                <option value="Recherche d'emploi">Recherche d'emploi</option>
+                                <option value="Apprenti">Apprenti</option>
+                                <option value="Employé">Employé</option>
+                                <option value="Fonctionnaire">Fonctionnaire</option>
+                                <option value="Femme au foyer">Femme au foyer</option>
+                                <option value="Retraité">Retraité</option>
+                                <option value="Indépendant">Indépendant</option>
+                                <option value="Étudiant">Étudiant</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="form-group">
                             <label>Langue</label>
-                            <input type="text" id="langue" class="form-control" formControlName="langue">
+                            <select id="langue" class="form-control" formControlName="langue">
+                                <option value="">Sélectionnez une langue</option>
+                                <option value="Français">Français</option>
+                                <option value="Anglais">Anglais</option>
+                                <option value="Espagnol">Espagnol</option>
+                                <option value="Allemand">Allemand</option>
+                                <option value="Italien">Italien</option>
+                                <option value="Portugais">Portugais</option>
+                                <option value="Néerlandais">Néerlandais</option>
+                                <option value="Russe">Russe</option>
+                                <option value="Chinois">Chinois</option>
+                                <option value="Japonais">Japonais</option>
+                                <option value="Arabe">Arabe</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Taille</label>
-                            <input type="number" id="taille" class="form-control" formControlName="taille">
+                            <select id="taille" class="form-control" formControlName="taille">
+                                <option *ngFor="let taille of [].constructor(141); let i = index" [value]="i + 90">{{ i
+                                    + 90 }} cm</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="form-group">
                             <label>Forme du corps</label>
-                            <input type="text" id="forme_du_corps" class="form-control"
-                                formControlName="forme_du_corps">
+                            <select id="forme_du_corps" class="form-control" formControlName="forme_du_corps">
+                                <option value="">Pas de réponse</option>
+                                <option value="Normal">Normal</option>
+                                <option value="Athlétique">Athlétique</option>
+                                <option value="Musclée">Musclée</option>
+                                <option value="Enrobé">Enrobé</option>
+                                <option value="Fin">Fin</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Fumeur</label>
-                            <select id="fumeur" class="form-control" formControlName="fumeur">
-                                <option [value]="true">Oui</option>
-                                <option [value]="false">Non</option>
+
+                            <select class="form-control" id="fumeur" formControlName="fumeur">
+                                <option value="" disabled>Sélectionnez...</option>
+                                <option value="Pas de réponse">Pas de réponse</option>
+                                <option value="Non fumeur">Non fumeur</option>
+                                <option value="Ancien fumeur">Ancien fumeur</option>
+                                <option value="Fumeur occasionnel">Fumeur occasionnel</option>
+                                <option value="Fumeur régulier">Fumeur régulier</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label class="form-label">Date de naissance</label>
+                            <input type="date" id="date_anniversaire" class="form-control"
+                                formControlName="date_anniversaire">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Adresse e-mail</label>
+                            <input type="email" id="email" class="form-control" formControlName="email">
+                        </div>
+
                     </div>
 
                     <div class="row">
@@ -317,11 +483,28 @@
                             <label>Ville</label>
                             <input type="text" id="ville" class="form-control" formControlName="ville">
                         </div>
+
+                        <div class="form-group">
+                            <label>Pays</label>
+                            <input type="text" id="pays" class="form-control" formControlName="pays">
+                        </div>
+
                         <div class="form-group">
                             <label>Âge</label>
-                            <input type="number" id="age" class="form-control" formControlName="age">
+                            <select id="age" class="form-control" formControlName="age">
+                                <option *ngFor="let age of [].constructor(83); let i = index" [value]="i + 18">{{ i + 18
+                                    }}</option>
+                            </select>
                         </div>
                     </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea type="text" id="description" class="form-control" formControlName="description">
+                          </textarea>
+                    </div>
+
+
                     <div class="modal-footer">
                         <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
@@ -333,5 +516,6 @@
     </div>
 
 
-
+    <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
+        loadingText="Veuillez patienter..."></app-heart-loader>
 </body>

@@ -41,6 +41,14 @@ export class ClientService {
     );
   }
 
+  // Mettre à les piece un client
+  updateCoinsClient(clientId: string, updateData: any): Observable<any> {
+    console.log(`Updating coins client with ID: ${clientId}`, updateData);
+    return this.http.put<any>(`${this.apiUrl}/credit/${clientId}`, updateData).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   // Supprimer un client
   deleteClient(id: string): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`).pipe(

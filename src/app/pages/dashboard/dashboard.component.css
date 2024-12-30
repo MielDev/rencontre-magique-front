@@ -22,6 +22,7 @@
     display: flex;
     flex-direction: row;
     height: 100vh;
+    
 }
 
 .sidebar {
@@ -366,7 +367,9 @@
         height: auto;
         max-height: 400px;
         transform: translateX(100%);
+        display: none;
     }
+       
     .right-sidebar.mobile-open {
         transform: translateX(0);
       }
@@ -838,11 +841,28 @@ emoji-picker {
 @media (max-width: 768px) {
     .main-contents {
         padding: 10px;
+        
     }
     
     .profiles-containers {
         gap: 15px;
         padding: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    .profiles-mobile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+@media (min-width: 769px) {
+    .profiles-mobile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
     }
 }
 

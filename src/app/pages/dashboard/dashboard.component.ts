@@ -1,8 +1,11 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { Client } from '../../interfaces/client';
+import { ClientService } from '../../services/client.service';
 
 interface CompteFictif {
   id: number;
@@ -32,14 +35,14 @@ interface CompteFictif {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule, CommonModule, HeartLoaderComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css' ,
 
 })
 export class DashboardComponent implements OnInit {
   // compte_fictifs: any[] = [];
-  unreadCount = 3;
+  // unreadCount = null;
 
   compte_fictifs: CompteFictif[] = [];
   filteredComptes: CompteFictif[] = [];
@@ -47,12 +50,15 @@ export class DashboardComponent implements OnInit {
   // Paramètres de pagination
   currentPage = 1;
   itemsPerPage = 6;
-  
+  isDarkMode: boolean = false;
+  isLoading = false;
   // Filtres
   searchTerm = '';
   selectedGender = '';
-  ageRange = { min: 18, max: 43 };
-
+  ageRange = { min: 18, max: 110 };
+  clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
+  clientLog: Client | null = null;  // Les informations détaillées de l'client
+  clients: Client[] = [];  // Liste de tous les clientistrateurs
 
   selectedChat: { 
     name: string; 
@@ -98,35 +104,58 @@ export class DashboardComponent implements OnInit {
 
   sendMessage(content: string) {
     if (content.trim()) {
+      this.isLoading = true;
       this.messages.push({
         sender: 'Vous',
         content,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sentByUser: true
       });
+      this.isLoading = false;
     }
   }
 
   constructor(
     private authService: AuthService,
-    private compteFictifService: CompteFictifService
+    private compteFictifService: CompteFictifService,
+    private clientService: ClientService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
+    this.isLoading = true; // Début du chargement
+    this.clientInfo = this.authService.getUserInfo();
+
+    this.clientService.getAllClients().subscribe({
+      next: (clients: Client[]) => {
+        this.clients = clients;
+        this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
+        this.isLoading = false; // Fin du chargement
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des clientistrateurs:', error);
+        this.isLoading = false; // Fin du chargement en cas d'erreur
+      }
+    });
     this.fetchCompte_fictifs();
     this.setupAgeSlider();
     this.setupGenderButtons();
     this.setupSearchButton();
   }
 
+
+
   private fetchCompte_fictifs(): void {
+    this.isLoading = true;
     this.compteFictifService.getCompte_fictifs().subscribe({
       next: (data) => {
         this.compte_fictifs = data;
         this.applyFilters();
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Erreur lors de la récupération des comptes fictifs', error);
+        this.isLoading = false;
       }
     });
   }
@@ -163,7 +192,7 @@ export class DashboardComponent implements OnInit {
         // Déterminer le genre sélectionné
         const iconElement = button.querySelector('i');
         if (iconElement) {
-          this.selectedGender = iconElement.classList.contains('fa-female') ? 'Féminin' : 'Masculin';
+          this.selectedGender = iconElement.classList.contains('fa-female') ? 'Femme' : 'Homme';
         }
         this.applyFilters();
       });
@@ -244,6 +273,12 @@ export class DashboardComponent implements OnInit {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
     const endIndex = startIndex + this.itemsPerPage;
     return this.filteredComptes.slice(startIndex, endIndex);
+  }
+
+  navigateToChat(profilFictifId: number) {
+    this.router.navigate(['/dashboard/chat'], {
+      queryParams: { profilFictifId: profilFictifId }
+    });
   }
 
   onLogout(): void {

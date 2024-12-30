@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,7 +37,7 @@
         .payment-container {
             background-color: var(--surface-color);
             border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
             padding: 40px;
             width: 100%;
             max-width: 600px;
@@ -66,17 +67,36 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+
+     
         }
+
+        .payment-option img {
+    max-width: 100px;
+    margin-bottom: 15px;
+    filter: grayscale(100%);
+    transition: filter 0.3s ease;
+}
+
+/* Image en couleur au survol */
+.payment-option:hover img {
+    filter: grayscale(0%);
+}
+
+/* Image en couleur quand l'option est sélectionnée */
+.payment-option.selected img {
+    filter: grayscale(0%);
+}
 
         .payment-option:hover {
             border-color: var(--accent-color);
             transform: scale(1.05);
         }
 
-        .payment-option.selected {
-            border-color: var(--accent-color);
-            background-color: rgba(255, 107, 107, 0.1);
-        }
+      .payment-option.selected {
+    border-color: var(--accent-color);
+    background-color: rgba(255, 107, 107, 0.1);
+}
 
         .payment-option img {
             max-width: 100px;
@@ -124,59 +144,45 @@
         }
     </style>
 </head>
+
 <body>
     <div class="payment-container">
-        <h2>Choisissez votre mode de paiement</h2>
+        <!-- <div *ngIf="selectedPack" class="payment-details">
+            <h2>Détails de votre sélection</h2>
+            <p><strong>Pack :</strong> {{ selectedPack.name }}</p>
+            <p><strong>Prix :</strong> €{{ selectedPack.price }}</p>
+            <p><strong>Pièces :</strong> {{ selectedPack.coins }}</p>
+        </div> -->
+
+        <br>
+        <h2>Choisissez votre mode de paiements</h2>
         <div class="payment-options">
-            <div class="payment-option" data-method="credit-card">
-                <img src="img/paiement/carte.png" alt="Carte de Crédit/Débit">
-                <h3>Carte de Crédit/Débit</h3>
-            </div>
-            <div class="payment-option" data-method="google-pay">
-                <img src="img/paiement/google_pay.png" alt="Google Pay">
-                <h3>Google Pay</h3>
-            </div>
-            <div class="payment-option" data-method="paypal">
-                <img src="img/paiement/paypal.png" alt="PayPal">
-                <h3>PayPal</h3>
-            </div>
-            <!-- <div class="payment-option" data-method="tink">
-                <img src="/api/placeholder/100/100" alt="Tink">
-                <h3>Tink</h3>
-            </div> -->
-            <div class="payment-option" data-method="payoneer">
-                <img src="img/paiement/payonner.webp" alt="Payoneer">
-                <h3>Payoneer</h3>
+            <div *ngFor="let option of paymentOptions" class="payment-option"
+                [class.selected]="selectedPaymentMethod === option.method" (click)="selectPaymentMethod(option.method)">
+                <img [src]="option.image" [alt]="option.label" />
+                <h3>{{ option.label }}</h3>
             </div>
         </div>
-        <button class="continue-btn" disabled>Continuer</button>
+        
+        <!-- Contenu conditionnel pour le paiement -->
+        <div *ngIf="selectedPaymentMethod">
+            <app-card-payment *ngIf="selectedPaymentMethod === 'credit-card'" [selectedPack]="selectedPack"></app-card-payment>
+            <app-paypal-payment *ngIf="selectedPaymentMethod === 'payPal'" [selectedPack]="selectedPack"></app-paypal-payment>
+            <app-google-pay *ngIf="selectedPaymentMethod === 'google-pay'" [selectedPack]="selectedPack"></app-google-pay>
+            <app-binance-pay *ngIf="selectedPaymentMethod === 'binance-pay'" [selectedPack]="selectedPack"></app-binance-pay>
+            <app-coinbase-pay *ngIf="selectedPaymentMethod === 'coinbase-pay '" [selectedPack]="selectedPack"></app-coinbase-pay>
+            <!-- Ajouter d'autres composants de paiement si nécessaire -->
+        </div>
+        
+        <!-- Bouton de confirmation -->
+        <button class="continue-btn" [disabled]="!selectedPaymentMethod" (click)="onContinue()">
+            Continuer
+        </button>
+
+
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const paymentOptions = document.querySelectorAll('.payment-option');
-            const continueBtn = document.querySelector('.continue-btn');
 
-            paymentOptions.forEach(option => {
-                option.addEventListener('click', () => {
-                    // Remove selected class from all options
-                    paymentOptions.forEach(opt => opt.classList.remove('selected'));
-                    
-                    // Add selected class to clicked option
-                    option.classList.add('selected');
-                    
-                    // Enable continue button
-                    continueBtn.disabled = false;
-                });
-            });
-
-            continueBtn.addEventListener('click', () => {
-                const selectedMethod = document.querySelector('.payment-option.selected').dataset.method;
-                // Here you would typically redirect to the specific payment processor
-                // For now, we'll just log the selected method
-                alert(`Méthode de paiement sélectionnée : ${selectedMethod}`);
-            });
-        });
-    </script>
 </body>
+
 </html>
