@@ -169,7 +169,7 @@
             <app-card-payment *ngIf="selectedPaymentMethod === 'credit-card'" [selectedPack]="selectedPack"></app-card-payment>
             <app-paypal-payment *ngIf="selectedPaymentMethod === 'payPal'" [selectedPack]="selectedPack"></app-paypal-payment>
             <app-google-pay *ngIf="selectedPaymentMethod === 'google-pay'" [selectedPack]="selectedPack"></app-google-pay>
-            <app-binance-pay *ngIf="selectedPaymentMethod === 'binance-pay'" [selectedPack]="selectedPack"></app-binance-pay>
+            <!-- <app-binance-pay *ngIf="selectedPaymentMethod === 'binance-pay'" [selectedPack]="selectedPack"></app-binance-pay> -->
             <app-coinbase-pay *ngIf="selectedPaymentMethod === 'coinbase-pay'" [selectedPack]="selectedPack"></app-coinbase-pay>
             <!-- Ajouter d'autres composants de paiement si nécessaire -->
         </div>

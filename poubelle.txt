@@ -7,3 +7,4 @@ KadmielDev
 /home/rencontremagique/htdocs/www.rencontremagique.com/rencontremagique/
 /home/cloudexpertremote/htdocs/www.cloudexpertremote.com/CloudExpertRemote/
 /home/remotechatinterface/htdocs/www.remotechatinterface.online/gestion_cloud_experts/
+/home/cloudexpertremote-send-mail/htdocs/send-mail.cloudexpertremote.com/send_mail/

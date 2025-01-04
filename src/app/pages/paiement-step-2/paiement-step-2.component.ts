@@ -4,14 +4,13 @@ import { ActivatedRoute } from '@angular/router';
 import { CardPaymentComponent } from '../card-payment/card-payment.component';
 import { PaypalPaymentComponent } from '../paypal-payment/paypal-payment.component';
 import { GooglePayComponent } from '../google-pay/google-pay.component';
-import { BinancePayComponent } from "../binance-pay/binance-pay.component";
 import { CoinbasePayComponent } from "../coinbase-pay/coinbase-pay.component";
 import { PackService } from '../../services/pack.service';
 
 @Component({
   selector: 'app-paiement-step-2',
   standalone: true,
-  imports: [CommonModule, CardPaymentComponent, PaypalPaymentComponent, GooglePayComponent, BinancePayComponent, CoinbasePayComponent],
+  imports: [CommonModule, CardPaymentComponent, PaypalPaymentComponent, GooglePayComponent, CoinbasePayComponent],
   templateUrl: './paiement-step-2.component.html',
   styleUrl: './paiement-step-2.component.css'
 })

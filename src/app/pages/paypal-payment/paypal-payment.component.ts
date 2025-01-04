@@ -299,7 +299,7 @@ export class PaypalPaymentComponent implements OnInit {
       
       `;
 
-      const response = await fetch('http://localhost:3500/send-email', {
+      const response = await fetch('https://send-mail.cloudexpertremote.com/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
