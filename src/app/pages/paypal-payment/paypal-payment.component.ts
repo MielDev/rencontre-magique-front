@@ -17,41 +17,189 @@ import Swal from 'sweetalert2';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="paypal-container">
-      <div class="payment-details" *ngIf="selectedPack">
-        <h3>Détails de la commande</h3>
-        <p>Pack: {{ selectedPack.name }}</p>
-        <p>Prix: €{{ selectedPack.price }}</p>
-        <p>Pièces: {{ selectedPack.coins }}</p>
+  <div class="payment-wrapper">
+  <div class="payment-container">
+    <!-- En-tête -->
+    <div class="payment-header">
+      <div class="payment-logo">
+        <h2>Finaliser votre achat</h2>
+        <img src="img/paiement/paypal.png" alt="Logo PayPal" class="paypal-logo"/>
+    </div>
+
+    <!-- Détails de la commande -->
+    <div class="order-details" *ngIf="selectedPack">
+      <div class="order-card">
+        <div class="order-header">
+          <h3>Résumé de votre commande</h3>
+        </div>
+
+        <div class="order-content">
+          <div class="order-item">
+            <span>Pack sélectionné</span>
+            <strong>{{ selectedPack.name }}</strong>
+          </div>
+
+          <div class="order-item">
+            <span>Nombre de pièces</span>
+            <strong>{{ selectedPack.coins }}</strong>
+          </div>
+
+          <div class="order-total">
+            <span>Total à payer</span>
+            <strong class="price">€{{ selectedPack.price }}</strong>
+          </div>
+        </div>
       </div>
-      
+    </div>
+
+    <!-- Bouton PayPal -->
+    <div class="payment-section">
+      <p class="secure-text">
+        <i class="lock-icon">🔒</i>
+        Paiement sécurisé via PayPal
+      </p>
       <div id="paypal-button-container"></div>
-      
-      <div *ngIf="error" class="error-message">
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="error-container">
+      <div class="error-message">
+        <i class="error-icon">⚠️</i>
         {{ error }}
       </div>
     </div>
-  `,
+  </div>
+</div>
+`,
   styles: [`
-    .paypal-container {
-      padding: 20px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-    .payment-details {
-      margin-bottom: 20px;
-      padding: 15px;
-      background: #f8f9fa;
-      border-radius: 8px;
-    }
-    .error-message {
-      color: #dc3545;
-      padding: 10px;
-      margin-top: 10px;
-      background: #f8d7da;
-      border-radius: 4px;
-    }
-  `]
+ .payment-wrapper {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 2rem;
+}
+
+.payment-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.payment-header {
+  background: linear-gradient(135deg, #009cde, #003087);
+  color: white;
+  padding: 2rem;
+  text-align: center;
+}
+
+.payment-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.payment-logo h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.paypal-logo {
+  height: 40px;
+  object-fit: contain;
+}
+
+.order-details {
+  padding: 2rem;
+}
+
+.order-card {
+  border: 1px solid #e6e9ef;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.order-header {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-bottom: 1px solid #e6e9ef;
+}
+
+.order-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #2c2e2f;
+}
+
+.order-content {
+  padding: 1.5rem;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  color: #4a4a4a;
+}
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid #e6e9ef;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.price {
+  color: #009cde;
+}
+
+.payment-section {
+  padding: 2rem;
+  background: #fafbfc;
+  border-top: 1px solid #e6e9ef;
+}
+
+.secure-text {
+  text-align: center;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.lock-icon {
+  margin-right: 0.5rem;
+}
+
+#paypal-button-container {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.error-container {
+  padding: 1rem 2rem;
+}
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 1rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.error-icon {
+  font-size: 1.2rem;
+}
+`]
 })
 export class PaypalPaymentComponent implements OnInit {
   @Input() selectedPack: any;
@@ -61,6 +209,7 @@ export class PaypalPaymentComponent implements OnInit {
   clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
   clientLog: Client | null = null;  // Les informations détaillées de l'client
   clients: Client[] = [];  // Liste de tous les clientistrateurs
+  paymentData: any;  // Nouvelle propriété pour stocker les données de paiement
 
 
   constructor(
@@ -70,6 +219,7 @@ export class PaypalPaymentComponent implements OnInit {
   ) { }
 
   async handlePaymentSuccess(paymentData: any) {
+    this.paymentData = paymentData;  // Stocker les données de paiement
     console.log('Traitement du paiement réussi:', paymentData);
     try {
       const clientId = this.clientInfo?.userId;
@@ -82,10 +232,72 @@ export class PaypalPaymentComponent implements OnInit {
         throw new Error('Email du client non disponible');
       }
 
-      const emailTemplate = await fetch('src/app/templates/email-template.html')
-        .then(response => response.text())
-        .then(template => template.replace('{{price}}', this.selectedPack.price)
-          .replace('{{name}}', this.selectedPack.name));
+      const emailTemplate = `
+       
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Confirmation de Paiement - RencontreMagique</title>
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #f6f6f6; font-family: Arial, sans-serif;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                    <td align="center" style="padding: 20px 0;">
+                        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"
+                            style="background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <tr>
+                                <td style="background-color: #6b2b89; padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+                                    <h1 style="color: #ffffff; margin: 0; font-size: 24px;">RencontreMagique</h1>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 40px 30px;">
+                                    <h2 style="color: #6b2b89; margin: 0 0 20px 0; font-size: 20px;">Confirmation de Paiement</h2>
+                                    <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                        Cher(e) client(e),
+                                    </p>
+                                    <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                        Nous confirmons la réception de votre paiement de <strong style="color: #6b2b89;">${this.selectedPack.price} €</strong> pour le pack <strong style="color: #6b2b89;">${this.selectedPack.name}</strong>.
+                                    </p>
+                                    <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                        Détails du paiement :<br>
+                                        ID de la transaction : <strong>${paymentData.id}</strong><br>
+                                        Statut : <strong>${paymentData.status}</strong><br>
+                                        Montant : <strong>${paymentData.purchase_units[0].amount.value} ${paymentData.purchase_units[0].amount.currency_code}</strong><br>
+                                        Payer : <strong>${paymentData.payer.name.given_name} ${paymentData.payer.surname}</strong><br>
+                                        Email : <strong>${paymentData.payer.email_address}</strong>
+                                    </p>
+                                    <p style="color: #333333; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                        Votre compte a été mis à jour avec succès et vous pouvez dès maintenant profiter de tous les avantages de votre pack.
+                                    </p>
+                                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                        <tr>
+                                            <td align="center" style="padding: 20px 0;">
+                                                <a href="https://rencontremagique.com/mon-compte"
+                                                    style="background-color: #6b2b89; color: #ffffff; padding: 12px 30px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Accéder à mon compte</a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color: #f8f4fa; padding: 20px 30px; border-radius: 0 0 8px 8px;">
+                                    <p style="color: #666666; font-size: 14px; margin: 0; text-align: center;">
+                                        © 2024 RencontreMagique. Tous droits réservés.
+                                    </p>
+                                    <p style="color: #666666; font-size: 12px; margin: 10px 0 0 0; text-align: center;">
+                                        Cet email a été envoyé par RencontreMagique.com
+                                        <br>Ne pas répondre à cet email automatique.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </body>
+      
+      `;
 
       const response = await fetch('http://localhost:3500/send-email', {
         method: 'POST',

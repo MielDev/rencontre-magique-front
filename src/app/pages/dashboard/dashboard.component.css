@@ -1022,3 +1022,31 @@ emoji-picker {
     align-items: center;
     cursor: pointer;
   }
+
+  .reset-filters-btn {
+    
+      background-color: #ff6b6b;
+      /* Couleur de fond */
+      color: white;
+      /* Couleur du texte */
+      border: none;
+      /* Pas de bordure */
+      padding: 10px 20px;
+      /* Espacement interne */
+      border-radius: 5px;
+      /* Coins arrondis */
+      cursor: pointer;
+      /* Curseur en main */
+      transition: background-color 0.3s;
+      /* Transition pour l'effet au survol */
+  }
+
+  .reset-filters-btn:hover {
+      background-color: #5b2333;
+      /* Couleur de fond au survol */
+  }
+  .centered-button {
+      display: block;
+      margin: 0 auto;
+      /* Centre le bouton horizontalement */
+  }

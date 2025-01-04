@@ -51,6 +51,16 @@
                           
                             
                         <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
+
+                            <div class="col-md">
+                                <div class="form-group">
+                                    <label for="username">Votre nom d'utilisateur (c'est ce que verra les autres profil) </label>
+                                    <input type="text" id="username" formControlName="username" required class="form-control" />
+                                    <div *ngIf="clientForm.get('username')?.invalid && clientForm.get('username')?.touched">
+                                        <small>Le nom d'utilisateur est requis.</small>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">

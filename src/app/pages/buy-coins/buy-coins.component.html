@@ -164,8 +164,8 @@
                         <li><i class="bi bi-check"></i> 100 Pièces</li>
                         <li><i class="bi bi-check"></i> 50 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']" [queryParams]="{name: 'Pack Base', price: 0.5, coins: 150}"
-                        class="buy-btn">Choisir ce pack</a>
+                    <a (click)="selectPack({name: 'Pack Base', price: 0.5, coins: 150})" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
 
                 <div class="pricing-item">
@@ -175,8 +175,8 @@
                         <li><i class="bi bi-check"></i> 100 Pièces</li>
                         <li><i class="bi bi-check"></i> 50 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Base', price: 4.6, coins: 150}" class="buy-btn">Choisir ce pack</a>
+                    <a (click)="selectPack({name: 'Pack Base', price: 4.6, coins: 150})" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
 
 
@@ -188,8 +188,7 @@
                         <li><i class="bi bi-check"></i> 200 Pièces</li>
                         <li><i class="bi bi-check"></i> 100 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Standard', price: 9.2, coins: 300}" class="buy-btn">Choisir ce
+                    <a (click)="selectPack({name: 'Pack Standard', price: 9.2, coins: 300})" class="buy-btn">Choisir ce
                         pack</a>
                 </div>
 
@@ -200,21 +199,21 @@
                         <li><i class="bi bi-check"></i> 500 Pièces</li>
                         <li><i class="bi bi-check"></i> 250 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Pro', price: 23, coins: 750}" class="buy-btn">Choisir ce pack</a>
+                    <a (click)="selectPack({name: 'Pack Pro', price: 23, coins: 750})" class="buy-btn">Choisir ce
+                        pack</a>
                 </div>
             </div>
 
             <div class="row mt-4">
-                <div class="pricing-item featured" >
+                <div class="pricing-item featured">
                     <h3>Pack Best Seller</h3>
                     <h4><sup>€</sup>41.4</h4>
                     <ul>
                         <li><i class="bi bi-check"></i> 1000 Pièces</li>
                         <li><i class="bi bi-check"></i> 350 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Best Seller', price: 41.4, coins: 1350}" class="buy-btn">Choisir ce
+                    <a (click)="selectPack({name: 'Pack Best Seller', price: 41.4, coins: 1350})"
+                        class="buy-btn">Choisir ce
                         pack</a>
                 </div>
 
@@ -225,8 +224,7 @@
                         <li><i class="bi bi-check"></i> 2200 Pièces</li>
                         <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Platine', price: 82.8, coins: 2700}" class="buy-btn">Choisir ce
+                    <a (click)="selectPack({name: 'Pack Platine', price: 82.8, coins: 2700})" class="buy-btn">Choisir ce
                         pack</a>
                 </div>
 
@@ -237,9 +235,9 @@
                         <li><i class="bi bi-check"></i> 2500 Pièces</li>
                         <li><i class="bi bi-check"></i> 500 Pièces Supplémentaires</li>
                     </ul>
-                    <a [routerLink]="['/dashboard/paiement-step-2']"
-                        [queryParams]="{name: 'Pack Full Happiness', price: 99.99, coins: 3000}"
-                        class="buy-btn">Choisir ce pack</a>
+                    <a (click)="selectPack({name: 'Pack Full Happiness', price: 99.99, coins: 3000})"
+                        class="buy-btn">Choisir
+                        ce pack</a>
                 </div>
             </div>
         </div>

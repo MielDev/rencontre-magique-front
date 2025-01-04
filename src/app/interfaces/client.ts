@@ -1,5 +1,6 @@
 export interface Client {
   id: number;
+  username: string;
   nom: string;
   prenom: string;
   email: string;
@@ -10,6 +11,7 @@ export interface Client {
   age: number;
   pays: string;
   ville: string;
+  geolocalisation: string;
   date_anniversaire: string;
   description: string;
   interresser_par: string;

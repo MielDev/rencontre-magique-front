@@ -6,6 +6,8 @@ import { PaypalPaymentComponent } from '../paypal-payment/paypal-payment.compone
 import { GooglePayComponent } from '../google-pay/google-pay.component';
 import { BinancePayComponent } from "../binance-pay/binance-pay.component";
 import { CoinbasePayComponent } from "../coinbase-pay/coinbase-pay.component";
+import { PackService } from '../../services/pack.service';
+
 @Component({
   selector: 'app-paiement-step-2',
   standalone: true,
@@ -14,28 +16,25 @@ import { CoinbasePayComponent } from "../coinbase-pay/coinbase-pay.component";
   styleUrl: './paiement-step-2.component.css'
 })
 export class PaiementStep2Component implements OnInit {
-  selectedPack: { name: string; price: number; coins: number } | null = null;
   selectedPaymentMethod: string | null = null;
   isPaymentConfirmed = false;
+  selectedPack: any;
+
 
   // Corriger le sélecteur pour cibler les éléments avec la classe payment-option
   // @ViewChildren('paymentOption') paymentOptions!: QueryList<ElementRef>;
-  @ViewChild('continueButton') continueBtn!: ElementRef;
+  // @ViewChild('continueButton') continueBtn!: ElementRef;
 
-  constructor(private route: ActivatedRoute,) { }
+  constructor(private route: ActivatedRoute,
+    private packService: PackService
+  ) { }
 
   ngOnInit() {
-    this.route.queryParams.subscribe(params => {
-      if (params['name'] && params['price'] && params['coins']) {
-        this.selectedPack = {
-          name: params['name'],
-          price: +params['price'],
-          coins: +params['coins'],
-        };
-      } else {
-        console.error('Aucun pack sélectionné');
-      }
-    });
+    this.selectedPack = this.packService.getPack();
+    console.log('Pack récupéré dans ngOnInit:', this.selectedPack);
+    if (!this.selectedPack) {
+      console.error('Aucun pack sélectionné.');
+    }
   }
 
   // Options de paiement disponibles
@@ -54,13 +53,13 @@ export class PaiementStep2Component implements OnInit {
       method: 'payPal',
       label: 'PayPal',
       image: 'img/paiement/paypal.png'
-    }, 
+    },
 
-    //  {
-    //    method: 'coinbase-pay',
-    //    label: 'coinbase-pay',
-    //   image: 'img/paiement/paypal.png'
-    // }, 
+    {
+      method: 'coinbase-pay',
+      label: 'Coinbase Pay',
+      image: 'img/paiement/Coinbase.png'
+    },
     // {
     //   method: 'binance-pay',
     //   label: 'binance-pay',

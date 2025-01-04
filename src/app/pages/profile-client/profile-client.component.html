@@ -13,10 +13,13 @@
             </div>
 
             <div class="profile-info">
-                <h1 class="profile-name">{{ clientLog.nom }} {{ clientLog.prenom }}</h1>
+                <h1 class="profile-name">{{ clientLog.username }} </h1>
                 <div class="profile-location">
                     <i class="fas fa-map-marker-alt"></i> {{ clientLog.ville }} • {{ clientLog.pays }}
                 </div>
+                <h1 class="profile-name">{{ clientLog.nom }} {{ clientLog.prenom }}</h1>
+                <p class="privacy-notice">Votre nom et prénom ne seront pas visibles par les autres utilisateurs.</p>
+
             </div>
         </div>
 
@@ -32,7 +35,7 @@
                             <span class="overlay-icon">🔍</span>
                         </div>
                     </div>
-                    <div class="gallery-item">
+                    <!-- <div class="gallery-item">
                         <img [src]="clientLog.photo1 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
                             alt="Photo de profil">
                         <div class="gallery-overlay">
@@ -45,8 +48,8 @@
                         <div class="gallery-overlay">
                             <span class="overlay-icon">🔍</span>
                         </div>
-                    </div>
-<!-- <div class="gallery-item">
+                    </div> 
+                    <div class="gallery-item">
     <img [src]="clientLog.photo3 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
         alt="Photo de profil">
     <div class="gallery-overlay">
@@ -272,7 +275,7 @@
         <div class="coins-card">
             <div class="coins-header">
                 <div class="coins-amount">
-                    <i class="fas fa-coins"></i> {{ clientLog.jeton }}  Coins
+                    <i class="fas fa-coins"></i> {{ clientLog.jeton }} Coins
                 </div>
                 <button class="recharge-button" [routerLink]="['/dashboard/buy-coins']">
                     <i class="fas fa-plus-circle"></i> Recharger des pièces
@@ -301,14 +304,14 @@
             </div>
             <div class="modal-body">
                 <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
-<div class="col-md-6 mb-3">
-    <label for="photo_profil" class="form-label">Photo de profile </label>
-    <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
-        (change)="onFileSelected($event, 'photo_profil')" accept="image/*" />
+                    <div class="col-md-6 mb-3">
+                        <label for="photo_profil" class="form-label">Photo de profile </label>
+                        <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
+                            (change)="onFileSelected($event, 'photo_profil')" accept="image/*" />
 
-</div>
-                    <div class="row">
-                       
+                    </div>
+                    <!-- <div class="row">
+
                         <div class="col-md-6 mb-3">
                             <label for="photo1" class="form-label">Galerie de photo 1 </label>
                             <input type="file" class="form-control" id="photo1" formControlName="photo1"
@@ -319,11 +322,11 @@
                             <label for="photo2" class="form-label">Galerie de photo 2 </label>
                             <input type="file" class="form-control" id="photo2" formControlName="photo2"
                                 (change)="onFileSelected($event, 'photo2')" accept="image/*" />
-                        
+
                         </div>
                     </div>
 
-                    <!-- <div class="row">
+                    <div class="row">
                        
                         <div class="col-md-6 mb-3">
                             <label for="photo3" class="form-label">Galerie de photo 3 </label>
@@ -340,6 +343,10 @@
                     </div> -->
 
                     <div class="row">
+                        <div class="form-group">
+                            <label>Nom d'utilisateur</label>
+                            <input type="text" id="username" class="form-control" formControlName="username">
+                        </div>
                         <div class="form-group">
                             <label>Nom</label>
                             <input type="text" id="nom" class="form-control" formControlName="nom">

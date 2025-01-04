@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -12,18 +12,19 @@ import { ClientService } from '../../../services/client.service';
   templateUrl: './header-dash.component.html',
   styleUrl: './header-dash.component.css'
 })
-export class HeaderDashComponent {
+export class HeaderDashComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = false;
   clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
   clientLog: Client | null = null;  // Les informations détaillées de l'client
   clients: Client[] = [];  // Liste de tous les clientistrateurs
   isLoading = false;
+  private intervalId: any;
 
   constructor(private authService: AuthService,
     private clientService: ClientService,
 
   ) { }
-  
+
   ngOnInit() {
     this.isLoading = true; // Début du chargement
     this.clientInfo = this.authService.getUserInfo();
@@ -39,6 +40,29 @@ export class HeaderDashComponent {
         this.isLoading = false; // Fin du chargement en cas d'erreur
       }
     });
+
+    this.updateCoins();
+    this.intervalId = setInterval(() => this.updateCoins(), 5000); // Actualise toutes les 10 secondes
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.intervalId); // Nettoie l'intervalle lors de la destruction du composant
+  }
+
+  updateCoins() {
+    if (this.clientLog) { // Vérifie si clientLog est défini
+      this.clientService.getClientById(this.clientLog.id.toString()).subscribe({
+        next: (updatedClient: Client) => {
+          this.clientLog = updatedClient; // Met à jour clientLog avec les données les plus récentes
+          console.log('Client log mis à jour:', this.clientLog); // Affiche les informations mises à jour du client
+        },
+        error: (error) => {
+          console.error('Erreur lors de la mise à jour du client log:', error);
+        }
+      });
+    } else {
+      console.error('Aucun client log disponible pour afficher les coins.');
+    }
   }
 
   onLogout(): void {

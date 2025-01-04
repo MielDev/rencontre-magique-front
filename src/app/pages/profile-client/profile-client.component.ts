@@ -42,6 +42,7 @@ export class ProfileClientComponent {
     private fb: FormBuilder
   ) {
     this.profileForm = this.fb.group({
+      username: [''],
       nom: [''],
       prenom: [''],
       email: [''],
@@ -60,12 +61,12 @@ export class ProfileClientComponent {
       age: [''],
       date_anniversaire: [''],
       description: [['']],
-      photo_profil: [null] , // Initialisé à null pour le fichier
+      photo_profil: [null], // Initialisé à null pour le fichier
       photo1: [null],
       photo2: [null],
       photo3: [null],
       photo4: [null]
-      
+
     });
   }
 
@@ -86,44 +87,44 @@ export class ProfileClientComponent {
     });
   }
 
-    // Méthode pour gérer la sélection de fichiers
-    onFileSelected(event: any, controlName: string) {
-      const input = event.target as HTMLInputElement;
-      
-      if (input.files && input.files.length > 0) {
-        const file = input.files[0];
-        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-        const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
-  
-        // Validation du fichier
-        if (file.size > MAX_FILE_SIZE) {
-          this.showError('La taille du fichier dépasse 5Mo');
-          this.resetFileInput(controlName);
-          return;
-        }
-  
-        if (!ALLOWED_TYPES.includes(file.type)) {
-          this.showError('Type de fichier non autorisé');
-          this.resetFileInput(controlName);
-          return;
-        }
-  
-        // Mise à jour du formulaire sans utiliser setValue/patchValue
-        const control = this.profileForm.get(controlName);
-        if (control) {
-          control.setValue(file);
-        }
+  // Méthode pour gérer la sélection de fichiers
+  onFileSelected(event: any, controlName: string) {
+    const input = event.target as HTMLInputElement;
+
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
+
+      // Validation du fichier
+      if (file.size > MAX_FILE_SIZE) {
+        this.showError('La taille du fichier dépasse 5Mo');
+        this.resetFileInput(controlName);
+        return;
+      }
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        this.showError('Type de fichier non autorisé');
+        this.resetFileInput(controlName);
+        return;
+      }
+
+      // Mise à jour du formulaire sans utiliser setValue/patchValue
+      const control = this.profileForm.get(controlName);
+      if (control) {
+        control.setValue(file);
       }
     }
+  }
 
-    
-   resetFileInput(controlName: string) {
+
+  resetFileInput(controlName: string) {
     // Réinitialisation de l'input via la référence ViewChild
-    switch(controlName) {
+    switch (controlName) {
       case 'photo_profil':
         if (this.photoProfilInput) {
           this.photoProfilInput.nativeElement.value = '';
-        } 
+        }
         break;
       case 'photo1':
         if (this.photo1Input) {
@@ -146,7 +147,7 @@ export class ProfileClientComponent {
         }
         break;
     }
-    
+
     // Réinitialisation de la valeur du formulaire
     const control = this.profileForm.get(controlName);
     if (control) {
@@ -157,7 +158,7 @@ export class ProfileClientComponent {
   showError(message: string) {
     Swal.fire('Erreur', message, 'error');
   }
-  
+
 
   modifierClientLog(compte_clientId: number): void {
     this.currentCompte_ClientId = compte_clientId;
@@ -165,6 +166,7 @@ export class ProfileClientComponent {
     const compte_client = this.clients.find(a => a.id === compte_clientId);
     if (compte_client) {
       this.profileForm.patchValue({
+        username: compte_client.username,
         nom: compte_client.nom,
         prenom: compte_client.prenom,
         age: compte_client.age,
@@ -191,10 +193,10 @@ export class ProfileClientComponent {
       });
     }
   }
-  
-  
+
+
   // Modifiez la méthode enregistrerCompte_client :
-  enregistrerCompte_client(clientId: number): void {
+  enregistrerCompte_client(clientId: number, imageKey?: string): void {
     if (this.profileForm.invalid) {
       Swal.fire('Erreur', 'Veuillez remplir correctement tous les champs requis.', 'error');
       return;
@@ -212,7 +214,7 @@ export class ProfileClientComponent {
     // Ajout des champs au FormData
     Object.keys(formValues).forEach(key => {
       // Gestion spéciale pour tous les champs de type File
-      if (['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4'].includes(key)) {
+      if (imageKey && key === imageKey) {
         if (formValues[key] instanceof File) {
           formData.append(key, formValues[key]);
         }
@@ -257,12 +259,12 @@ export class ProfileClientComponent {
   }
 
 
-closeModal() {
+  closeModal() {
     this.isModalOpen = false;
-}
+  }
 
-saveChanges() {
+  saveChanges() {
     console.log('Profil mis à jour :', this.clientLog);
     this.closeModal();
-}
+  }
 }

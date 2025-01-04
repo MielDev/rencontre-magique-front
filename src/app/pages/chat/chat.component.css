@@ -482,3 +482,29 @@ body {
 .dropdown-item:hover {
     background-color: #f8f9fa;
 }
+/* Coins Container Styling */
+.coins-container {
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    margin-bottom: 15px;
+    background-color: rgba(255, 107, 107, 0.1);
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: var(--button-transition);
+}
+
+.coins-container:hover {
+    background-color: rgba(255, 107, 107, 0.2);
+    transform: scale(1.02);
+}
+
+.coins-container i {
+    color: var(--nav-hover-color);
+    margin-right: 10px;
+    transition: transform 0.5s ease;
+}
+
+.coins-container:hover i {
+    transform: rotate(20deg);
+}

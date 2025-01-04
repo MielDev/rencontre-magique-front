@@ -32,6 +32,9 @@ export class InscriptionComponent {
   ) {
     // Initialisation du formulaire avec des validations
     this.clientForm = this.fb.group({
+      
+      username: ['', [Validators.required, Validators.minLength(3)]],
+
       nom: ['', [Validators.required, Validators.minLength(3)]],
       prenom: ['', [Validators.required, Validators.minLength(3)]],
       password: ['', [Validators.required, Validators.minLength(6)]],

@@ -13,6 +13,11 @@
                     jetons</button>
             </div>
             <div class="sidebar-section">
+                <!-- ... existing HTML ... -->
+                <button (click)="resetFilters()" class="reset-filters-btn centered-button">Réinitialiser les
+                    filtres</button>
+                <!-- ... existing HTML ... -->
+                <br>
                 <input type="text" class="search-input" placeholder="Chercher">
                 <div class="gender-select">
                     <button class="gender-btn" style="color: black;"><i class="fas fa-female"></i> Femme</button>
@@ -45,7 +50,7 @@
                         </a>
                     </div>
                     <div class="profile-info">
-                        <h3>{{compte_fictif.prenom}}</h3>
+                        <h3>{{compte_fictif.username}}</h3>
                         <p class="age">{{compte_fictif.age}} ans</p>
                         <p class="location">
                             <i class="fa fa-map-marker-alt"></i> {{compte_fictif.ville}}

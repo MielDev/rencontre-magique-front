@@ -9,27 +9,28 @@ import { ClientService } from '../../services/client.service';
 
 interface CompteFictif {
   id: number;
-    nom: string;
-    prenom: string;
-    email: string;
-    password: string;
-    role: string;
-    sexe: string;
-    age: number;
-    ville: string;
-    pays: string;
-    interresser_par: string;
-    situation_matrimoniale: string;
-    taille: number;
-    forme_du_corps: string;
-    langue: string;
-    fumeur: boolean;
-    scolarite: string;
-    profession: string;
-    photo_profil: string;
-    isDeleted: boolean;
-    createdAt: string;
-    updatedAt: string;
+  username: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  password: string;
+  role: string;
+  sexe: string;
+  age: number;
+  ville: string;
+  pays: string;
+  interresser_par: string;
+  situation_matrimoniale: string;
+  taille: number;
+  forme_du_corps: string;
+  langue: string;
+  fumeur: boolean;
+  scolarite: string;
+  profession: string;
+  photo_profil: string;
+  isDeleted: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 @Component({
@@ -37,7 +38,7 @@ interface CompteFictif {
   standalone: true,
   imports: [RouterModule, CommonModule, HeartLoaderComponent],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css' ,
+  styleUrl: './dashboard.component.css',
 
 })
 export class DashboardComponent implements OnInit {
@@ -46,7 +47,7 @@ export class DashboardComponent implements OnInit {
 
   compte_fictifs: CompteFictif[] = [];
   filteredComptes: CompteFictif[] = [];
-  
+
   // Paramètres de pagination
   currentPage = 1;
   itemsPerPage = 6;
@@ -60,27 +61,27 @@ export class DashboardComponent implements OnInit {
   clientLog: Client | null = null;  // Les informations détaillées de l'client
   clients: Client[] = [];  // Liste de tous les clientistrateurs
 
-  selectedChat: { 
-    name: string; 
-    status: string; 
-    avatarUrl: string 
+  selectedChat: {
+    name: string;
+    status: string;
+    avatarUrl: string
   } | null = null;
-  
+
   isModalOpen: boolean = false;
   isMinimized: boolean = false;
 
   messages = [
-    { 
-      sender: 'Marie', 
-      content: 'Bonjour, comment ça va ?', 
-      timestamp: '10:45', 
-      sentByUser: false 
+    {
+      sender: 'Marie',
+      content: 'Bonjour, comment ça va ?',
+      timestamp: '10:45',
+      sentByUser: false
     },
-    { 
-      sender: 'Vous', 
-      content: 'Ça va très bien, merci !', 
-      timestamp: '10:46', 
-      sentByUser: true 
+    {
+      sender: 'Vous',
+      content: 'Ça va très bien, merci !',
+      timestamp: '10:46',
+      sentByUser: true
     }
   ];
 
@@ -131,6 +132,7 @@ export class DashboardComponent implements OnInit {
         this.clients = clients;
         this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
         this.isLoading = false; // Fin du chargement
+        this.getGeolocation(); // Récupérer la géolocalisation après le chargement des clients
       },
       error: (error) => {
         console.error('Erreur lors de la récupération des clientistrateurs:', error);
@@ -143,13 +145,46 @@ export class DashboardComponent implements OnInit {
     this.setupSearchButton();
   }
 
+  private getGeolocation(): void {
+    navigator.geolocation.getCurrentPosition((position) => {
+      const { latitude, longitude } = position.coords;
+      // Remplacer l'ancienne API par la nouvelle
+      // fetch(`http://ip-api.com/json/${latitude},${longitude}`)
+      const apiUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=fr`;
+      fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+          const { country, city } = data; // Supposons que l'API retourne ces champs
+          this.updateClientLocation(country, city);
+        })
+        .catch(error => console.error('Erreur lors de la récupération de la géolocalisation:', error));
+    });
+  }
 
+  private updateClientLocation(country: any, city: any): void {
+    console.log('Mise à jour de la localisation:', { country, city });
+    if (this.clientLog) {
+      if (country && city) {
+        this.clientLog.geolocalisation = `${city}, ${country}`;
+        console.log('Client log avant mise à jour:', this.clientLog);
+        this.clientService.updateClient(this.clientLog.id.toString(), this.clientLog).subscribe({
+          next: () => console.log('Géolocalisation mise à jour avec succès'),
+          error: (error) => console.error('Une erreur mais vous pouvez continuez:', error)
+        });
+      } else {
+        console.log('Les données de localisation sont manquantes.');
+      }
+    } else {
+      console.log('Aucun client log trouvé pour la mise à jour.');
+    }
+  }
 
   private fetchCompte_fictifs(): void {
     this.isLoading = true;
     this.compteFictifService.getCompte_fictifs().subscribe({
       next: (data) => {
         this.compte_fictifs = data;
+        console.log("les profil fictif", this.compte_fictifs);
         this.applyFilters();
         this.isLoading = false;
       },
@@ -176,7 +211,7 @@ export class DashboardComponent implements OnInit {
 
   private setupGenderButtons(): void {
     const genderButtons = document.querySelectorAll('.gender-btn');
-    
+
     genderButtons.forEach(button => {
       button.addEventListener('click', () => {
         // Retirer la classe 'active' de tous les boutons
@@ -214,13 +249,14 @@ export class DashboardComponent implements OnInit {
   private applyFilters(): void {
     // Filtrer les comptes selon les critères
     this.filteredComptes = this.compte_fictifs.filter(compte => {
-      const matchesSearch = !this.searchTerm || 
-        compte.prenom.toLowerCase().includes(this.searchTerm);
-      
-      const matchesGender = !this.selectedGender || 
+      const matchesSearch = !this.searchTerm ||
+        compte.prenom.toLowerCase().includes(this.searchTerm) ||
+        compte.ville.toLowerCase().includes(this.searchTerm);
+
+      const matchesGender = !this.selectedGender ||
         compte.sexe === this.selectedGender;
-      
-      const matchesAge = compte.age >= this.ageRange.min && 
+
+      const matchesAge = compte.age >= this.ageRange.min &&
         compte.age <= this.ageRange.max;
 
       return matchesSearch && matchesGender && matchesAge;
@@ -261,7 +297,7 @@ export class DashboardComponent implements OnInit {
 
   private changePage(direction: number): void {
     const totalPages = Math.ceil(this.filteredComptes.length / this.itemsPerPage);
-    
+
     this.currentPage += direction;
     this.currentPage = Math.max(1, Math.min(this.currentPage, totalPages));
 
@@ -284,4 +320,12 @@ export class DashboardComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
   }
+
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.selectedGender = '';
+    this.ageRange = { min: 18, max: 110 };
+    this.applyFilters(); // Appliquer les filtres après réinitialisation
+  }
+
 }

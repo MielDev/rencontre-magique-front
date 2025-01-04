@@ -8,7 +8,7 @@ export const environment = {
 
     // Ajoutez ces configurations Pour PayPal
    
-    paypalClientId: 'AXVVdFah6yENBLbTFjS8G3PjlyK9pM-stcr039EOU0X56Ur-2kqupUhyE7aR5GvjUcs4lpnlhgntR7ru',
+    paypalClientId: 'ATrsZhAOe-Q0nExk4obC2uhCWcubv4bTngVsGSZu3Za-gLgu0ndnvXyCWyTNWk0HBn3_5OxKhYhiBSey',
     
     //google pay
     googlePayMerchantId: '7611-4431-1427',
@@ -17,6 +17,7 @@ export const environment = {
     binancePayApiKey: 'tfxfMnoFrsnCh3ZnugZMsMDTVWRji7x9A9EnoqtYZUemhwVCVguUQmb49GgNoehY',
     binancePaySecretKey: 'FqW8KF6BIJrzQmGEWhaSX15NZBFavfZOKo7gBbhcrOqit0OAF0RpORoeqlVOoPFt',
     coinbaseApiKey: '513aba1c-5440-4f57-8bef-df1ee19e6944',
+    coinbaseApiUrl: 'https://api.commerce.coinbase.com',
 
  emailjs: {
      userId: '7lnaplSL8EpsZ7U3a',

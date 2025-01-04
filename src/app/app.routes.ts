@@ -12,6 +12,7 @@ import { ChatComponent } from './pages/chat/chat.component';
 import { ProfileClientComponent } from './pages/profile-client/profile-client.component';
 import { BuyCoinsComponent } from './pages/buy-coins/buy-coins.component';
 import { PaiementStep2Component } from './pages/paiement-step-2/paiement-step-2.component';
+import { CoinbasePayComponent } from './pages/coinbase-pay/coinbase-pay.component';
 
 export const routes: Routes = [
     {
@@ -38,6 +39,7 @@ export const routes: Routes = [
             { path: 'buy-coins', component: BuyCoinsComponent },
             { path: 'paiement-step-2', component: PaiementStep2Component },
             { path: 'chat', component: ChatComponent },
+            { path: 'coinbase', component: CoinbasePayComponent },
         ]
     },
 

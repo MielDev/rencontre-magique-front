@@ -1,17 +1,10 @@
 <header id="header" class="header d-flex align-items-center fixed-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
-        <a href="/" class="logo d-flex align-items-center me-auto">
-            <!-- Uncomment the line below if you also wish to use an image logo -->
-            <img src="favicon.png" alt="">
-            <h1 class="sitename ">Rencontre Magique</h1>
-
-          
-
-        </a>
-
-
         
+
+
+
 
         <i class="mobile-nav-toggle d-xl-none" [class]="isMobileMenuOpen ? 'bi bi-x' : 'bi bi-list'"
             (click)="toggleMobileMenu()"></i>
@@ -37,9 +30,8 @@
                         jetons</button>
                 </li>
 
-
-
-
+                <li><button class="btn-getstarted" routerLink="/dashboard/chat"
+                        style="color: white;">Méssagerie</button></li>
 
                 <li><button class="btn-getstarted active" (click)="onLogout()"
                         style="text-decoration: none;">Déconnexion</button></li>
@@ -47,14 +39,24 @@
 
             </ul>
         </nav>
+        <a href="/" class="logo d-flex align-items-center me-auto">
+            <!-- Uncomment the line below if you also wish to use an image logo -->
+            <img src="favicon.png" alt="">
+            <h1 class="sitename d-none d-xl-block">Rencontre Magique</h1>
+            <h1 class="sitename d-xl-none">RM</h1>
         
+        
+        
+        </a>
 
     </div>
-  
-            <div class="coins-container d-xl-none" style="font-size: 0.8em;">
-                <i class="fas fa-coins"></i>
-                <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
-            </div>
-     
+<button class="coins-container d-xl-none" routerLink="/dashboard/chat" style="color: white; margin-right: 10px; ">
+    Méssagerie</button>
+    <div class="coins-container d-xl-none" style="font-size: 10px; margin-right: 10px;">
+        <i class="fas fa-coins "></i>
+        <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
+        <button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;">Acheter</button>
+    </div>
+
     <div class="menu-overlay" (click)="toggleMobileMenu()"></div>
 </header>

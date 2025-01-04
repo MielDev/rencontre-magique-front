@@ -26,6 +26,8 @@
                 "input": "public"
               }
             ],
+
+            
             "styles": [
               "src/styles.css",
               "src/assets/vendor/bootstrap/css/bootstrap.min.css" ,
@@ -106,6 +108,7 @@
                 "input": "public"
               }
             ],
+            
             "styles": [
               "src/styles.css"
             ],

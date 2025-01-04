@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2 } from '@angular/core';
 import { MessageService } from '../../services/messages.service';
 import { ConversationService } from '../../services/conversations.service';
 import { CommonModule } from '@angular/common';
@@ -10,6 +10,7 @@ import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { CompteFictifService } from '../../services/compte-fictif.service';
 import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
 import { OrderByPipe } from '../../pipes/order-by.pipe';
+import { take } from 'rxjs/internal/operators/take';
 
 interface Conversation {
   id: number;
@@ -29,13 +30,13 @@ interface Conversation {
   styleUrls: ['./chat.component.css']
 })
 export class ChatComponent implements OnInit {
-  
+
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
   // Chat configuration
   showSidebar: boolean = true;
   // isMobileView: boolean = window.innerWidth <= 768;
- isMobileView: boolean = false;
+  isMobileView: boolean = false;
   // Chat data
   chats: any[] = [];
   conversations!: any;
@@ -51,7 +52,8 @@ export class ChatComponent implements OnInit {
 
   isDarkMode: boolean = false;
   isLoading = false;
-  
+  isInputEnabled: boolean = false;
+
   constructor(
     private messageService: MessageService,
     private conversationService: ConversationService,
@@ -60,6 +62,8 @@ export class ChatComponent implements OnInit {
     private route: ActivatedRoute,
     private compteFictifService: CompteFictifService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
+    private renderer: Renderer2
   ) {
     // window.addEventListener('resize', () => {
     //   this.isMobileView = window.innerWidth <= 768;
@@ -73,6 +77,8 @@ export class ChatComponent implements OnInit {
     this.showSidebar = !this.isMobileView;
   }
   ngOnInit() {
+    this.updateCoins();
+
     this.isLoading = true; // Démarrer le chargement
     this.clientInfo = this.authService.getUserInfo();  // Récupère les infos de l'utilisateur connecté
     console.log("Récupère les infos de l'utilisateur connecté", this.clientInfo);
@@ -107,15 +113,40 @@ export class ChatComponent implements OnInit {
       }
     });
 
- 
+
 
     this.route.queryParams.subscribe(params => {
       this.profilFictifId = params['profilFictifId'];
       console.log('id du profil fictif envoyé', this.profilFictifId)
-      
+      if (this.profilFictifId) {
+        this.activateMainChat();
+      }
+
     });
 
 
+  }
+  activateMainChat() {
+    // Active isMobileView
+    this.isMobileView = false;
+    console.log('isMobileView activé avec profilFictifId:', this.profilFictifId);
+    // Ajoutez ici toute autre logique nécessaire
+  }
+
+  updateCoins() {
+    if (this.clientLog) { // Vérifie si clientLog est défini
+      this.clientService.getClientById(this.clientLog.id.toString()).subscribe({
+        next: (updatedClient: Client) => {
+          this.clientLog = updatedClient; // Met à jour clientLog avec les données les plus récentes
+          console.log('Client log mis à jour:', this.clientLog); // Affiche les informations mises à jour du client
+        },
+        error: (error) => {
+          console.error('Erreur lors de la mise à jour du client log:', error);
+        }
+      });
+    } else {
+      console.error('Aucun client log disponible pour afficher les coins.');
+    }
   }
 
   private autoRefreshInterval: any;
@@ -126,7 +157,7 @@ export class ChatComponent implements OnInit {
       if (this.selectedChat) {
         this.loadMessagesForChat(this.selectedChat);
       }
-    }, 20000); // 20 secondes
+    }, 30000); // 10 secondes
   }
 
   ngOnDestroy() {
@@ -176,122 +207,120 @@ export class ChatComponent implements OnInit {
   }
 
   sendMessage() {
-    // Si aucune conversation n'est sélectionnée
-    if (!this.selectedChat) {
-      // Vérifiez si le message n'est pas vide
-      if (!this.newMessage.trim()) {
-        console.log('Envoi de message annulé : message vide');
-        return;
-      }
-
-      // Récupérez profilFictifId depuis les paramètres de route
-      this.route.queryParams.subscribe(params => {
-        const profilFictifId = params['profilFictifId'];
-        console.log('ID du profil fictif récupéré', profilFictifId);
-
-        if (profilFictifId) {
-          const payload = {
-            contenu: this.newMessage,
-            expediteur_type: 'client',
-            expediteur_id: this.currentClientId,
-            client_id: this.currentClientId,
-            profil_fictif_id: Number(profilFictifId)
-          };
-
-          this.messageService.createMessage(
-            payload.contenu,
-            payload.expediteur_type,
-            payload.expediteur_id,
-            payload.client_id,
-            payload.profil_fictif_id
-          ).subscribe({
-            next: (newConversation) => {
-              console.log('Nouvelle conversation créée et message envoyé', newConversation);
-
-              // Ajoutez la nouvelle conversation à la liste
-              if (!this.conversations) {
-                this.conversations = [];
-              }
-              this.conversations.push(newConversation);
-
-              // Sélectionnez automatiquement la nouvelle conversation
-              this.selectChat(newConversation);
-
-              // Réinitialisez le message
-              this.newMessage = '';
-              this.scrollToBottom();
-              // Appeler loadConversations après la création du message
-              this.loadConversations();
-              this.loadMessagesForChat(this.selectedChat);
-            },
-            error: (error) => {
-              console.error('Erreur lors de la création de la conversation:', error);
-            }
-          });
-        } else {
-          console.error('Aucun profil fictif trouvé pour créer la conversation');
-        }
-      });
-    } else {
-      // Logique existante pour envoyer un message dans une conversation existante
-      const payload = {
-        contenu: this.newMessage,
-        expediteur_type: 'client',
-        expediteur_id: this.currentClientId,
-        client_id: this.currentClientId,
-        profil_fictif_id: this.selectedChat.profil_fictif_id
-      };
-
-      this.messageService.createMessage(
-        payload.contenu,
-        payload.expediteur_type,
-        payload.expediteur_id,
-        payload.client_id,
-        payload.profil_fictif_id
-      ).subscribe({
-        next: (response) => {
-          console.log('Message envoyé avec succès', response);
-
-          if (this.selectedChat?.messages) {
-            this.selectedChat.messages.push({
-              content: this.newMessage,
-              type: 'sent',
-              timestamp: this.formatTime(new Date().toISOString())
-            });
-
-            this.selectedChat.lastMessage = this.newMessage;
-            this.selectedChat.timestamp = this.formatTime(new Date().toISOString());
-          }
-
-          this.newMessage = '';
-          this.scrollToBottom();
-          this.loadConversations(); 
-        },
-        error: (error) => {
-          console.error('Erreur lors de l\'envoi du message :', error);
-        }
-      });
+    // Vérifier si le message n'est pas vide
+    if (!this.newMessage.trim()) {
+      console.log('Envoi de message annulé : message vide');
+      return; // Sortir de la fonction si le message est vide
     }
-    this.scrollToBottom();
+
+    // Récupérer les paramètres de la requête, en prenant seulement la première émission
+    this.route.queryParams.pipe(
+      take(1) // Prend seulement la première émission pour éviter les souscriptions multiples
+    ).subscribe(params => {
+      // Récupérer l'ID du profil fictif à partir des paramètres ou de la conversation sélectionnée
+      const profilFictifId = params['profilFictifId'] || (this.selectedChat?.profil_fictif_id);
+
+      // Vérifier si l'ID du profil fictif est disponible
+      if (!profilFictifId) {
+        console.error('Aucun profil fictif trouvé pour créer la conversation');
+        return; // Sortir de la fonction si aucun profil fictif n'est trouvé
+      } else {
+        // Continuer le traitement si l'ID du profil fictif est trouvé
+        // Initialiser selectedChat si ce n'est pas déjà fait
+        if (!this.selectedChat) {
+          this.selectedChat = {
+            profil_fictif_id: profilFictifId, // ID du profil fictif
+            messages: [], // Initialiser la liste des messages
+            lastMessage: '', // Dernier message envoyé
+            timestamp: '' // Horodatage du dernier message
+          };
+        } else {
+          // Si selectedChat existe déjà, vérifier si l'ID du profil fictif correspond
+          if (this.selectedChat.profil_fictif_id !== profilFictifId) {
+            console.error('L\'ID du profil fictif ne correspond pas à la conversation sélectionnée.');
+            return; // Sortir si l'ID ne correspond pas
+          }
+        }
+
+        // Préparer le payload pour l'envoi du message
+        const payload = {
+          contenu: this.newMessage, // Contenu du message
+          expediteur_type: 'client', // Type d'expéditeur
+          expediteur_id: this.currentClientId, // ID de l'expéditeur
+          client_id: this.currentClientId, // ID du client
+          profil_fictif_id: profilFictifId // ID du profil fictif
+        };
+
+        // Appeler le service pour créer le message
+        this.messageService.createMessage(
+          payload.contenu,
+          payload.expediteur_type,
+          payload.expediteur_id,
+          payload.client_id,
+          payload.profil_fictif_id
+        ).subscribe({
+          next: (response) => {
+            console.log('Message envoyé avec succès', response);
+
+            // Mise à jour des messages dans la conversation sélectionnée
+            if (this.selectedChat?.messages) {
+              this.selectedChat.messages.push({
+                content: this.newMessage, // Ajouter le nouveau message
+                type: 'sent', // Indiquer que le message est envoyé
+                timestamp: this.formatTime(new Date().toISOString()) // Horodatage du message
+              });
+
+              // Mettre à jour le dernier message et son horodatage
+              this.selectedChat.lastMessage = this.newMessage;
+              this.selectedChat.timestamp = this.formatTime(new Date().toISOString());
+            }
+
+            // Nettoyage et mise à jour de l'interface
+            this.newMessage = ''; // Réinitialiser le champ de saisie
+            this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
+            this.loadConversations(); // Recharger la liste des conversations
+            this.loadMessagesForChat(this.selectedChat); // Charger les messages pour le chat sélectionné
+            this.updateCoins(); // Mettre à jour les informations du client
+          },
+          error: (error) => {
+            console.error('Erreur lors de l\'envoi du message :', error); // Gérer les erreurs d'envoi
+          }
+        });
+      }
+    });
   }
 
-  
+
   loadConversations() {
+    // Affiche l'ID du client pour lequel les conversations sont chargées
     console.log(`Chargement des conversations pour le client ID: ${this.currentClientId}`);
+
+    // Appelle le service pour récupérer toutes les conversations du client
     this.conversationService.getAllConversationByClt(this.currentClientId)
       .subscribe({
         next: (conversations: Conversation[]) => {
+          // Affiche le nombre de conversations chargées
           console.log(`Conversations chargées : ${conversations.length}`);
+
+          // Mappe les conversations pour ajouter le dernier message à chaque conversation
           this.conversations = conversations.map((conv: Conversation) => ({
             ...conv,
-            lastMessage: conv.Messages[0]
+            lastMessage: conv.Messages[0] // Prend le premier message comme dernier message
           }));
-          console.log("cv", this.conversations);
-          this.searchConversation();
-          this.loadMessagesForChat(this.selectedChat);
 
+          // Affiche les conversations pour débogage
+          console.log("cv", this.conversations);
+
+          // Recherche une conversation spécifique
+          this.searchConversation();
+
+          // Si une conversation est sélectionnée, charge les messages pour cette conversation
+          if (this.selectedChat) {
+            this.loadMessagesForChat(this.selectedChat);
+          }
         },
         error: (error) => {
+          // Gère les erreurs lors du chargement des conversations
           console.error('Erreur lors du chargement des conversations :', error);
         }
       });
@@ -305,12 +334,12 @@ export class ChatComponent implements OnInit {
         this.selectChat(element);
         console.log("elemelmuy", element)
       } else {
-        
+
       }
 
-    } 
+    }
   }
-  
+
   loadMessagesForChat(chat: any) {
     // this.isLoading = true; // Démarrer le chargement
     console.log(`Chargement des messages pour la conversation ${chat.id}`);
@@ -377,22 +406,25 @@ export class ChatComponent implements OnInit {
     this.scrollToBottom();
   }
   selectChat(chat: any) {
-    this.scrollToBottom();
-    this.isLoading = true;
-    console.log(`Conversation sélectionnée : ${chat.id}`);
-    this.selectedChat = chat;
+    this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
+    this.isLoading = true; // Indiquer que le chargement est en cours
+    console.log(`Conversation sélectionnée : ${chat.id}`); // Afficher l'ID de la conversation sélectionnée
+    this.selectedChat = chat; // Définir la conversation sélectionnée
+
+    // Si l'affichage est en mode mobile, masquer la barre latérale
     if (this.isMobileView) {
-      this.showSidebar = false;
-      this.scrollToBottom();
+      this.showSidebar = false; // Masquer la barre latérale
+      this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
     }
-    console.log('Contenu de la conversation sélectionnée:', this.selectedChat);
-    
-    this.loadMessagesForChat(this.selectedChat);
-    this.scrollToBottom();
+
+    console.log('Contenu de la conversation sélectionnée:', this.selectedChat); // Afficher le contenu de la conversation sélectionnée
+
+    this.loadMessagesForChat(this.selectedChat); // Charger les messages pour la conversation sélectionnée
+    this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
   }
 
 
-  
+
 
   // Fonction pour gérer l'appui sur les touches
   handleKeyPress(event: KeyboardEvent): void {
@@ -428,11 +460,13 @@ export class ChatComponent implements OnInit {
   }
 
   scrollToBottom(): void {
+    this.cdr.detectChanges(); // Forcer la détection des changements
     setTimeout(() => {
-      this.scrollContainer.nativeElement.scrollTop = this.scrollContainer.nativeElement.scrollHeight;
-    }, 100); // Délai pour s'assurer que le DOM est mis à jour
+      if (this.scrollContainer && this.scrollContainer.nativeElement) {
+        this.scrollContainer.nativeElement.scrollTop = this.scrollContainer.nativeElement.scrollHeight;
+      }
+    }, 100);
   }
-
   refreshPage() {
     // Logique pour rafraîchir la page ou les données
     this.loadConversations(); // Exemple de méthode pour recharger les conversations
@@ -440,5 +474,9 @@ export class ChatComponent implements OnInit {
   toggleMenu() {
     this.menuVisible = !this.menuVisible;
   }
- 
+
+  checkMobileView() {
+    this.isMobileView = window.innerWidth < 768; // Ajustez la largeur selon vos besoins
+  }
+
 }

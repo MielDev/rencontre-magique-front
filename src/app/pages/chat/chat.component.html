@@ -1,10 +1,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 
 <br><br><br><br>
 <!-- <div class="top-banner"> -->
 <div class="main-container">
   <!-- Sidebar -->
-  <aside class="sidebar" [ngClass]="{'hidden': !showSidebar || (selectedChat && isMobileView)}" *ngIf="clientLog">
+  <aside class="sidebar" [ngClass]="{'hidden':  (selectedChat && isMobileView)}" *ngIf="clientLog">
     <div class="sidebar-header">
       <div class="profile-section">
         <div class="profile-img">
@@ -51,7 +52,7 @@
         </div>
         <div class="chat-content">
           <div class="chat-header">
-            <span class="chat-name">{{chat.ProfilFictif.nom}} {{chat.ProfilFictif.prenom}} </span>
+            <span class="chat-name">{{chat.ProfilFictif.username}} </span>
             <span class="chat-time">{{chat.Messages[0].createdAt | date: 'HH:mm' }}</span>
           </div>
           <div class="chat-message">{{ chat.Messages[0].contenu.length > 60 ? (chat.Messages[0].contenu | slice:0:60) +
@@ -66,14 +67,14 @@
 
   <!-- Main Chat -->
 
-  <main class="main-chat" *ngIf="selectedChat || !isMobileView">
+  <main class="main-chat" *ngIf="selectedChat || !isMobileView ">
+    
     <div class="chat-header">
       <div class="chat-header-info">
         <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
           <i class="bi bi-arrow-left"></i>
         </span>
         <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
-
         <ng-container *ngIf="selectedChat">
           <div class="profile-img">
             <img
@@ -81,9 +82,17 @@
               alt="Photo de profil" width="90" height="90">
           </div>
           <div>
-            <div class="chat-name">{{selectedChat?.ProfilFictif.nom}} {{selectedChat?.ProfilFictif.prenom}}</div>
+            <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
             <div class="chat-status">
               <i class="bi bi-circle-fill online-indicator"></i> en ligne
+            </div>
+          </div>
+          <!-- Colonne de droite avec les jetons -->
+          <div class="coins-container" style=" margin-left: 40px;">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-coins me-2"></i>
+              <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
+              <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
             </div>
           </div>
         </ng-container>
@@ -110,17 +119,17 @@
         </div>
       </ng-container>
     </div>
-    {{ scrollToBottom() }}
+    <!-- {{ scrollToBottom() }} -->
 
-    <!-- <ng-container *ngIf="selectedChat">: -->
+    <!-- <ng-container *ngIf="selectedChat"> -->
 
     <div class="input-area">
       <div class="input-container">
         <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
           (keypress)="handleKeyPress($event)" rows="3"></textarea>
-        <i class="bi bi-paperclip"></i>
+        <!-- <i class="bi bi-paperclip"></i> -->
       </div>
-      <i class="bi bi-mic" *ngIf="!newMessage"></i>
+      <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
       <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
     </div>
     <!-- </ng-container> -->
