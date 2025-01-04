@@ -1,0 +1,122 @@
+
+        :root {
+            --primary-color: #4a90e2;
+            --text-color: #333;
+            --background-color: #fff;
+            --secondary-background: #f5f7fa;
+            --border-color: #e1e4e8;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--background-color);
+        }
+
+        .terms-container {
+            background-color: var(--secondary-background);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2em;
+            margin-bottom: 0.5rem;
+        }
+
+        .last-edited {
+            color: #666;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .section {
+            margin: 2rem 0;
+            padding: 1rem;
+            background-color: var(--background-color);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .company-info {
+            font-style: italic;
+            color: #666;
+        }
+
+                 ul {
+                     list-style-type: none;
+                     padding-left: 1.5rem;
+                 }
+        
+                 ul li {
+                     position: relative;
+                     margin-bottom: 0.5rem;
+                 }
+        
+                 ul li:before {
+                     content: "•";
+                     color: var(--primary-color);
+                     position: absolute;
+                     left: -1.5rem;
+                 }
+
+                                          .bullet-list {
+                                              list-style-type: none;
+                                              padding-left: 1.5rem;
+                                              margin-bottom: 1.5rem;
+                                          }
+                    
+                                          .bullet-list li {
+                                              position: relative;
+                                              margin-bottom: 0.8rem;
+                                              padding-left: 0.5rem;
+                                          }
+                    
+                                          .bullet-list li:before {
+                                              content: "•";
+                                              color: var(--primary-color);
+                                              position: absolute;
+                                              left: -1.5rem;
+                                              font-weight: bold;
+                                          }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .terms-container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            h2 {
+                font-size: 1.2em;
+            }
+        }

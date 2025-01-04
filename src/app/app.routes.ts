@@ -13,6 +13,7 @@ import { ProfileClientComponent } from './pages/profile-client/profile-client.co
 import { BuyCoinsComponent } from './pages/buy-coins/buy-coins.component';
 import { PaiementStep2Component } from './pages/paiement-step-2/paiement-step-2.component';
 import { CoinbasePayComponent } from './pages/coinbase-pay/coinbase-pay.component';
+import { TermsComponent } from './pages/terms/terms.component';
 
 export const routes: Routes = [
     {
@@ -22,6 +23,7 @@ export const routes: Routes = [
             { path: '', component: AcceuilComponent },
             { path: 'connexion', component: ConnexionComponent },
             { path: 'inscription', component: InscriptionComponent },
+            {path: 'terms', component: TermsComponent},
 
 
             // { path: '**', component: PageNotFoundComponent },

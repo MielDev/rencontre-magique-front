@@ -1,7 +1,8 @@
 export const environment = {
     production: true,
-    apiBase: 'http://localhost:3000/api',
+    apiBase: 'https://api.cloudexpertremote.com/api',
 
-urlDocBackend:'http://localhost:3000',
+    urlDocBackend: 'https://api.cloudexpertremote.com',
+
     jwtSecret: 'tonsecretkey',
 };
