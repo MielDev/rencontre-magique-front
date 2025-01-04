@@ -3,7 +3,7 @@ import { HeaderComponent } from "../layout/header/header.component";
 import { FooterComponent } from "../layout/footer/footer.component";
 import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ClientService } from '../../services/client.service'; // Chemin vers le service
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -11,7 +11,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-inscription',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './inscription.component.html',
   styleUrl: './inscription.component.css'
 })

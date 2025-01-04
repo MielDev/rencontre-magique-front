@@ -1,5 +1,5 @@
 import Swal from 'sweetalert2';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
@@ -11,7 +11,7 @@ import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
 @Component({
   selector: 'app-connexion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HeartLoaderComponent],
+  imports: [CommonModule, RouterModule , ReactiveFormsModule, HeartLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connexion.component.html',
   styleUrl: './connexion.component.css'

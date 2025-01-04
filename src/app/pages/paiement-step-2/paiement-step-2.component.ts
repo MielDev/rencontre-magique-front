@@ -50,7 +50,7 @@ export class PaiementStep2Component implements OnInit {
     // },
     {
       method: 'payPal',
-      label: 'PayPal',
+      label: 'PayPal / Carte Bancaire',
       image: 'img/paiement/paypal.png'
     },
 

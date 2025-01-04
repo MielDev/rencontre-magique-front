@@ -1,62 +1,62 @@
+<main class="main">
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
 
-
-    <main class="main">
-        <!-- Hero Section -->
-        <section id="hero" class="hero section dark-background">
-
-            <div class="container">
-                <div class="row gy-4">
-                    <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center"
-                        data-aos="fade-in">
-                        <h1>Bienvenu sur notre site de rencontre</h1>
-                        <p>Vous voulez passer votre temps à chatter et flirter avec des personnes passionnantes ?
-                            Alors E-Flirts est le site de chat et de flirts qu'il vous faut !</p>
-                        <div class="d-flex">
-                            <a href="#about" class="btn-get-started">Démarrer</a>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
-                        <img src="img/hero-img.png" class="img-fluid animated" alt="">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-in">
+                    <h1>Bienvenu sur notre site de rencontre</h1>
+                    <p>Vous voulez passer votre temps à chatter et flirter avec des personnes passionnantes ?
+                        Alors E-Flirts est le site de chat et de flirts qu'il vous faut !</p>
+                    <div class="d-flex">
+                        <a href="#about" class="btn-get-started">Démarrer</a>
                     </div>
                 </div>
+                <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
+                    <img src="img/hero-img.png" class="img-fluid animated" alt="">
+                </div>
             </div>
+        </div>
 
-        </section><!-- /Hero Section -->
+    </section><!-- /Hero Section -->
 
 
 
-        <!-- Features Section -->
-        <section id="inscription" class="features section">
+    <!-- Features Section -->
+    <section id="inscription" class="features section">
 
-            <!-- Section Title -->
-            <div class="container section-title" data-aos="fade-up">
-                <h2>Inscription</h2>
-                <p>Trouver rapidement et facilement de nouveaux contacts de flirt</p>
-            </div><!-- End Section Title -->
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Inscription</h2>
+            <p>Trouver rapidement et facilement de nouveaux contacts de flirt</p>
+        </div><!-- End Section Title -->
 
-            <div class="container">
+        <div class="container">
 
-                <div class="row gy-4 align-items-center features-item">
-                    <div class="col-md-5 d-flex align-items-center" data-aos="zoom-out" data-aos-delay="100">
-                        <img src="img/features-1.svg" class="img-fluid" alt="">
-                    </div>
-                    <div class="col-md-7" data-aos="fade-up" data-aos-delay="100">
-                        <div class="form-container">
+            <div class="row gy-4 align-items-center features-item">
+                <div class="col-md-5 d-flex align-items-center" data-aos="zoom-out" data-aos-delay="100">
+                    <img src="img/features-1.svg" class="img-fluid" alt="">
+                </div>
+                <div class="col-md-7" data-aos="fade-up" data-aos-delay="100">
+                    <div class="form-container">
 
-                            <div class="text-center">
-                                <h1>
-                                    Inscrivez-vous gratuitement
-                                </h1>
-                            </div>
-                          
-                            
+                        <div class="text-center">
+                            <h1>
+                                Inscrivez-vous gratuitement
+                            </h1>
+                        </div>
+
+
                         <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
 
                             <div class="col-md">
                                 <div class="form-group">
-                                    <label for="username">Votre nom d'utilisateur (c'est ce que verra les autres profil) </label>
-                                    <input type="text" id="username" formControlName="username" required class="form-control" />
-                                    <div *ngIf="clientForm.get('username')?.invalid && clientForm.get('username')?.touched">
+                                    <label for="username">Votre nom d'utilisateur (c'est ce que verra les autres profil)
+                                    </label>
+                                    <input type="text" id="username" formControlName="username" required
+                                        class="form-control" />
+                                    <div
+                                        *ngIf="clientForm.get('username')?.invalid && clientForm.get('username')?.touched">
                                         <small>Le nom d'utilisateur est requis.</small>
                                     </div>
                                 </div>
@@ -103,196 +103,193 @@
                                         </div>
                                     </div>
                                 </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="confirmPassword">Confirmez le mot de passe</label>
-                                            <div class="input-group">
-                                                <input [type]="showConfirmPassword ? 'text' : 'password'"
-                                                    id="confirmPassword" formControlName="confirmPassword" required
-                                                    class="form-control" />
-                                                <button class="btn btn-outline-secondary" type="button"
-                                                    (click)="showConfirmPassword = !showConfirmPassword">
-                                                    <i
-                                                        [ngClass]="showConfirmPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
-                                                </button>
-                                            </div>
-                                            <div
-                                                *ngIf="clientForm.get('confirmPassword')?.invalid && clientForm.get('confirmPassword')?.touched">
-                                                <small>La confirmation du mot de passe est requise.</small>
-                                            </div>
-                                            <div *ngIf="clientForm.errors?.['passwordMismatch']">
-                                                <small>Les mots de passe ne correspondent pas.</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="email">Votre adresse email</label>
-                                    <input type="email" id="email" formControlName="email" required
-                                        class="form-control" />
-                                    <div *ngIf="clientForm.get('email')?.invalid && clientForm.get('email')?.touched">
-                                        <small>Une adresse email valide est requise.</small>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="age">Ton âge</label>
-                                    <select id="age" formControlName="age" class="form-control">
-                                        <option *ngFor="let age of ageOptions" [value]="age">{{ age }}</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Je suis</label>
-                                    <div class="radio-group">
-                                        <div class="radio-option">
-                                            <input type="radio" id="female" value="Femme" formControlName="sexe" />
-                                            <label for="female">une femme</label>
-                                        </div>
-                                        <div class="radio-option">
-                                            <input type="radio" id="male" value="Homme" formControlName="sexe" />
-                                            <label for="male">un homme</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Je suis intéressé par</label>
-                                    <div class="radio-group">
-                                        <div class="radio-option">
-                                            <input type="radio" id="seek-female" value="Femme"
-                                                formControlName="interresser_par" />
-                                            <label for="seek-female">une femme</label>
-                                        </div>
-                                        <div class="radio-option">
-                                            <input type="radio" id="seek-male" value="Homme" formControlName="interresser_par" />
-                                            <label for="seek-male">un homme</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="checkbox-group">
-                                    <input type="checkbox" id="terms" formControlName="terms" />
-                                    <label for="terms">
-                                        J'ai lu et accepté les <a href="#">Conditions générales & Directives de
-                                            communication</a> et les
-                                        <a href="#">Dispositions sur la protection des données</a>.
-                                    </label>
-                                    <div *ngIf="clientForm.get('terms')?.invalid && clientForm.get('terms')?.touched">
-                                        <small>Vous devez accepter les conditions générales.</small>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="submit-btn" [disabled]="clientForm.invalid">
-                                    S'INSCRIRE
-                                </button>
-
-                                <div class="text-center">
-                                    <p>
-                                        Avez-vous déjà un compte ?
-                                        <span><a routerLink="/connexion">Connectez-vous</a></span>
-                                    </p>
-                                </div>
-                        </form>
-
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section><!-- /Features Section -->
-
-
-
-
-        <!-- Contact Section -->
-        <section id="contact" class="contact section light-background">
-
-            <!-- Section Title -->
-            <div class="container section-title" data-aos="fade-up">
-                <h2>Contact</h2>
-                <p>Nous Contactez</p>
-            </div><!-- End Section Title -->
-
-            <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-                <div class="row gy-4">
-                    <div class="col-lg-6 ">
-                        <div class="row gy-4">
-
-                            <div class="col-lg-12">
-                                <div class="info-item d-flex flex-column justify-content-center align-items-center"
-                                    data-aos="fade-up" data-aos-delay="200">
-                                    <i class="bi bi-geo-alt"></i>
-                                    <h3>Address</h3>
-                                    <p>128 Road Street, Lodon, EC1V 2NX</p>
-                                </div>
-                            </div><!-- End Info Item -->
-
-                            <div class="col-md-6">
-                                <div class="info-item d-flex flex-column justify-content-center align-items-center"
-                                    data-aos="fade-up" data-aos-delay="300">
-                                    <i class="bi bi-telephone"></i>
-                                    <h3>Téléphone</h3>
-                                    <p>(coming soon)</p>
-                                </div>
-                            </div><!-- End Info Item -->
-
-                            <div class="col-md-6">
-                                <div class="info-item d-flex flex-column justify-content-center align-items-center"
-                                    data-aos="fade-up" data-aos-delay="400">
-                                    <i class="bi bi-envelope"></i>
-                                    <h3>Email</h3>
-                                    <p>contacts&#64;cloudexpertremote.com</p>
-                                </div>
-                            </div><!-- End Info Item -->
-
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up"
-                            data-aos-delay="500">
-                            <div class="row gy-4">
-
                                 <div class="col-md-6">
-                                    <input type="text" name="name" class="form-control" placeholder="Your Name"
-                                        required="">
+                                    <div class="form-group">
+                                        <label for="confirmPassword">Confirmez le mot de passe</label>
+                                        <div class="input-group">
+                                            <input [type]="showConfirmPassword ? 'text' : 'password'"
+                                                id="confirmPassword" formControlName="confirmPassword" required
+                                                class="form-control" />
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                (click)="showConfirmPassword = !showConfirmPassword">
+                                                <i
+                                                    [ngClass]="showConfirmPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            *ngIf="clientForm.get('confirmPassword')?.invalid && clientForm.get('confirmPassword')?.touched">
+                                            <small>La confirmation du mot de passe est requise.</small>
+                                        </div>
+                                        <div *ngIf="clientForm.errors?.['passwordMismatch']">
+                                            <small>Les mots de passe ne correspondent pas.</small>
+                                        </div>
+                                    </div>
                                 </div>
-
-                                <div class="col-md-6 ">
-                                    <input type="email" class="form-control" name="email" placeholder="Your Email"
-                                        required="">
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Votre adresse email</label>
+                                <input type="email" id="email" formControlName="email" required class="form-control" />
+                                <div *ngIf="clientForm.get('email')?.invalid && clientForm.get('email')?.touched">
+                                    <small>Une adresse email valide est requise.</small>
                                 </div>
+                            </div>
 
-                                <div class="col-md-12">
-                                    <input type="text" class="form-control" name="subject" placeholder="Subject"
-                                        required="">
+                            <div class="form-group">
+                                <label for="age">Ton âge</label>
+                                <select id="age" formControlName="age" class="form-control">
+                                    <option *ngFor="let age of ageOptions" [value]="age">{{ age }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Je suis</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="female" value="Femme" formControlName="sexe" />
+                                        <label for="female">une femme</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="male" value="Homme" formControlName="sexe" />
+                                        <label for="male">un homme</label>
+                                    </div>
                                 </div>
+                            </div>
 
-                                <div class="col-md-12">
-                                    <textarea class="form-control" name="message" rows="4" placeholder="Message"
-                                        required=""></textarea>
+                            <div class="form-group">
+                                <label>Je suis intéressé par</label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="seek-female" value="Femme"
+                                            formControlName="interresser_par" />
+                                        <label for="seek-female">une femme</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="seek-male" value="Homme"
+                                            formControlName="interresser_par" />
+                                        <label for="seek-male">un homme</label>
+                                    </div>
                                 </div>
+                            </div>
 
-                                <div class="col-md-12 text-center">
-                                    <div class="loading">Loading</div>
-                                    <div class="error-message"></div>
-                                    <div class="sent-message">Your message has been sent. Thank you!</div>
-
-                                    <button type="submit">Send Message</button>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="terms" formControlName="terms" />
+                                <label for="terms">
+                                    J'ai lu et accepté les <a href="#">Conditions générales & Directives de
+                                        communication</a> et les
+                                    <a href="#">Dispositions sur la protection des données</a>.
+                                </label>
+                                <div *ngIf="clientForm.get('terms')?.invalid && clientForm.get('terms')?.touched">
+                                    <small>Vous devez accepter les conditions générales.</small>
                                 </div>
+                            </div>
 
+                            <button type="submit" class="submit-btn" [disabled]="clientForm.invalid">
+                                S'INSCRIRE
+                            </button>
+
+                            <div class="text-center">
+                                <p>
+                                    Avez-vous déjà un compte ?
+                                    <span><a routerLink="/connexion">Connectez-vous</a></span>
+                                </p>
                             </div>
                         </form>
-                    </div><!-- End Contact Form -->
 
+
+                    </div>
                 </div>
+            </div>
+        </div>
+    </section><!-- /Features Section -->
+
+
+
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact section light-background">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Contact</h2>
+            <p>Nous Contactez</p>
+        </div><!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4">
+                <div class="col-lg-6 ">
+                    <div class="row gy-4">
+
+                        <div class="col-lg-12">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="200">
+                                <i class="bi bi-geo-alt"></i>
+                                <h3>Address</h3>
+                                <p>128 Road Street, Lodon, EC1V 2NX</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                        <div class="col-md-6">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="300">
+                                <i class="bi bi-telephone"></i>
+                                <h3>Téléphone</h3>
+                                <p>(coming soon)</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                        <div class="col-md-6">
+                            <div class="info-item d-flex flex-column justify-content-center align-items-center"
+                                data-aos="fade-up" data-aos-delay="400">
+                                <i class="bi bi-envelope"></i>
+                                <h3>Email</h3>
+                                <p>contacts&#64;rencontremagique.com</p>
+                            </div>
+                        </div><!-- End Info Item -->
+
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up"
+                        data-aos-delay="500">
+                        <div class="row gy-4">
+
+                            <div class="col-md-6">
+                                <input type="text" name="name" class="form-control" placeholder="Your Name" required="">
+                            </div>
+
+                            <div class="col-md-6 ">
+                                <input type="email" class="form-control" name="email" placeholder="Your Email"
+                                    required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <input type="text" class="form-control" name="subject" placeholder="Subject"
+                                    required="">
+                            </div>
+
+                            <div class="col-md-12">
+                                <textarea class="form-control" name="message" rows="4" placeholder="Message"
+                                    required=""></textarea>
+                            </div>
+
+                            <div class="col-md-12 text-center">
+                                <div class="loading">Loading</div>
+                                <div class="error-message"></div>
+                                <div class="sent-message">Your message has been sent. Thank you!</div>
+
+                                <button type="submit">Send Message</button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div><!-- End Contact Form -->
 
             </div>
 
-        </section><!-- /Contact Section -->
+        </div>
 
-    </main>
+    </section><!-- /Contact Section -->
 
-
+</main>
