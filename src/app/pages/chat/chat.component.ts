@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, HostListener } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, OnDestroy } from '@angular/core';
 import { MessageService } from '../../services/messages.service';
 import { ConversationService } from '../../services/conversations.service';
 import { CommonModule } from '@angular/common';
@@ -29,7 +29,7 @@ interface Conversation {
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css']
 })
-export class ChatComponent implements OnInit {
+export class ChatComponent implements OnInit, OnDestroy {
 
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
@@ -53,11 +53,8 @@ export class ChatComponent implements OnInit {
   isDarkMode: boolean = false;
   isLoading = false;
   isInputEnabled: boolean = false;
-
-  @HostListener('window:resize', ['$event'])
-  onResize() {
-    this.checkScreenSize();
-  }
+  conversation: any;
+  conversationId: any;
 
   constructor(
     private messageService: MessageService,
@@ -74,23 +71,23 @@ export class ChatComponent implements OnInit {
     //   this.isMobileView = window.innerWidth <= 768;
     //   console.log(`Vue mobile mise à jour : ${this.isMobileView}`);
     // });
-    this.checkScreenSize();
-    window.addEventListener('resize', () => this.checkScreenSize());
   }
+
+
   private checkScreenSize() {
-    this.isMobileView = window.innerWidth <= 768;
+    const screenWidth = window.innerWidth;
+    this.isMobileView = screenWidth <= 768;
     this.showSidebar = !this.isMobileView;
-    // En mobile, si un chat est sélectionné, cacher le sidebar
-    if (this.isMobileView && this.selectedChat) {
-      this.showSidebar = false;
-    } else {
-      this.showSidebar = true;
-    }
+  }
+
+  private onResize(): void {
+    this.checkScreenSize();
   }
   ngOnInit() {
+    // this.checkScreenSize();
+    console.log("isMobileView", this.isMobileView);
+    window.addEventListener('resize', this.onResize.bind(this));
     this.updateCoins();
-    this.checkScreenSize();
-
     this.isLoading = true; // Démarrer le chargement
     this.clientInfo = this.authService.getUserInfo();  // Récupère les infos de l'utilisateur connecté
     console.log("Récupère les infos de l'utilisateur connecté", this.clientInfo);
@@ -129,20 +126,14 @@ export class ChatComponent implements OnInit {
 
     this.route.queryParams.subscribe(params => {
       this.profilFictifId = params['profilFictifId'];
+      const conversationId = params['conversationId'];
+      this.loadConversationById(conversationId);
+
       console.log('id du profil fictif envoyé', this.profilFictifId)
-      if (this.profilFictifId) {
-        this.activateMainChat();
-      }
 
     });
 
 
-  }
-  activateMainChat() {
-    // Active isMobileView
-    this.isMobileView = false;
-    console.log('isMobileView activé avec profilFictifId:', this.profilFictifId);
-    // Ajoutez ici toute autre logique nécessaire
   }
 
   updateCoins() {
@@ -173,6 +164,8 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    window.removeEventListener('resize', this.onResize.bind(this));
+
     // Nettoyer l'intervalle pour éviter les fuites de mémoire
     if (this.autoRefreshInterval) {
       clearInterval(this.autoRefreshInterval);
@@ -256,7 +249,7 @@ export class ChatComponent implements OnInit {
         // Vérifier si en mode mobile et activer le main tout en cachant le aside
         if (this.isMobileView) {
           this.showSidebar = false; // Cacher le aside
-          this.activateMainChat(); // Activer le main
+          // this.activateMainChat(); // Activer le main
         }
 
         // Préparer le payload pour l'envoi du message
@@ -417,10 +410,12 @@ export class ChatComponent implements OnInit {
     this.selectedChat = chat; // Définir la conversation sélectionnée
 
     // Si l'affichage est en mode mobile, masquer la barre latérale
-    if (this.isMobileView) {
-      this.showSidebar = false; // Masquer la barre latérale
-      this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
-    }
+    console.log("coco", this.isMobileView)
+    this.checkScreenSize()
+    // if (this.isMobileView) {
+    //   this.isMobileView = true;  
+    //   this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
+    // }
 
     console.log('Contenu de la conversation sélectionnée:', this.selectedChat); // Afficher le contenu de la conversation sélectionnée
 
@@ -441,6 +436,20 @@ export class ChatComponent implements OnInit {
     }
   }
 
+
+  // Méthode pour charger une conversation par ID
+  loadConversationById(id: number): void {
+    this.conversationService.getConversationById(id).subscribe({
+      next: (data) => {
+        console.log('Conversation récupérée avec succès:', data);
+        this.conversation = data;
+        this.selectChat(this.conversation)
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération de la conversation:', error);
+      },
+    });
+  }
 
 
   // Fonction pour gérer l'appui sur les touches

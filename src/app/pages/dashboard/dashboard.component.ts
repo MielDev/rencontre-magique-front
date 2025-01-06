@@ -85,7 +85,6 @@ export class DashboardComponent implements OnInit {
       sentByUser: true
     }
   ];
-
   conversation: any;
 
   openChat(name: string, status: string, avatarUrl: string) {
@@ -124,8 +123,6 @@ export class DashboardComponent implements OnInit {
     private compteFictifService: CompteFictifService,
     private clientService: ClientService,
     private conversationService: ConversationService,
-
-
     private router: Router
   ) { }
 
@@ -317,24 +314,28 @@ export class DashboardComponent implements OnInit {
     return this.filteredComptes.slice(startIndex, endIndex);
   }
 
-  navigateToChat(profilFictifId: number) {
-
-    this.conversationService.createConversation(this.clientLog!.id, profilFictifId,).subscribe({
+  navigateToChat(profilFictifId: number): void {
+    this.isLoading = true; // Début du chargement si nécessaire
+  
+    this.conversationService.createConversation(this.clientLog!.id, profilFictifId).subscribe({
       next: (conversation) => {
         this.conversation = conversation;
-        console.log("enculer", this.conversation)
+        console.log("enculer", this.conversation);
+  
+        // Navigation vers la route après avoir défini la conversation
+        this.router.navigate(['/dashboard/chat'], {
+          queryParams: { profilFictifId: profilFictifId, conversation: this.conversation.id },
+        });
+  
+        this.isLoading = false; // Fin du chargement
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des clientistrateurs:', error);
+        console.error('Erreur lors de la récupération de la conversation:', error);
         this.isLoading = false; // Fin du chargement en cas d'erreur
-      }
+      },
     });
-    // this.router.navigate(['/dashboard/chat'], {
-    //   queryParams: { profilFictifId: profilFictifId }
-    // });
   }
-
-
+  
 
   onLogout(): void {
     this.authService.logout();

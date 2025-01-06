@@ -43,61 +43,81 @@
     </div>
 
     <div class="chats-list">
-      <div class="chat-item" *ngFor="let chat of conversations | orderBy: 'lastMessage.createdAt':'desc'"
-        [class.active]="selectedChat?.id === chat.id" (click)="selectChat(chat)">
+      <div
+        class="chat-item"
+        *ngFor="let chat of conversations | orderBy: 'lastMessage.createdAt':'desc'"
+        [class.active]="selectedChat?.id === chat.id"
+        (click)="selectChat(chat)"
+      >
         <div class="profile-img">
           <img
-            [src]="chat.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-            alt="Photo de profil" width="90" height="90">
+            [src]="chat.ProfilFictif?.photo_profil || (chat.ProfilFictif?.genre === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+            alt="Photo de profil"
+            width="90"
+            height="90"
+          />
         </div>
         <div class="chat-content">
           <div class="chat-header">
-            <span class="chat-name">{{chat.ProfilFictif.username}} </span>
-            <span class="chat-time">{{chat.Messages[0].createdAt | date: 'HH:mm' }}</span>
+            <span class="chat-name">{{ chat.ProfilFictif?.username || 'Nom indisponible' }}</span>
+            <span class="chat-time" *ngIf="chat.Messages?.length > 0; else noMessageTime">
+              {{ chat.Messages[0].createdAt | date: 'HH:mm' }}
+            </span>
           </div>
-          <div class="chat-message">{{ chat.Messages[0].contenu.length > 60 ? (chat.Messages[0].contenu | slice:0:60) +
-            '...' : chat.Messages[0].contenu }}</div>
+          <div class="chat-message" *ngIf="chat.Messages?.length > 0; else noMessageContent">
+            {{ chat.Messages[0].contenu.length > 60
+              ? (chat.Messages[0].contenu | slice: 0: 60) + '...'
+              : chat.Messages[0].contenu }}
+          </div>
           <div class="unread-badge" *ngIf="chat.unread > 0">
-            {{chat.unread}}
+            {{ chat.unread }}
           </div>
         </div>
       </div>
     </div>
+    
+    <ng-template #noMessageTime>
+      <span class="chat-time">Pas de message</span>
+    </ng-template>
+    
+    <ng-template #noMessageContent>
+      <div class="chat-message">Aucun contenu disponible</div>
+    </ng-template>
+    
   </aside>
   <!-- Main Chat -->
-  <!-- <main class="main-chat" *ngIf="selectedChat || !isMobileView "> -->
-    <main class="main-chat" [ngClass]="{ 'mobile': isMobileView,  'hidden': isMobileView && showSidebar,  'visible': !isMobileView || (isMobileView && !showSidebar)
-        }">
 
-      <div class="chat-header">
-        <div class="chat-header-info">
-          <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
-            <i class="bi bi-arrow-left"></i>
-          </span>
-          <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
-          <ng-container *ngIf="selectedChat">
-            <div class="profile-img">
-              <img
-                [src]="selectedChat?.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                alt="Photo de profil" width="90" height="90">
+  <main class="main-chat" *ngIf="selectedChat || !isMobileView ">
+    
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
+          <i class="bi bi-arrow-left"></i>
+        </span>
+        <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
+        <ng-container *ngIf="selectedChat">
+          <div class="profile-img">
+            <img
+              [src]="selectedChat?.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+              alt="Photo de profil" width="90" height="90">
+          </div>
+          <div> 
+            <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
+            <div class="chat-status">
+              <i class="bi bi-circle-fill online-indicator"></i> en ligne
             </div>
-            <div>
-              <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
-              <div class="chat-status">
-                <i class="bi bi-circle-fill online-indicator"></i> en ligne
-              </div>
+          </div>
+          <!-- Colonne de droite avec les jetons -->
+          <div class="coins-container" style=" margin-left: 40px;">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-coins me-2"></i>
+              <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
+              <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
             </div>
-            <!-- Colonne de droite avec les jetons -->
-            <div class="coins-container" style=" margin-left: 40px;">
-              <div class="d-flex align-items-center">
-                <i class="fas fa-coins me-2"></i>
-                <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
-                <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
-              </div>
-            </div>
-          </ng-container>
-        </div>
-        <!-- <div class="chat-header-actions">
+          </div>
+        </ng-container>
+      </div>
+      <!-- <div class="chat-header-actions">
         <i class="bi bi-search"></i>
         <i class="bi bi-paperclip"></i>
         <i class="bi bi-three-dots-vertical"></i>
