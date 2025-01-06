@@ -54,11 +54,11 @@ export class PaiementStep2Component implements OnInit {
       image: 'img/paiement/paypal.png'
     },
 
-    {
-      method: 'coinbase-pay',
-      label: 'Coinbase Pay',
-      image: 'img/paiement/Coinbase.png'
-    },
+    // {
+    //   method: 'coinbase-pay',
+    //   label: 'Coinbase Pay',
+    //   image: 'img/paiement/Coinbase.png'
+    // },
     // {
     //   method: 'binance-pay',
     //   label: 'binance-pay',
