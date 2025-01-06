@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, OnDestroy  } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, OnDestroy } from '@angular/core';
 import { MessageService } from '../../services/messages.service';
 import { ConversationService } from '../../services/conversations.service';
 import { CommonModule } from '@angular/common';
@@ -29,14 +29,14 @@ interface Conversation {
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css']
 })
-export class ChatComponent implements OnInit, OnDestroy  {
+export class ChatComponent implements OnInit, OnDestroy {
 
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
   // Chat configuration
-  showSidebar: boolean = true;
+  showSidebar = true;
   // isMobileView: boolean = window.innerWidth <= 768;
-  isMobileView: boolean = false;
+  isMobileView = false;
   // Chat data
   chats: any[] = [];
   conversations!: any;
@@ -77,14 +77,14 @@ export class ChatComponent implements OnInit, OnDestroy  {
   private checkScreenSize() {
     const screenWidth = window.innerWidth;
     this.isMobileView = screenWidth <= 768;
-    this.showSidebar = !this.isMobileView;  
+    this.showSidebar = !this.isMobileView;
   }
 
   private onResize(): void {
     this.checkScreenSize();
   }
   ngOnInit() {
-    this.checkScreenSize();
+    // this.checkScreenSize();
     console.log("isMobileView", this.isMobileView);
     window.addEventListener('resize', this.onResize.bind(this));
     this.updateCoins();
@@ -130,7 +130,7 @@ export class ChatComponent implements OnInit, OnDestroy  {
       this.loadConversationById(conversationId);
 
       console.log('id du profil fictif envoyé', this.profilFictifId)
-     
+
     });
 
 
@@ -162,7 +162,7 @@ export class ChatComponent implements OnInit, OnDestroy  {
       }
     }, 30000); // 10 secondes
   }
-  
+
   ngOnDestroy() {
     window.removeEventListener('resize', this.onResize.bind(this));
 
@@ -228,7 +228,6 @@ export class ChatComponent implements OnInit, OnDestroy  {
       // Vérifier si l'ID du profil fictif est disponible
       if (!profilFictifId) {
         console.error('Aucun profil fictif trouvé pour créer la conversation');
-        return; // Sortir de la fonction si aucun profil fictif n'est trouvé
       } else {
         // Continuer le traitement si l'ID du profil fictif est trouvé
         // Initialiser selectedChat si ce n'est pas déjà fait
@@ -245,6 +244,12 @@ export class ChatComponent implements OnInit, OnDestroy  {
             console.error('L\'ID du profil fictif ne correspond pas à la conversation sélectionnée.');
             return; // Sortir si l'ID ne correspond pas
           }
+        }
+
+        // Vérifier si en mode mobile et activer le main tout en cachant le aside
+        if (this.isMobileView) {
+          this.showSidebar = false; // Cacher le aside
+          // this.activateMainChat(); // Activer le main
         }
 
         // Préparer le payload pour l'envoi du message
@@ -332,18 +337,6 @@ export class ChatComponent implements OnInit, OnDestroy  {
 
   }
 
-  searchConversation() {
-    for (let index = 0; index < this.conversations.length; index++) {
-      const element = this.conversations[index];
-      if (element.profil_fictif_id == this.profilFictifId) {
-        this.selectChat(element);
-        console.log("elemelmuy", element)
-      } else {
-
-      }
-
-    }
-  }
 
   loadMessagesForChat(chat: any) {
     // this.isLoading = true; // Démarrer le chargement
@@ -417,17 +410,30 @@ export class ChatComponent implements OnInit, OnDestroy  {
     this.selectedChat = chat; // Définir la conversation sélectionnée
 
     // Si l'affichage est en mode mobile, masquer la barre latérale
-    console.log("coco",this.isMobileView)
-    if (this.isMobileView) {
-      this.showSidebar = false; // Masquer la barre latérale
-      this.isMobileView = true;
-      this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
-    }
+    console.log("coco", this.isMobileView)
+    this.checkScreenSize()
+    // if (this.isMobileView) {
+    //   this.isMobileView = true;  
+    //   this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
+    // }
 
     console.log('Contenu de la conversation sélectionnée:', this.selectedChat); // Afficher le contenu de la conversation sélectionnée
 
     this.loadMessagesForChat(this.selectedChat); // Charger les messages pour la conversation sélectionnée
     this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
+  }
+
+  searchConversation() {
+    for (let index = 0; index < this.conversations.length; index++) {
+      const element = this.conversations[index];
+      if (element.profil_fictif_id == this.profilFictifId) {
+        this.selectChat(element);
+        console.log("elemelmuy", element)
+      } else {
+
+      }
+
+    }
   }
 
 
@@ -473,10 +479,14 @@ export class ChatComponent implements OnInit, OnDestroy  {
     // Implémentation à ajuster selon vos besoins
   }
 
+
   backToList() {
+
     console.log('Retour à la liste des conversations');
-    this.selectedChat = null;
-    this.showSidebar = true;
+    if (this.isMobileView) {
+      this.showSidebar = true;
+      this.selectedChat = null;
+    }
   }
 
   scrollToBottom(): void {

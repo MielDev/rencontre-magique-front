@@ -5,12 +5,12 @@
 <!-- <div class="top-banner"> -->
 <div class="main-container">
   <!-- Sidebar -->
-  <aside class="sidebar" [ngClass]="{'hidden':  (selectedChat && isMobileView)}" *ngIf="clientLog">
+  <aside class="sidebar" [ngClass]="{ 'mobile': isMobileView,'hidden': isMobileView && !showSidebar }"
+    *ngIf="clientLog">
     <div class="sidebar-header">
       <div class="profile-section">
         <div class="profile-img">
-          <img
-            [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+          <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
             alt="Photo de profil" width="90" height="90">
         </div>
       </div>
@@ -85,7 +85,6 @@
     </ng-template>
     
   </aside>
-
   <!-- Main Chat -->
 
   <main class="main-chat" *ngIf="selectedChat || !isMobileView ">
@@ -123,38 +122,40 @@
         <i class="bi bi-paperclip"></i>
         <i class="bi bi-three-dots-vertical"></i>
       </div> -->
-    </div>
-
-    <div class="messages-container" #scrollContainer>
-      <!-- Utilisation des groupes de messages avec séparateurs de date -->
-      <ng-container *ngFor="let group of selectedChat?.messageGroups">
-        <div class="date-separator">{{ group.date }}</div>
-        <div *ngFor="let message of group.messages" class="message" [ngClass]="message.type">
-          <div class="message-content">
-            {{message.content}}
-          </div>
-          <span class="message-time">
-            <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
-            {{message.timestamp}}
-          </span>
-        </div>
-      </ng-container>
-    </div>
-    <!-- {{ scrollToBottom() }} -->
-
-    <!-- <ng-container *ngIf="selectedChat"> -->
-
-    <div class="input-area">
-      <div class="input-container">
-        <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
-          (keypress)="handleKeyPress($event)" rows="3"></textarea>
-        <!-- <i class="bi bi-paperclip"></i> -->
       </div>
-      <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
-      <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
-    </div>
-    <!-- </ng-container> -->
-  </main>
+
+      <div class="messages-container" #scrollContainer>
+        <!-- Utilisation des groupes de messages avec séparateurs de date -->
+        <ng-container *ngFor="let group of selectedChat?.messageGroups">
+          <div class="date-separator">{{ group.date }}</div>
+          <div *ngFor="let message of group.messages" class="message" [ngClass]="message.type">
+            <div class="message-content">
+              {{message.content}}
+            </div>
+            <span class="message-time">
+              <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
+              {{message.timestamp}}
+            </span>
+          </div>
+        </ng-container>
+      </div>
+      <!-- {{ scrollToBottom() }} -->
+
+      <!-- <ng-container *ngIf="selectedChat"> -->
+
+      <div class="input-area">
+        <div class="input-container">
+          <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
+            (keypress)="handleKeyPress($event)" rows="3"></textarea>
+          <!-- <i class="bi bi-paperclip"></i> -->
+        </div>
+        <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
+        <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
+      </div>
+      <!-- </ng-container> -->
+    </main>
+
+
 </div>
 <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
   loadingText="Veuillez patienter..."></app-heart-loader>
