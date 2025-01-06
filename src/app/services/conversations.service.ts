@@ -13,8 +13,8 @@ export class ConversationService {
   constructor(private http: HttpClient) { }
 
   // Créer une nouvelle conversation
-  createConversation(clientId: number, profilFictifId: number, status: string, estActive: boolean): Observable<any> {
-    const payload = { client_id: clientId, profil_fictif_id: profilFictifId, status, est_active: estActive };
+  createConversation(clientId: number, profilFictifId: number): Observable<any> {
+    const payload = { client_id: clientId, profil_fictif_id: profilFictifId };
     return this.http.post(`${this.apiUrl}`, payload);
   }
 
