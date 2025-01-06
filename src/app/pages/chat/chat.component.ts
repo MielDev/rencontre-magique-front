@@ -11,6 +11,8 @@ import { CompteFictifService } from '../../services/compte-fictif.service';
 import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
 import { OrderByPipe } from '../../pipes/order-by.pipe';
 import { take } from 'rxjs/internal/operators/take';
+import { Subscription } from 'rxjs';
+import { ChatStateService } from '../../services/chat-state.service';
 
 interface Conversation {
   id: number;
@@ -65,7 +67,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     private compteFictifService: CompteFictifService,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private renderer: Renderer2
+    private renderer: Renderer2,
+    private chatStateService: ChatStateService
   ) {
     // window.addEventListener('resize', () => {
     //   this.isMobileView = window.innerWidth <= 768;
@@ -83,6 +86,11 @@ export class ChatComponent implements OnInit, OnDestroy {
   private onResize(): void {
     this.checkScreenSize();
   }
+
+  private subscriptions = new Subscription();
+  // profilFictifId: number | null = null;
+  // conversationId: number | null = null;
+
   ngOnInit() {
     // this.checkScreenSize();
     console.log("isMobileView", this.isMobileView);
@@ -133,6 +141,24 @@ export class ChatComponent implements OnInit, OnDestroy {
 
     });
 
+    this.subscriptions.add(
+      this.chatStateService.getProfilFictifId().subscribe(id => {
+        if (id) {
+          this.profilFictifId = id;
+          // Utilisez l'ID comme nécessaire
+        }
+      })
+    );
+
+    this.subscriptions.add(
+      this.chatStateService.getConversationId().subscribe(id => {
+        if (id) {
+          this.conversationId = id;
+          // Utilisez l'ID comme nécessaire
+        }
+      })
+    );
+
 
   }
 
@@ -170,6 +196,13 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (this.autoRefreshInterval) {
       clearInterval(this.autoRefreshInterval);
     }
+
+    // Nettoyez les souscriptions
+    this.subscriptions.unsubscribe();
+    // Optionnel : effacez les IDs du service
+    this.chatStateService.clearIds();
+
+
   }
 
   formatRelativeDate(date: Date | string): string {

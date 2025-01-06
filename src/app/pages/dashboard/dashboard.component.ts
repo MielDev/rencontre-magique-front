@@ -7,6 +7,7 @@ import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
 import { ConversationService } from '../../services/conversations.service';
+import { ChatStateService } from '../../services/chat-state.service';
 
 interface CompteFictif {
   id: number;
@@ -123,6 +124,7 @@ export class DashboardComponent implements OnInit {
     private compteFictifService: CompteFictifService,
     private clientService: ClientService,
     private conversationService: ConversationService,
+    private chatStateService: ChatStateService,
     private router: Router
   ) { }
 
@@ -314,28 +316,28 @@ export class DashboardComponent implements OnInit {
     return this.filteredComptes.slice(startIndex, endIndex);
   }
 
+
   navigateToChat(profilFictifId: number): void {
-    this.isLoading = true; // Début du chargement si nécessaire
-  
+    this.isLoading = true;
+
     this.conversationService.createConversation(this.clientLog!.id, profilFictifId).subscribe({
       next: (conversation) => {
         this.conversation = conversation;
-        console.log("enculer", this.conversation);
-  
-        // Navigation vers la route après avoir défini la conversation
-        this.router.navigate(['/dashboard/chat'], {
-          queryParams: { profilFictifId: profilFictifId, conversation: this.conversation.id },
-        });
-  
-        this.isLoading = false; // Fin du chargement
+
+        // Stockez les IDs dans le service
+        this.chatStateService.setIds(profilFictifId, this.conversation.id);
+
+        // Navigation simple sans queryParams
+        this.router.navigate(['/dashboard/chat']);
+
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Erreur lors de la récupération de la conversation:', error);
-        this.isLoading = false; // Fin du chargement en cas d'erreur
+        this.isLoading = false;
       },
     });
   }
-  
 
   onLogout(): void {
     this.authService.logout();
