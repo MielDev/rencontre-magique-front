@@ -1,0 +1,204 @@
+/* Styles de base */
+.payment-wrapper {
+    min-height: 100vh;
+    background: #f5f7fa;
+    padding: 2rem;
+}
+
+.payment-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.payment-header {
+    background: linear-gradient(135deg, #009cde, #003087);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+.payment-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.payment-logo h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.paypal-logo {
+    height: 40px;
+    object-fit: contain;
+}
+
+.order-details {
+    padding: 2rem;
+}
+
+.order-card {
+    border: 1px solid #e6e9ef;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.order-header {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-bottom: 1px solid #e6e9ef;
+}
+
+.order-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #2c2e2f;
+}
+
+.order-content {
+    padding: 1.5rem;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: #4a4a4a;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 2px solid #e6e9ef;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.price {
+    color: #009cde;
+}
+
+.payment-section {
+    padding: 2rem;
+    background: #fafbfc;
+    border-top: 1px solid #e6e9ef;
+}
+
+.secure-text {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.lock-icon {
+    margin-right: 0.5rem;
+}
+
+#paypal-button-container {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.error-container {
+    padding: 1rem 2rem;
+}
+
+.error-message {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    padding: 1rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.error-icon {
+    font-size: 1.2rem;
+}
+
+/* Styles responsives pour mobile */
+@media screen and (max-width: 768px) {
+    .payment-wrapper {
+        padding: 1rem;
+    }
+
+    .payment-container {
+        border-radius: 12px;
+    }
+
+    .payment-header {
+        padding: 1.5rem 1rem;
+    }
+
+    .payment-logo h2 {
+        font-size: 1.3rem;
+    }
+
+    .paypal-logo {
+        height: 35px;
+    }
+
+    .order-details {
+        padding: 1rem;
+    }
+
+    .order-content {
+        padding: 1rem;
+    }
+
+    .payment-section {
+        padding: 1.5rem 1rem;
+    }
+
+    #paypal-button-container {
+        width: 100%;
+    }
+
+    .error-container {
+        padding: 1rem;
+    }
+}
+
+/* Ajustements pour très petits écrans */
+@media screen and (max-width: 360px) {
+    .payment-wrapper {
+        padding: 0.5rem;
+    }
+
+    .payment-container {
+        border-radius: 8px;
+    }
+
+    .payment-logo h2 {
+        font-size: 1.2rem;
+    }
+
+    .order-header h3 {
+        font-size: 1rem;
+    }
+
+    .order-item,
+    .order-total {
+        font-size: 0.9rem;
+    }
+
+    .secure-text {
+        font-size: 0.8rem;
+    }
+
+    .error-message {
+        font-size: 0.9rem;
+        padding: 0.75rem;
+    }
+}

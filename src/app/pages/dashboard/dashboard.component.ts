@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
+import { ConversationService } from '../../services/conversations.service';
 
 interface CompteFictif {
   id: number;
@@ -85,6 +86,8 @@ export class DashboardComponent implements OnInit {
     }
   ];
 
+  conversation: any;
+
   openChat(name: string, status: string, avatarUrl: string) {
     this.selectedChat = { name, status, avatarUrl };
     this.isModalOpen = true;
@@ -120,6 +123,9 @@ export class DashboardComponent implements OnInit {
     private authService: AuthService,
     private compteFictifService: CompteFictifService,
     private clientService: ClientService,
+    private conversationService: ConversationService,
+
+
     private router: Router
   ) { }
 
@@ -312,10 +318,23 @@ export class DashboardComponent implements OnInit {
   }
 
   navigateToChat(profilFictifId: number) {
-    this.router.navigate(['/dashboard/chat'], {
-      queryParams: { profilFictifId: profilFictifId }
+
+    this.conversationService.createConversation(this.clientLog!.id, profilFictifId,).subscribe({
+      next: (conversation) => {
+        this.conversation = conversation;
+        console.log("enculer", this.conversation)
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des clientistrateurs:', error);
+        this.isLoading = false; // Fin du chargement en cas d'erreur
+      }
     });
+    // this.router.navigate(['/dashboard/chat'], {
+    //   queryParams: { profilFictifId: profilFictifId }
+    // });
   }
+
+
 
   onLogout(): void {
     this.authService.logout();
