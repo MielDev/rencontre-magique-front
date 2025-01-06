@@ -5,12 +5,12 @@
 <!-- <div class="top-banner"> -->
 <div class="main-container">
   <!-- Sidebar -->
-  <aside class="sidebar" [ngClass]="{'hidden':  (selectedChat && isMobileView)}" *ngIf="clientLog">
+  <aside class="sidebar" [ngClass]="{ 'mobile': isMobileView,'hidden': isMobileView && !showSidebar }"
+    *ngIf="clientLog">
     <div class="sidebar-header">
       <div class="profile-section">
         <div class="profile-img">
-          <img
-            [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+          <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
             alt="Photo de profil" width="90" height="90">
         </div>
       </div>
@@ -43,8 +43,8 @@
     </div>
 
     <div class="chats-list">
-      <div class="chat-item" *ngFor="let chat of conversations | orderBy: 'lastMessage.createdAt':'desc'" [class.active]="selectedChat?.id === chat.id"
-        (click)="selectChat(chat)">
+      <div class="chat-item" *ngFor="let chat of conversations | orderBy: 'lastMessage.createdAt':'desc'"
+        [class.active]="selectedChat?.id === chat.id" (click)="selectChat(chat)">
         <div class="profile-img">
           <img
             [src]="chat.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
@@ -64,76 +64,78 @@
       </div>
     </div>
   </aside>
-
   <!-- Main Chat -->
+  <!-- <main class="main-chat" *ngIf="selectedChat || !isMobileView "> -->
+    <main class="main-chat" [ngClass]="{ 'mobile': isMobileView,  'hidden': isMobileView && showSidebar,  'visible': !isMobileView || (isMobileView && !showSidebar)
+        }">
 
-  <main class="main-chat" *ngIf="selectedChat || !isMobileView ">
-    
-    <div class="chat-header">
-      <div class="chat-header-info">
-        <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
-          <i class="bi bi-arrow-left"></i>
-        </span>
-        <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
-        <ng-container *ngIf="selectedChat">
-          <div class="profile-img">
-            <img
-              [src]="selectedChat?.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-              alt="Photo de profil" width="90" height="90">
-          </div>
-          <div>
-            <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
-            <div class="chat-status">
-              <i class="bi bi-circle-fill online-indicator"></i> en ligne
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
+            <i class="bi bi-arrow-left"></i>
+          </span>
+          <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
+          <ng-container *ngIf="selectedChat">
+            <div class="profile-img">
+              <img
+                [src]="selectedChat?.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
+                alt="Photo de profil" width="90" height="90">
             </div>
-          </div>
-          <!-- Colonne de droite avec les jetons -->
-          <div class="coins-container" style=" margin-left: 40px;">
-            <div class="d-flex align-items-center">
-              <i class="fas fa-coins me-2"></i>
-              <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
-              <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
+            <div>
+              <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
+              <div class="chat-status">
+                <i class="bi bi-circle-fill online-indicator"></i> en ligne
+              </div>
             </div>
-          </div>
-        </ng-container>
-      </div>
-      <!-- <div class="chat-header-actions">
+            <!-- Colonne de droite avec les jetons -->
+            <div class="coins-container" style=" margin-left: 40px;">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-coins me-2"></i>
+                <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
+                <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <!-- <div class="chat-header-actions">
         <i class="bi bi-search"></i>
         <i class="bi bi-paperclip"></i>
         <i class="bi bi-three-dots-vertical"></i>
       </div> -->
-    </div>
-
-    <div class="messages-container" #scrollContainer>
-      <!-- Utilisation des groupes de messages avec séparateurs de date -->
-      <ng-container *ngFor="let group of selectedChat?.messageGroups">
-        <div class="date-separator">{{ group.date }}</div>
-        <div *ngFor="let message of group.messages" class="message" [ngClass]="message.type">
-          <div class="message-content">
-            {{message.content}}
-          </div>
-          <span class="message-time">
-            <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
-            {{message.timestamp}}
-          </span>
-        </div>
-      </ng-container>
-    </div>
-    <!-- {{ scrollToBottom() }} -->
-
-    <!-- <ng-container *ngIf="selectedChat"> -->
-
-    <div class="input-area">
-      <div class="input-container">
-        <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
-          (keypress)="handleKeyPress($event)" rows="3"></textarea>
-        <!-- <i class="bi bi-paperclip"></i> -->
       </div>
-      <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
-      <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
-    </div>
-    <!-- </ng-container> -->
-  </main>
+
+      <div class="messages-container" #scrollContainer>
+        <!-- Utilisation des groupes de messages avec séparateurs de date -->
+        <ng-container *ngFor="let group of selectedChat?.messageGroups">
+          <div class="date-separator">{{ group.date }}</div>
+          <div *ngFor="let message of group.messages" class="message" [ngClass]="message.type">
+            <div class="message-content">
+              {{message.content}}
+            </div>
+            <span class="message-time">
+              <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
+              {{message.timestamp}}
+            </span>
+          </div>
+        </ng-container>
+      </div>
+      <!-- {{ scrollToBottom() }} -->
+
+      <!-- <ng-container *ngIf="selectedChat"> -->
+
+      <div class="input-area">
+        <div class="input-container">
+          <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
+            (keypress)="handleKeyPress($event)" rows="3"></textarea>
+          <!-- <i class="bi bi-paperclip"></i> -->
+        </div>
+        <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
+        <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
+      </div>
+      <!-- </ng-container> -->
+    </main>
+
+
 </div>
 <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
   loadingText="Veuillez patienter..."></app-heart-loader>

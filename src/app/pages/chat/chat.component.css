@@ -322,17 +322,27 @@ body {
         height: 100vh;
     }
 
-   .sidebar.hidden {
+   /* .sidebar.hidden {
        transform: none;
        display: block;
-   }
+   } */
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
 
     .sidebar {
         min-width: 250px;
+                position: relative;
     }
+
+         .main-chat {
+             width: 100%;
+         }
 }
 
-/* Ajoutez ces styles dans votre fichier CSS */
+
+
 
 .bi {
     font-size: 1.2rem;

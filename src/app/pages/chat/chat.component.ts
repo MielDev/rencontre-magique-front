@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2 } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, HostListener } from '@angular/core';
 import { MessageService } from '../../services/messages.service';
 import { ConversationService } from '../../services/conversations.service';
 import { CommonModule } from '@angular/common';
@@ -34,9 +34,9 @@ export class ChatComponent implements OnInit {
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
 
   // Chat configuration
-  showSidebar: boolean = true;
+  showSidebar = true;
   // isMobileView: boolean = window.innerWidth <= 768;
-  isMobileView: boolean = false;
+  isMobileView = false;
   // Chat data
   chats: any[] = [];
   conversations!: any;
@@ -53,6 +53,11 @@ export class ChatComponent implements OnInit {
   isDarkMode: boolean = false;
   isLoading = false;
   isInputEnabled: boolean = false;
+
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.checkScreenSize();
+  }
 
   constructor(
     private messageService: MessageService,
@@ -75,9 +80,16 @@ export class ChatComponent implements OnInit {
   private checkScreenSize() {
     this.isMobileView = window.innerWidth <= 768;
     this.showSidebar = !this.isMobileView;
+    // En mobile, si un chat est sélectionné, cacher le sidebar
+    if (this.isMobileView && this.selectedChat) {
+      this.showSidebar = false;
+    } else {
+      this.showSidebar = true;
+    }
   }
   ngOnInit() {
     this.updateCoins();
+    this.checkScreenSize();
 
     this.isLoading = true; // Démarrer le chargement
     this.clientInfo = this.authService.getUserInfo();  // Récupère les infos de l'utilisateur connecté
@@ -223,7 +235,6 @@ export class ChatComponent implements OnInit {
       // Vérifier si l'ID du profil fictif est disponible
       if (!profilFictifId) {
         console.error('Aucun profil fictif trouvé pour créer la conversation');
-        return; // Sortir de la fonction si aucun profil fictif n'est trouvé
       } else {
         // Continuer le traitement si l'ID du profil fictif est trouvé
         // Initialiser selectedChat si ce n'est pas déjà fait
@@ -240,6 +251,12 @@ export class ChatComponent implements OnInit {
             console.error('L\'ID du profil fictif ne correspond pas à la conversation sélectionnée.');
             return; // Sortir si l'ID ne correspond pas
           }
+        }
+
+        // Vérifier si en mode mobile et activer le main tout en cachant le aside
+        if (this.isMobileView) {
+          this.showSidebar = false; // Cacher le aside
+          this.activateMainChat(); // Activer le main
         }
 
         // Préparer le payload pour l'envoi du message
@@ -327,18 +344,6 @@ export class ChatComponent implements OnInit {
 
   }
 
-  searchConversation() {
-    for (let index = 0; index < this.conversations.length; index++) {
-      const element = this.conversations[index];
-      if (element.profil_fictif_id == this.profilFictifId) {
-        this.selectChat(element);
-        console.log("elemelmuy", element)
-      } else {
-
-      }
-
-    }
-  }
 
   loadMessagesForChat(chat: any) {
     // this.isLoading = true; // Démarrer le chargement
@@ -423,6 +428,18 @@ export class ChatComponent implements OnInit {
     this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
   }
 
+  searchConversation() {
+    for (let index = 0; index < this.conversations.length; index++) {
+      const element = this.conversations[index];
+      if (element.profil_fictif_id == this.profilFictifId) {
+        this.selectChat(element);
+        console.log("elemelmuy", element)
+      } else {
+
+      }
+
+    }
+  }
 
 
 
@@ -453,10 +470,14 @@ export class ChatComponent implements OnInit {
     // Implémentation à ajuster selon vos besoins
   }
 
+
   backToList() {
+
     console.log('Retour à la liste des conversations');
-    this.selectedChat = null;
-    this.showSidebar = true;
+    if (this.isMobileView) {
+      this.showSidebar = true;
+      this.selectedChat = null;
+    }
   }
 
   scrollToBottom(): void {
