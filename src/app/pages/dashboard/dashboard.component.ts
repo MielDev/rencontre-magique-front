@@ -347,8 +347,15 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+ 
+
   onLogout(): void {
-    this.authService.logout();
+    // Retire le token du local storage et du session storage
+    localStorage.removeItem('token');  // Retire le token du local storage
+    sessionStorage.removeItem('token'); // {{ edit_1 }} Retire le token du session storage
+
+    // Redirige vers la racine
+    this.router.navigate(['/']);  // Assurez-vous d'importer Router dans le constructeur
   }
 
   resetFilters(): void {

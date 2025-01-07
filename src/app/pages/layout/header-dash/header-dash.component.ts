@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { Client } from '../../../interfaces/client';
 import { ClientService } from '../../../services/client.service';
 
@@ -22,7 +22,7 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
 
   constructor(private authService: AuthService,
     private clientService: ClientService,
-
+    private router: Router
   ) { }
 
   ngOnInit() {
@@ -66,7 +66,12 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
   }
 
   onLogout(): void {
-    this.authService.logout();
+    // Retire le token du local storage et du session storage
+    localStorage.removeItem('token');  // Retire le token du local storage
+    sessionStorage.removeItem('token'); // {{ edit_1 }} Retire le token du session storage
+
+    // Redirige vers la racine
+    this.router.navigate(['/']);  // Assurez-vous d'importer Router dans le constructeur
   }
 
   toggleMobileMenu() {
