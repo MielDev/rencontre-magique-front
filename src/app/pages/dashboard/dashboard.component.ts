@@ -88,6 +88,23 @@ export class DashboardComponent implements OnInit {
   ];
   conversation: any;
 
+  isFilterVisible: boolean = false;
+  isMobileFilterVisible: boolean = false; // Pour gérer l'affichage du nouvel aside
+
+
+
+  constructor(
+    private authService: AuthService,
+    private compteFictifService: CompteFictifService,
+    private clientService: ClientService,
+    private conversationService: ConversationService,
+    private chatStateService: ChatStateService,
+    private router: Router
+  ) {
+  }
+
+
+
   openChat(name: string, status: string, avatarUrl: string) {
     this.selectedChat = { name, status, avatarUrl };
     this.isModalOpen = true;
@@ -118,15 +135,6 @@ export class DashboardComponent implements OnInit {
       this.isLoading = false;
     }
   }
-
-  constructor(
-    private authService: AuthService,
-    private compteFictifService: CompteFictifService,
-    private clientService: ClientService,
-    private conversationService: ConversationService,
-    private chatStateService: ChatStateService,
-    private router: Router
-  ) { }
 
   ngOnInit(): void {
     this.isLoading = true; // Début du chargement
@@ -350,4 +358,12 @@ export class DashboardComponent implements OnInit {
     this.applyFilters(); // Appliquer les filtres après réinitialisation
   }
 
+  toggleFilter() {
+    // Logic to toggle the filter display
+    this.isFilterVisible = !this.isFilterVisible; // Example toggle logic
+  }
+  // Toggle pour afficher/masquer l'aside mobile
+  toggleMobileFilter(): void {
+    this.isMobileFilterVisible = !this.isMobileFilterVisible;
+  }
 }

@@ -8,14 +8,14 @@
                 <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-in">
                     <h1>Bienvenu sur notre site de rencontre</h1>
                     <p>Vous voulez passer votre temps à chatter et flirter avec des personnes passionnantes ?
-                        Alors E-Flirts est le site de chat et de flirts qu'il vous faut !</p>
+                        Alors rencontremagique est le site de chat et de flirts qu'il vous faut !</p>
                     <div class="d-flex">
                         <a href="#about" class="btn-get-started">Démarrer</a>
                     </div>
                 </div>
-                <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
+                <!-- <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
                     <img src="img/hero-img.png" class="img-fluid animated" alt="">
-                </div>
+                </div> -->
             </div>
         </div>
 
@@ -50,17 +50,24 @@
                         </div>
                         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
                             <div class="form-group">
-                                <label for="email">Nom d'utilisateur ou email *</label>
+                                <label for="email"> E-mail *</label>
                                 <input type="text" id="email" formControlName="email" required class="form-control" />
                                 <div *ngIf="loginForm.get('email')?.hasError('required')" class="text-danger">
-                                    Email ou nom d'utilisateur requis
+                                    Email requis
                                 </div>
                             </div>
 
                             <div class="form-group">
                                 <label for="password">Mot de passe *</label>
-                                <input type="password" id="password" formControlName="password" required
-                                    class="form-control" />
+                                <div class="input-group">
+                                    <input type="password" id="password" formControlName="password" required
+                                        class="form-control" [type]="passwordVisible ? 'text' : 'password'" />
+                                    <div class="input-group-append">
+                                        <button type="button" (click)="togglePasswordVisibility()">
+                                            <i class="bi" [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div *ngIf="loginForm.get('password')?.hasError('required')" class="text-danger">
                                     Mot de passe requis
                                 </div>

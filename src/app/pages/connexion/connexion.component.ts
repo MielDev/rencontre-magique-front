@@ -22,7 +22,6 @@ export class ConnexionComponent {
   passwordVisible: boolean = false;
   isDarkMode: boolean = false;
   isLoading = false;
-  // Configuration du toast SweetAlert2
   private Toast = Swal.mixin({
     toast: true,
     position: 'top-end',
@@ -52,6 +51,11 @@ export class ConnexionComponent {
       password: ['', Validators.required],
       rememberMe: [false]
     });
+  }
+  // Dans votre composant TypeScript
+
+  togglePasswordVisibility() {
+    this.passwordVisible = !this.passwordVisible;
   }
 
   onSubmit() {

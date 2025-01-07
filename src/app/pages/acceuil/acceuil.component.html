@@ -246,7 +246,7 @@
 
                             <div class="col-md">
                                 <div class="form-group">
-                                    <label for="username">Votre nom d'utilisateur (c'est ce que verra les autres profil)
+                                    <label for="username">Votre nom d'utilisateur (Seul ce nom est visible par les autres utilisateurs)
                                     </label>
                                     <input type="text" id="username" formControlName="username" required
                                         class="form-control" />
@@ -259,7 +259,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="nom">Votre nom </label>
+                                        <label for="nom">Votre nom (Il n'est pas visible par les autres utilisateur)</label>
                                         <input type="text" id="nom" formControlName="nom" required
                                             class="form-control" />
                                         <div *ngIf="clientForm.get('nom')?.invalid && clientForm.get('nom')?.touched">
@@ -269,7 +269,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="prenom">Votre prenom</label>
+                                        <label for="prenom">Votre prenom (Il n'est pas visible par les autres utilisateur)</label>
                                         <input type="text" id="prenom" formControlName="prenom" required
                                             class="form-control" />
                                         <div

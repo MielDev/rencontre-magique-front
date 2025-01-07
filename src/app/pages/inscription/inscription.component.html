@@ -7,14 +7,14 @@
                 <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-in">
                     <h1>Bienvenu sur notre site de rencontre</h1>
                     <p>Vous voulez passer votre temps à chatter et flirter avec des personnes passionnantes ?
-                        Alors E-Flirts est le site de chat et de flirts qu'il vous faut !</p>
+                        Alors rencontremagique est le site de chat et de flirts qu'il vous faut !</p>
                     <div class="d-flex">
                         <a href="#about" class="btn-get-started">Démarrer</a>
                     </div>
                 </div>
-                <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
+                <!-- <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
                     <img src="img/hero-img.png" class="img-fluid animated" alt="">
-                </div>
+                </div> -->
             </div>
         </div>
 
@@ -51,7 +51,8 @@
 
                             <div class="col-md">
                                 <div class="form-group">
-                                    <label for="username">Votre nom d'utilisateur (c'est ce que verra les autres profil)
+                                    <label for="username">Votre nom d'utilisateur (Seul ce nom est visible par les
+                                        autres utilisateurs)
                                     </label>
                                     <input type="text" id="username" formControlName="username" required
                                         class="form-control" />
@@ -64,7 +65,8 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="nom">Votre nom </label>
+                                        <label for="nom">Votre nom (Il n'est pas visible par les autres utilisateurs)
+                                        </label>
                                         <input type="text" id="nom" formControlName="nom" required
                                             class="form-control" />
                                         <div *ngIf="clientForm.get('nom')?.invalid && clientForm.get('nom')?.touched">
@@ -74,7 +76,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="prenom">Votre prenom</label>
+                                        <label for="prenom">Votre prenom (Il n'est pas visible par les autres
+                                            utilisateur)</label>
                                         <input type="text" id="prenom" formControlName="prenom" required
                                             class="form-control" />
                                         <div

@@ -1,7 +1,7 @@
 <header id="header" class="header d-flex align-items-center fixed-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
-        
+
 
 
 
@@ -19,19 +19,22 @@
                     </div>
                 </li>
 
-                <li><button class="btn-getstarted" routerLink="/dashboard" style="color: white;">Acceuil</button>
+                <li><button class="btn-getstarted" routerLink="/dashboard" style="color: white;"
+                        (click)="toggleMobileMenu()">Acceuil</button>
                 </li>
 
-                <li><button class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;">Mon
+                <li><button class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;"
+                        (click)="toggleMobileMenu()">Mon
                         Profil</button>
                 </li>
 
-                <li><button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;">Acheter des
+                <li><button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;"
+                        (click)="toggleMobileMenu()">Acheter des
                         jetons</button>
                 </li>
 
-                <li><button class="btn-getstarted" routerLink="/dashboard/chat"
-                        style="color: white;">Messagerie</button></li>
+                <li><button class="btn-getstarted" routerLink="/dashboard/chat" style="color: white;"
+                        (click)="toggleMobileMenu()">Messagerie</button></li>
 
                 <li><button class="btn-getstarted active" (click)="onLogout()"
                         style="text-decoration: none;">Déconnexion</button></li>
@@ -44,14 +47,14 @@
             <img src="favicon.png" alt="">
             <h1 class="sitename d-none d-xl-block">Rencontre Magique</h1>
             <h1 class="sitename d-xl-none">RM</h1>
-        
-        
-        
+
+
+
         </a>
 
     </div>
-<button class="coins-container d-xl-none" routerLink="/dashboard/chat" style="color: white; margin-right: 10px; ">
-    Messagerie</button>
+    <button class="coins-container d-xl-none" routerLink="/dashboard/chat" style="color: white; margin-right: 10px; ">
+        Messagerie</button>
     <div class="coins-container d-xl-none" style="font-size: 10px; margin-right: 10px;">
         <i class="fas fa-coins "></i>
         <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
