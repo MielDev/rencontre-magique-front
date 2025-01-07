@@ -2,11 +2,11 @@
 .payment-wrapper {
     min-height: 100vh;
     background: #f5f7fa;
-    padding: 2rem;
+    padding: 20px;
 }
 
 .payment-container {
-    max-width: 700px;
+    max-width: 600px;
     margin: 0 auto;
     background: white;
     border-radius: 16px;
@@ -17,7 +17,7 @@
 .payment-header {
     background: linear-gradient(135deg, #009cde, #003087);
     color: white;
-    padding: 2rem;
+    padding: 20px;
     text-align: center;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .order-details {
-    padding: 2rem;
+    padding: 20px;
 }
 
 .order-card {
@@ -51,7 +51,7 @@
 
 .order-header {
     background: #f8f9fa;
-    padding: 1rem;
+    padding: 10px;
     border-bottom: 1px solid #e6e9ef;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .order-content {
-    padding: 1.5rem;
+    padding: 15px ;
 }
 
 .order-item {
@@ -87,7 +87,7 @@
 }
 
 .payment-section {
-    padding: 2rem;
+    padding: 20px;
     background: #fafbfc;
     border-top: 1px solid #e6e9ef;
 }
@@ -109,14 +109,14 @@
 }
 
 .error-container {
-    padding: 1rem 2rem;
+    padding: 10px 2rem;
 }
 
 .error-message {
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #dc2626;
-    padding: 1rem;
+    padding: 10px;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -130,7 +130,7 @@
 /* Styles responsives pour mobile */
 @media screen and (max-width: 768px) {
     .payment-wrapper {
-        padding: 1rem;
+        padding: 10px;
     }
 
     .payment-container {
@@ -138,7 +138,7 @@
     }
 
     .payment-header {
-        padding: 1.5rem 1rem;
+        padding: 15px 10px;
     }
 
     .payment-logo h2 {
@@ -150,15 +150,15 @@
     }
 
     .order-details {
-        padding: 1rem;
+        padding: 10px;
     }
 
     .order-content {
-        padding: 1rem;
+        padding: 10px;
     }
 
     .payment-section {
-        padding: 1.5rem 1rem;
+        padding: 15px 10px;
     }
 
     #paypal-button-container {
@@ -166,7 +166,7 @@
     }
 
     .error-container {
-        padding: 1rem;
+        padding: 10px;
     }
 }
 
