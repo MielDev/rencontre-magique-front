@@ -46,6 +46,8 @@ interface CompteFictif {
 export class DashboardComponent implements OnInit {
   // compte_fictifs: any[] = [];
   // unreadCount = null;
+  shuffledComptes: CompteFictif[] = [];
+
 
   compte_fictifs: CompteFictif[] = [];
   filteredComptes: CompteFictif[] = [];
@@ -274,6 +276,7 @@ export class DashboardComponent implements OnInit {
 
       return matchesSearch && matchesGender && matchesAge;
     });
+    this.shuffledComptes = [...this.filteredComptes].sort(() => Math.random() - 0.5);
 
     // Gérer la pagination
     this.updatePagination();
@@ -321,7 +324,7 @@ export class DashboardComponent implements OnInit {
   getPaginatedComptes(): CompteFictif[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
     const endIndex = startIndex + this.itemsPerPage;
-    return this.filteredComptes.slice(startIndex, endIndex);
+    return this.shuffledComptes.slice(startIndex, endIndex);
   }
 
 
