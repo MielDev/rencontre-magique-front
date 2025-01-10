@@ -13,6 +13,7 @@ import { OrderByPipe } from '../../pipes/order-by.pipe';
 import { take } from 'rxjs/internal/operators/take';
 import { Subscription } from 'rxjs';
 import { ChatStateService } from '../../services/chat-state.service';
+import Swal from 'sweetalert2';
 
 interface Conversation {
   id: number;
@@ -247,6 +248,12 @@ export class ChatComponent implements OnInit, OnDestroy {
   sendMessage() {
     // Vérifier si le message n'est pas vide
     if (!this.newMessage.trim()) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Message vide',
+        text: 'Veuillez saisir un message',
+        confirmButtonText: 'OK'
+      });
       console.log('Envoi de message annulé : message vide');
       return; // Sortir de la fonction si le message est vide
     }
@@ -327,6 +334,12 @@ export class ChatComponent implements OnInit, OnDestroy {
           },
           error: (error) => {
             console.error('Erreur lors de l\'envoi du message :', error); // Gérer les erreurs d'envoi
+            Swal.fire({
+              icon: 'error',
+              title: 'Erreur d\'envoi',
+              text: error.error?.message || 'Une erreur est survenue lors de l\'envoi du message',
+              confirmButtonText: 'OK'
+            });
           }
         });
       }
