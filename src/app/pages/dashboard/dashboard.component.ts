@@ -53,8 +53,10 @@ export class DashboardComponent implements OnInit {
   filteredComptes: CompteFictif[] = [];
 
   // Paramètres de pagination
+
   currentPage = 1;
-  itemsPerPage = 6;
+  itemsPerPage = 12;
+  visiblePages: number[] = [];
   isDarkMode: boolean = false;
   isLoading = false;
   // Filtres
@@ -158,6 +160,8 @@ export class DashboardComponent implements OnInit {
     this.setupAgeSlider();
     this.setupGenderButtons();
     this.setupSearchButton();
+    this.updatePagination();
+
   }
 
   private getGeolocation(): void {
@@ -282,49 +286,49 @@ export class DashboardComponent implements OnInit {
     this.updatePagination();
   }
 
-  private updatePagination(): void {
-    const prevButton = document.getElementById('prevPage') as HTMLButtonElement;
-    const nextButton = document.getElementById('nextPage') as HTMLButtonElement;
-    const currentPageSpan = document.getElementById('currentPage');
-
-    // Calculer le nombre total de pages
-    const totalPages = Math.ceil(this.filteredComptes.length / this.itemsPerPage);
-
-    // Ajuster la page courante si nécessaire
-    this.currentPage = Math.min(this.currentPage, totalPages);
-
-    // Mettre à jour les boutons de pagination
-    if (prevButton) {
-      prevButton.disabled = this.currentPage === 1;
-    }
-    if (nextButton) {
-      nextButton.disabled = this.currentPage === totalPages;
-    }
-
-    // Mettre à jour le texte de la page courante
-    if (currentPageSpan) {
-      currentPageSpan.textContent = `Page ${this.currentPage}`;
-    }
-
-    // Ajouter des écouteurs d'événements pour la pagination
-    prevButton.addEventListener('click', () => this.changePage(-1));
-    nextButton.addEventListener('click', () => this.changePage(1));
+  
+  getTotalPages(): number {
+    return Math.ceil(this.filteredComptes.length / this.itemsPerPage);
   }
 
-  private changePage(direction: number): void {
-    const totalPages = Math.ceil(this.filteredComptes.length / this.itemsPerPage);
+  updatePagination(): void {
+    const totalPages = this.getTotalPages();
 
-    this.currentPage += direction;
-    this.currentPage = Math.max(1, Math.min(this.currentPage, totalPages));
+    // Mettre à jour les pages visibles
+    let start = Math.max(1, this.currentPage - 2);
+    let end = Math.min(totalPages, start + 4);
 
-    this.updatePagination();
+    // Ajuster le début si on est proche de la fin
+    if (end === totalPages) {
+      start = Math.max(1, end - 4);
+    }
+
+    this.visiblePages = Array.from(
+      { length: end - start + 1 },
+      (_, i) => start + i
+    );
   }
 
-  // Méthode pour obtenir les comptes de la page courante
+  changePage(direction: number): void {
+    const totalPages = this.getTotalPages();
+    const newPage = this.currentPage + direction;
+
+    if (newPage >= 1 && newPage <= totalPages) {
+      this.currentPage = newPage;
+      this.updatePagination();
+    }
+  }
+
+  goToPage(page: number): void {
+    if (page !== this.currentPage && page >= 1 && page <= this.getTotalPages()) {
+      this.currentPage = page;
+      this.updatePagination();
+    }
+  }
+
   getPaginatedComptes(): CompteFictif[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = startIndex + this.itemsPerPage;
-    return this.shuffledComptes.slice(startIndex, endIndex);
+    return this.filteredComptes.slice(startIndex, startIndex + this.itemsPerPage);
   }
 
 
@@ -356,7 +360,6 @@ export class DashboardComponent implements OnInit {
     // Retire le token du local storage et du session storage
     localStorage.removeItem('token');  // Retire le token du local storage
     sessionStorage.removeItem('token'); // {{ edit_1 }} Retire le token du session storage
-
     // Redirige vers la racine
     this.router.navigate(['/']);  // Assurez-vous d'importer Router dans le constructeur
   }

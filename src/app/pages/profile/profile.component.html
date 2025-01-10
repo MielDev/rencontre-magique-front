@@ -2,7 +2,7 @@
 <div class="container" *ngIf="compte_fictifs">
 
 
-    <h2>Profile de {{compte_fictifs.prenom}}</h2>
+    <h2>Profil de {{ compte_fictifs.username }}</h2>
 
     <!-- HTML -->
 
@@ -74,7 +74,7 @@
         
             <div class="profile-body">
                 <div class="about-section">
-                    <h3 class="section-title">À propos de moi</h3>
+                    <h3 class="section-title">À propos de {{ compte_fictifs.username }}</h3>
                     <p class="description">
                         {{ compte_fictifs.description || 'Aucune description fournie.' }}
                     </p>
@@ -109,7 +109,7 @@
 
 
     <div class="profile-card001">
-        <h2 class="profile-section-title">Informations personnelles sur {{compte_fictifs.prenom}}</h2>
+        <h2 class="profile-section-title">Informations personnelles sur {{ compte_fictifs.username }}</h2>
         <div class="info-grid001">
             <div class="info-item001">
                 <div class="info-icon">
