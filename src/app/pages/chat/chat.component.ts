@@ -20,6 +20,8 @@ interface Conversation {
   Messages: Array<{
     createdAt: string;
     contenu: string;
+    expediteur_type: string;  // Ajout de cette propriété
+
     // ... autres propriétés des messages
   }>;
   // ... autres propriétés de la conversation
@@ -58,6 +60,8 @@ export class ChatComponent implements OnInit, OnDestroy {
   isInputEnabled: boolean = false;
   conversation: any;
   conversationId: any;
+  private lastMessageCount: { [conversationId: number]: number } = {};
+  private notificationSound: HTMLAudioElement;
 
   constructor(
     private messageService: MessageService,
@@ -75,6 +79,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     //   this.isMobileView = window.innerWidth <= 768;
     //   console.log(`Vue mobile mise à jour : ${this.isMobileView}`);
     // });
+    this.notificationSound = new Audio('assets/sounds/notif.wav'); // Ajoutez un fichier son dans assets
+
   }
 
 
@@ -358,10 +364,27 @@ export class ChatComponent implements OnInit, OnDestroy {
           // Affiche le nombre de conversations chargées
           console.log(`Conversations chargées : ${conversations.length}`);
 
-          // Mappe les conversations pour ajouter le dernier message à chaque conversation
+          // Vérifier les nouveaux messages pour chaque conversation
+          conversations.forEach(conv => {
+            const currentMessageCount = conv.Messages.length;
+            const previousMessageCount = this.lastMessageCount[conv.id] || 0;
+
+            // Si c'est un nouveau message et que ce n'est pas le chargement initial
+            if (previousMessageCount > 0 && currentMessageCount > previousMessageCount) {
+              // Vérifier si le dernier message n'est pas de l'utilisateur actuel
+              const lastMessage = conv.Messages[0];
+              if (lastMessage.expediteur_type !== 'client') {
+                this.playNotification();
+              }
+            }
+
+            // Mettre à jour le compteur
+            this.lastMessageCount[conv.id] = currentMessageCount;
+          });
+
           this.conversations = conversations.map((conv: Conversation) => ({
             ...conv,
-            lastMessage: conv.Messages[0] // Prend le premier message comme dernier message
+            lastMessage: conv.Messages[0]
           }));
 
           // Affiche les conversations pour débogage
@@ -380,8 +403,11 @@ export class ChatComponent implements OnInit, OnDestroy {
           console.error('Erreur lors du chargement des conversations :', error);
         }
       });
+    
 
   }
+
+  
 
 
   loadMessagesForChat(chat: any) {
@@ -553,6 +579,13 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   checkMobileView() {
     this.isMobileView = window.innerWidth < 768; // Ajustez la largeur selon vos besoins
+  }
+
+  // Ajouter cette nouvelle méthode
+  private playNotification(): void {
+    this.notificationSound.play().catch(error => {
+      console.error('Erreur lors de la lecture du son:', error);
+    });
   }
 
 }

@@ -46,7 +46,7 @@ interface CompteFictif {
 export class DashboardComponent implements OnInit {
   // compte_fictifs: any[] = [];
   // unreadCount = null;
-  shuffledComptes: CompteFictif[] = [];
+  // shuffledComptes: CompteFictif[] = [];
 
 
   compte_fictifs: CompteFictif[] = [];
@@ -94,6 +94,7 @@ export class DashboardComponent implements OnInit {
 
   isFilterVisible: boolean = false;
   isMobileFilterVisible: boolean = false; // Pour gérer l'affichage du nouvel aside
+  private shuffledComptes: any[] = [];
 
 
 
@@ -161,6 +162,8 @@ export class DashboardComponent implements OnInit {
     this.setupGenderButtons();
     this.setupSearchButton();
     this.updatePagination();
+    this.shuffleComptes();
+
 
   }
 
@@ -265,12 +268,13 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+
   private applyFilters(): void {
     // Filtrer les comptes selon les critères
     this.filteredComptes = this.compte_fictifs.filter(compte => {
       const matchesSearch = !this.searchTerm ||
-        compte.prenom.toLowerCase().includes(this.searchTerm) ||
-        compte.ville.toLowerCase().includes(this.searchTerm);
+        compte.prenom.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        compte.ville.toLowerCase().includes(this.searchTerm.toLowerCase());
 
       const matchesGender = !this.selectedGender ||
         compte.sexe === this.selectedGender;
@@ -280,12 +284,14 @@ export class DashboardComponent implements OnInit {
 
       return matchesSearch && matchesGender && matchesAge;
     });
-    this.shuffledComptes = [...this.filteredComptes].sort(() => Math.random() - 0.5);
 
-    // Gérer la pagination
+    // Mettre à jour shuffledComptes après le filtrage
+    this.shuffleComptes();
+
+    // Réinitialiser la pagination à la première page
+    this.currentPage = 1;
     this.updatePagination();
   }
-
   
   getTotalPages(): number {
     return Math.ceil(this.filteredComptes.length / this.itemsPerPage);
@@ -325,10 +331,25 @@ export class DashboardComponent implements OnInit {
       this.updatePagination();
     }
   }
+  // Ajouter cette méthode
+ 
+  
+  private shuffleComptes(): void {
+    // Utiliser filteredComptes au lieu de compte_fictifs
+    this.shuffledComptes = [...this.filteredComptes].sort(() => Math.random() - 0.5);
+  }
 
-  getPaginatedComptes(): CompteFictif[] {
+  // Modifier getPaginatedComptes
+  getPaginatedComptes() {
+    // Si le tableau mélangé est vide, on le remélange
+    if (this.shuffledComptes.length === 0) {
+      this.shuffleComptes();
+    }
+
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    return this.filteredComptes.slice(startIndex, startIndex + this.itemsPerPage);
+    const endIndex = startIndex + this.itemsPerPage;
+
+    return this.shuffledComptes.slice(startIndex, endIndex);
   }
 
 
