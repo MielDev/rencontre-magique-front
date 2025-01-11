@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HeaderComponent } from "../layout/header/header.component";
 import { FooterComponent } from "../layout/footer/footer.component";
 import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
@@ -15,11 +15,11 @@ import Swal from 'sweetalert2';
   templateUrl: './inscription.component.html',
   styleUrl: './inscription.component.css'
 })
-export class InscriptionComponent {
+export class InscriptionComponent implements OnInit {
 
   showPassword: boolean = false; // Propriété pour gérer la visibilité du mot de passe
   showConfirmPassword: boolean = false;
-
+  console = console;
   // Génération dynamique de la liste des âges
   ageOptions = Array.from({ length: 82 }, (_, i) => i + 18); // De 18 à 99 ans
 
@@ -35,8 +35,8 @@ export class InscriptionComponent {
       
       username: ['', [Validators.required, Validators.minLength(3)]],
 
-      nom: ['', [Validators.required, Validators.minLength(3)]],
-      prenom: ['', [Validators.required, Validators.minLength(3)]],
+      nom: ['', [ Validators.minLength(3)]],
+      prenom: ['', [ Validators.minLength(3)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -47,6 +47,9 @@ export class InscriptionComponent {
     }, {
       validators: this.passwordMatchValidator
     });
+  }
+  ngOnInit(): void {
+    throw new Error('Method not implemented.');
   }
 
   passwordMatchValidator(control: AbstractControl) {
@@ -62,6 +65,11 @@ export class InscriptionComponent {
 
   // Soumission du formulaire
   onSubmit(): void {
+    console.log('onSubmit called');
+    console.log('Form valid:', this.clientForm.valid);
+    console.log('Form values:', this.clientForm.value);
+    console.log('Form errors:', this.clientForm.errors);
+
     console.log('Début de soumission du formulaire', this.clientForm.value);
 
     if (this.clientForm.valid) {
