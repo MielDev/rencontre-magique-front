@@ -6,6 +6,12 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
 
+interface ValidationMessages {
+  [key: string]: {
+    [key: string]: string;
+  };
+}
+
 @Component({
   selector: 'app-acceuil',
   standalone: true,
@@ -14,72 +20,141 @@ import Swal from 'sweetalert2';
   styleUrls: ['./acceuil.component.css'], // Correction pour `styleUrls`
 })
 export class AcceuilComponent {
-  showPassword: boolean = false; // Propriété pour gérer la visibilité du mot de passe
+
+
+  showPassword: boolean = false;
   showConfirmPassword: boolean = false;
+  ageOptions = Array.from({ length: 82 }, (_, i) => i + 18);
+  clientForm!: FormGroup;
 
-  // Génération dynamique de la liste des âges
-  ageOptions = Array.from({ length: 82 }, (_, i) => i + 18); // De 18 à 99 ans
-
-  clientForm: FormGroup;
+  // Messages d'erreur personnalisés
+  validationMessages: ValidationMessages = {
+    username: {
+      required: 'Le nom d\'utilisateur est obligatoire',
+      minlength: 'Le nom d\'utilisateur doit contenir au moins 3 caractères'
+    },
+    nom: {
+      minlength: 'Le nom doit contenir au moins 3 caractères'
+    },
+    prenom: {
+      minlength: 'Le prénom doit contenir au moins 3 caractères'
+    },
+    password: {
+      required: 'Le mot de passe est obligatoire',
+      minlength: 'Le mot de passe doit contenir au moins 6 caractères',
+      pattern: 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre'
+    },
+    confirmPassword: {
+      required: 'Veuillez confirmer votre mot de passe',
+      passwordMismatch: 'Les mots de passe ne correspondent pas'
+    },
+    email: {
+      required: 'L\'adresse email est obligatoire',
+      email: 'Veuillez entrer une adresse email valide'
+    },
+    age: {
+      required: 'Veuillez sélectionner votre âge'
+    },
+    sexe: {
+      required: 'Veuillez sélectionner votre genre'
+    },
+    interresser_par: {
+      required: 'Veuillez sélectionner votre préférence'
+    },
+    terms: {
+      required: 'Vous devez accepter les conditions générales pour continuer'
+    }
+  };
 
   constructor(
     private fb: FormBuilder,
     private clientService: ClientService,
     private router: Router
   ) {
-    // Initialisation du formulaire avec des validations
-    this.clientForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(3)]],
+    this.initForm();
+  }
 
-      nom: ['', [Validators.required, Validators.minLength(3)]],
-      prenom: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+  private initForm(): void {
+    this.clientForm = this.fb.group({
+      username: ['', [
+        Validators.required,
+        Validators.minLength(3)
+      ]],
+      // nom: ['', [Validators.minLength(3)]],
+      // prenom: ['', [Validators.minLength(3)]],
+      password: ['', [
+        Validators.required,
+        Validators.minLength(6),
+      ]],
       confirmPassword: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       age: ['', Validators.required],
       sexe: ['', Validators.required],
       interresser_par: ['', Validators.required],
-      terms: [false, Validators.requiredTrue], // Checkbox obligatoire
+      terms: [false, Validators.requiredTrue],
     }, {
       validators: this.passwordMatchValidator
     });
+
+    // Surveiller les changements pour une validation en temps réel
+    this.clientForm.valueChanges.subscribe(() => {
+      this.onFormValueChanged();
+    });
   }
 
-  passwordMatchValidator(control: AbstractControl) {
+  // Obtenir le message d'erreur pour un champ spécifique
+  getErrorMessage(fieldName: string): string {
+    const control = this.clientForm.get(fieldName);
+    if (control && control.errors && (control.dirty || control.touched)) {
+      const errors = Object.keys(control.errors);
+      return this.validationMessages[fieldName][errors[0]] || 'Erreur de validation';
+    }
+    return '';
+  }
+
+  // Vérifier si un champ a des erreurs
+  hasError(fieldName: string): boolean {
+    const control = this.clientForm.get(fieldName);
+    return control ? (control.invalid && (control.dirty || control.touched)) : false;
+  }
+
+  private passwordMatchValidator(control: AbstractControl) {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
 
     if (password && confirmPassword && password.value !== confirmPassword.value) {
+      confirmPassword.setErrors({ passwordMismatch: true });
       return { passwordMismatch: true };
     }
-
     return null;
   }
 
-  // Soumission du formulaire
+  private onFormValueChanged(): void {
+    Object.keys(this.clientForm.controls).forEach(field => {
+      const control = this.clientForm.get(field);
+      if (control && control.dirty && control.invalid) {
+        this.getErrorMessage(field);
+      }
+    });
+  }
+
   onSubmit(): void {
-    console.log('Début de soumission du formulaire', this.clientForm.value);
-
     if (this.clientForm.valid) {
-      const formData = this.clientForm.value;
-      console.log('Données du formulaire valides:', formData);
-
-      // Afficher une alerte de chargement
       Swal.fire({
-        title: 'Création du compte en cours...',
+        title: 'Création du compte',
+        text: 'Veuillez patienter...',
         allowOutsideClick: false,
         didOpen: () => {
           Swal.showLoading();
         }
       });
 
-      this.clientService.createClient(formData).subscribe({
-        next: (response) => {
-          console.log('Réponse du serveur:', response);
+      this.clientService.createClient(this.clientForm.value).subscribe({
+        next: () => {
           Swal.fire({
             icon: 'success',
-            title: 'Compte créé avec succès!',
-            text: 'Vous allez être redirigé...',
+            title: 'Bienvenue !',
+            text: 'Votre compte a été créé avec succès.',
             timer: 2000,
             showConfirmButton: false
           }).then(() => {
@@ -87,38 +162,44 @@ export class AcceuilComponent {
           });
         },
         error: (error) => {
-          console.error('Détails de l\'erreur:', error);
+          let errorMessage = 'Une erreur est survenue lors de la création du compte.';
+
+          // Gestion personnalisée des erreurs du serveur
+          if (error.error?.message) {
+            switch (error.error.message) {
+              case 'EMAIL_EXISTS':
+                errorMessage = 'Cette adresse email est déjà utilisée.';
+                break;
+              case 'USERNAME_EXISTS':
+                errorMessage = 'Ce nom d\'utilisateur est déjà pris.';
+                break;
+              default:
+                errorMessage = error.error.message;
+            }
+          }
+
           Swal.fire({
             icon: 'error',
-            title: 'Erreur!',
-            text: 'Une erreur est survenue lors de la création du compte.',
-            confirmButtonText: 'OK'
+            title: 'Oops...',
+            text: errorMessage,
+            confirmButtonText: 'Réessayer'
           });
-        },
+        }
       });
     } else {
-      console.log('Erreurs de validation:', this.getFormValidationErrors());
+      // Marquer tous les champs comme touchés pour afficher les erreurs
+      Object.keys(this.clientForm.controls).forEach(key => {
+        const control = this.clientForm.get(key);
+        control?.markAsTouched();
+      });
+
+      // Afficher un message plus convivial
       Swal.fire({
         icon: 'warning',
-        title: 'Formulaire invalide',
-        text: 'Veuillez remplir correctement tous les champs requis.',
+        title: 'Formulaire incomplet',
+        text: 'Certains champs ne sont pas correctement remplis. Veuillez vérifier les informations en rouge.',
         confirmButtonText: 'Compris'
       });
     }
-  }
-
-  // Ajouter cette nouvelle méthode pour le débogage des erreurs de validation
-  private getFormValidationErrors(): string[] {
-    const errors: string[] = [];
-    Object.keys(this.clientForm.controls).forEach(key => {
-      const control = this.clientForm.get(key);
-      if (control?.errors) {
-        console.log(`Erreur dans le champ ${key}:`, control.errors);
-        if (control.errors['required']) errors.push(`${key} est requis`);
-        if (control.errors['minlength']) errors.push(`${key} est trop court`);
-        if (control.errors['email']) errors.push(`${key} n'est pas une adresse email valide`);
-      }
-    });
-    return errors;
   }
 }

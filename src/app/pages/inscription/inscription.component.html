@@ -47,158 +47,163 @@
                         </div>
 
 
-                        <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
-
-                            <div class="col-md">
-                                <div class="form-group">
-                                    <label for="username">Votre nom d'utilisateur (Seul ce nom est visible par les
-                                        autres utilisateurs)
-                                    </label>
-                                    <input type="text" id="username" formControlName="username" required
-                                        class="form-control" />
-                                    <div
-                                        *ngIf="clientForm.get('username')?.invalid && clientForm.get('username')?.touched">
-                                        <small>Le nom d'utilisateur est requis.</small>
-                                    </div>
+                        <form [formGroup]="clientForm" (ngSubmit)="onSubmit()" class="inscription-form">
+                            <!-- Username -->
+                            <div class="form-group">
+                                <label for="username">Nom d'utilisateur</label>
+                                <input type="text" id="username" formControlName="username" class="form-control"
+                                    [ngClass]="{'is-invalid': hasError('username')}" />
+                                <div class="invalid-feedback" *ngIf="hasError('username')">
+                                    {{ getErrorMessage('username') }}
                                 </div>
                             </div>
-                            <div class="row">
+                        
+                            <!-- Nom et Prénom -->
+                            <!-- <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="nom">Votre nom (Il n'est pas visible par les autres utilisateurs)
-                                        </label>
-                                        <input type="text" id="nom" formControlName="nom" required
-                                            class="form-control" />
-                                        <div *ngIf="clientForm.get('nom')?.invalid && clientForm.get('nom')?.touched">
-                                            <small>Le nom est requis.</small>
+                                        <label for="nom">Nom</label>
+                                        <input type="text" id="nom" formControlName="nom" class="form-control"
+                                            [ngClass]="{'is-invalid': hasError('nom')}" />
+                                        <div class="invalid-feedback" *ngIf="hasError('nom')">
+                                            {{ getErrorMessage('nom') }}
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="prenom">Votre prenom (Il n'est pas visible par les autres
-                                            utilisateur)</label>
-                                        <input type="text" id="prenom" formControlName="prenom" required
-                                            class="form-control" />
-                                        <div
-                                            *ngIf="clientForm.get('prenom')?.invalid && clientForm.get('prenom')?.touched">
-                                            <small>Le prenom est requis.</small>
+                                        <label for="prenom">Prénom</label>
+                                        <input type="text" id="prenom" formControlName="prenom" class="form-control"
+                                            [ngClass]="{'is-invalid': hasError('prenom')}" />
+                                        <div class="invalid-feedback" *ngIf="hasError('prenom')">
+                                            {{ getErrorMessage('prenom') }}
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
+                        
+                            <!-- Password -->
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="password">Votre mot de passe</label>
+                                        <label for="password">Mot de passe</label>
                                         <div class="input-group">
-                                            <input [type]="showPassword ? 'text' : 'password'" id="password"
-                                                formControlName="password" required class="form-control" />
-                                            <button class="btn btn-outline-secondary" type="button"
-                                                (click)="showPassword = !showPassword">
-                                                <i [ngClass]="showPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+                                            <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password"
+                                                class="form-control" [ngClass]="{'is-invalid': hasError('password')}" />
+                                            <button class="btn btn-outline-secondary" type="button" (click)="showPassword = !showPassword">
+                                                <i [class]="showPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
                                             </button>
                                         </div>
-                                        <div
-                                            *ngIf="clientForm.get('password')?.invalid && clientForm.get('password')?.touched">
-                                            <small>Le mot de passe est requis et doit comporter au moins 6
-                                                caractères.</small>
+                                        <div class="invalid-feedback" *ngIf="hasError('password')">
+                                            {{ getErrorMessage('password') }}
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="confirmPassword">Confirmez le mot de passe</label>
+                                        <label for="confirmPassword">Confirmer le mot de passe</label>
                                         <div class="input-group">
-                                            <input [type]="showConfirmPassword ? 'text' : 'password'"
-                                                id="confirmPassword" formControlName="confirmPassword" required
-                                                class="form-control" />
+                                            <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword"
+                                                formControlName="confirmPassword" class="form-control"
+                                                [ngClass]="{'is-invalid': hasError('confirmPassword')}" />
                                             <button class="btn btn-outline-secondary" type="button"
                                                 (click)="showConfirmPassword = !showConfirmPassword">
-                                                <i
-                                                    [ngClass]="showConfirmPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
+                                                <i [class]="showConfirmPassword ? 'fa fa-eye-slash' : 'fa fa-eye'"></i>
                                             </button>
                                         </div>
-                                        <div
-                                            *ngIf="clientForm.get('confirmPassword')?.invalid && clientForm.get('confirmPassword')?.touched">
-                                            <small>La confirmation du mot de passe est requise.</small>
-                                        </div>
-                                        <div *ngIf="clientForm.errors?.['passwordMismatch']">
-                                            <small>Les mots de passe ne correspondent pas.</small>
+                                        <div class="invalid-feedback" *ngIf="hasError('confirmPassword')">
+                                            {{ getErrorMessage('confirmPassword') }}
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        
+                            <!-- Email -->
                             <div class="form-group">
-                                <label for="email">Votre adresse email</label>
-                                <input type="email" id="email" formControlName="email" required class="form-control" />
-                                <div *ngIf="clientForm.get('email')?.invalid && clientForm.get('email')?.touched">
-                                    <small>Une adresse email valide est requise.</small>
+                                <label for="email">Adresse email</label>
+                                <input type="email" id="email" formControlName="email" class="form-control"
+                                    [ngClass]="{'is-invalid': hasError('email')}" />
+                                <div class="invalid-feedback" *ngIf="hasError('email')">
+                                    {{ getErrorMessage('email') }}
                                 </div>
                             </div>
-
+                        
+                            <!-- Age -->
                             <div class="form-group">
-                                <label for="age">Ton âge</label>
-                                <select id="age" formControlName="age" class="form-control">
+                                <label for="age">Âge</label>
+                                <select id="age" formControlName="age" class="form-control" [ngClass]="{'is-invalid': hasError('age')}">
+                                    <option value="">Sélectionnez votre âge</option>
                                     <option *ngFor="let age of ageOptions" [value]="age">{{ age }}</option>
                                 </select>
+                                <div class="invalid-feedback" *ngIf="hasError('age')">
+                                    {{ getErrorMessage('age') }}
+                                </div>
                             </div>
-
+                        
+                            <!-- Genre -->
                             <div class="form-group">
                                 <label>Je suis</label>
-                                <div class="radio-group">
-                                    <div class="radio-option">
-                                        <input type="radio" id="female" value="Femme" formControlName="sexe" />
-                                        <label for="female">une femme</label>
+                                <div class="radio-group" [ngClass]="{'is-invalid': hasError('sexe')}">
+                                    <div class="form-check">
+                                        <input type="radio" id="female" value="Femme" formControlName="sexe" class="form-check-input" />
+                                        <label class="form-check-label" for="female">une femme</label>
                                     </div>
-                                    <div class="radio-option">
-                                        <input type="radio" id="male" value="Homme" formControlName="sexe" />
-                                        <label for="male">un homme</label>
+                                    <div class="form-check">
+                                        <input type="radio" id="male" value="Homme" formControlName="sexe" class="form-check-input" />
+                                        <label class="form-check-label" for="male">un homme</label>
                                     </div>
                                 </div>
+                                <div class="invalid-feedback" *ngIf="hasError('sexe')">
+                                    {{ getErrorMessage('sexe') }}
+                                </div>
                             </div>
-
+                        
+                            <!-- Préférence -->
                             <div class="form-group">
-                                <label>Je suis intéressé par</label>
-                                <div class="radio-group">
-                                    <div class="radio-option">
-                                        <input type="radio" id="seek-female" value="Femme"
-                                            formControlName="interresser_par" />
-                                        <label for="seek-female">une femme</label>
+                                <label>Je suis intéressé(e) par</label>
+                                <div class="radio-group" [ngClass]="{'is-invalid': hasError('interresser_par')}">
+                                    <div class="form-check">
+                                        <input type="radio" id="seek-female" value="Femme" formControlName="interresser_par"
+                                            class="form-check-input" />
+                                        <label class="form-check-label" for="seek-female">une femme</label>
                                     </div>
-                                    <div class="radio-option">
-                                        <input type="radio" id="seek-male" value="Homme"
-                                            formControlName="interresser_par" />
-                                        <label for="seek-male">un homme</label>
+                                    <div class="form-check">
+                                        <input type="radio" id="seek-male" value="Homme" formControlName="interresser_par"
+                                            class="form-check-input" />
+                                        <label class="form-check-label" for="seek-male">un homme</label>
+                                    </div>
+                                </div>
+                                <div class="invalid-feedback" *ngIf="hasError('interresser_par')">
+                                    {{ getErrorMessage('interresser_par') }}
+                                </div>
+                            </div>
+                        
+                            <!-- Terms -->
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input type="checkbox" id="terms" formControlName="terms" class="form-check-input"
+                                        [ngClass]="{'is-invalid': hasError('terms')}" />
+                                    <label class="form-check-label" for="terms">
+                                        J'ai lu et j'accepte les <a href="/terms">Conditions générales</a> et la
+                                        <a href="/privacy-policy">Politique de confidentialité</a>
+                                    </label>
+                                    <div class="invalid-feedback" *ngIf="hasError('terms')">
+                                        {{ getErrorMessage('terms') }}
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="checkbox-group">
-                                <input type="checkbox" id="terms" formControlName="terms" />
-                                <label for="terms">
-                                    J'ai lu et accepté les <a href="/terms">Conditions générales & Directives de
-                                        communication</a> et les
-                                    <a href="/privacy-policy">Dispositions sur la protection des données</a>.
-                                </label>
-                                <div *ngIf="clientForm.get('terms')?.invalid && clientForm.get('terms')?.touched">
-                                    <small>Vous devez accepter les conditions générales.</small>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="submit-btn" [disabled]="clientForm.invalid">
-                                S'INSCRIRE
+                        
+                            <button type="submit" class="submit-btn w-100 mt-3">
+                                S'inscrire
                             </button>
-
-
-                            <div class="text-center">
+                        
+                            <div class="text-center mt-3">
                                 <p>
-                                    Avez-vous déjà un compte ?
-                                    <span><a routerLink="/connexion">Connectez-vous</a></span>
+                                    Déjà inscrit ?
+                                    <a routerLink="/connexion">Connectez-vous</a>
                                 </p>
                             </div>
                         </form>
-
 
                     </div>
                 </div>
