@@ -46,6 +46,13 @@ export class PaypalPaymentComponent implements OnInit {
       await firstValueFrom(this.clientService.updateCoinsClient(clientId, updateData));
       console.log('Pièces mises à jour avec succès');
 
+      // Ajout de l'appel gtag pour le suivi de conversion
+      // Version avec paramètres
+      (window as any).gtag('event', 'conversion_event_purchase_1', {
+        'value': this.selectedPack.price,
+        'currency': 'EUR'
+      });
+
       // Vérification de l'email du client
       if (!this.clientLog?.email) {
         throw new Error('Email du client non disponible');
