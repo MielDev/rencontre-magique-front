@@ -9,7 +9,7 @@ export const environment = {
     // Ajoutez ces configurations Pour PayPal
    
     // paypalClientId: 'AXVVdFah6yENBLbTFjS8G3PjlyK9pM-stcr039EOU0X56Ur-2kqupUhyE7aR5GvjUcs4lpnlhgntR7ru',
-    paypalClientId: 'ATrsZhAOe- Q0nExk4obC2uhCWcubv4bTngVsGSZu3Za - gLgu0ndnvXyCWyTNWk0HBn3_5OxKhYhiBSey',
+    paypalClientId: 'ATrsZhAOe-Q0nExk4obC2uhCWcubv4bTngVsGSZu3Za-gLgu0ndnvXyCWyTNWk0HBn3_5OxKhYhiBSey',
     //google pay
     googlePayMerchantId: '7611-4431-1427',
 
