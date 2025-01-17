@@ -1,6 +1,6 @@
 // paypal-payment.component.ts
 import { Component, OnInit, Input } from '@angular/core';
-import { FUNDING_SOURCE, loadScript } from '@paypal/paypal-js';
+import { loadScript } from '@paypal/paypal-js';
 import { environment } from '../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { ClientService } from '../../services/client.service';
@@ -212,11 +212,11 @@ export class PaypalPaymentComponent implements OnInit {
   }
 
 
+
   private async initializePayPal() {
     const paypal = await loadScript({
       clientId: environment.paypalClientId,
-      currency: 'EUR',
-      intent: 'capture', // Capture immédiate du paiement
+      currency: 'EUR'
     });
 
     if (paypal) {
@@ -231,23 +231,14 @@ export class PaypalPaymentComponent implements OnInit {
 
           createOrder: (data: any, actions: any) => {
             return actions.order.create({
-              intent: 'CAPTURE',
-              purchase_units: [
-                {
-                  amount: {
-                    value: this.selectedPack.price.toString(),
-                    currency_code: 'EUR'
-                  },
-                  description: `Achat ${this.selectedPack.name}`,
-                  custom_id: `pack${this.selectedPack.name}_${Date.now()}`
-                }
-              ],
-              application_context: {
-                brand_name: 'NomDeVotreEntreprise',
-                locale: 'fr-FR', // Langue pour l'affichage des options
-                landing_page: 'BILLING', // Page par défaut : Paiement avec ou sans compte PayPal
-                shipping_preference: 'NO_SHIPPING', // Pas d'adresse nécessaire
-              }
+              purchase_units: [{
+                amount: {
+                  value: this.selectedPack.price.toString(),
+                  currency_code: 'EUR'
+                },
+                description: `Achat ${this.selectedPack.name}`,
+                custom_id: `pack_${this.selectedPack.name}_${Date.now()}`
+              }]
             });
           },
 
@@ -258,7 +249,7 @@ export class PaypalPaymentComponent implements OnInit {
           },
 
           onError: (err: any) => {
-            this.error = 'Une erreur est survenue, veuillez réessayer.';
+            this.error = 'Une erreur est survenue veillez resélectionner le montant  ';
             console.error('Erreur PayPal:', err);
           },
 
@@ -267,11 +258,10 @@ export class PaypalPaymentComponent implements OnInit {
           }
         }).render('#paypal-button-container');
       } catch (error) {
-        this.error = 'Erreur lors de la création du bouton PayPal.';
+        this.error = 'Erreur lors de la création du bouton PayPal';
         console.error(error);
       }
     }
   }
-
 
 }
