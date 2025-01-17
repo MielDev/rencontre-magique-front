@@ -22,6 +22,25 @@
 
     gtag('config', 'G-52TRGR1736');
   </script>
+  <!-- Google tag (gtag.js) event -->
+
+  <script>
+    function sendPurchaseEvent(transactionId, amount, subscriptionId) {
+      gtag('event', 'conversion_event_purchase_1', {
+        currency: 'EUR',
+        transaction_id: transactionId,
+        value: amount,
+        items: [{
+          item_name: 'Subscription',
+          item_id: subscriptionId,
+          price: amount,
+          quantity: 1
+        }],
+        payment_type: 'PayPal'
+      });
+    }
+  </script>
+
   <meta charset="utf-8">
   <title>Rencontre Magique | Rencontrez votre âme soeur</title>
   <base href="/">
@@ -72,13 +91,8 @@
   
   <meta name="google-site-verification" content="YOUR_SITE_VERIFICATION">
 
-<!-- Google tag (gtag.js) event -->
-<script>
-  gtag('event', 'conversion_event_purchase_1', {
-    // <event_parameters>
-  });
-</script>
-
+<link rel="preload" href="https://www.paypalobjects.com/fastlane-v1/assets/fastlane-with-tooltip_en_sm_light.0808.svg"
+  as="image" type="image/avif" />
 
 </head>
 

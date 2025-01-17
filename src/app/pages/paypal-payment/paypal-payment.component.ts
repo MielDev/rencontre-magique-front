@@ -1,6 +1,6 @@
 // paypal-payment.component.ts
 import { Component, OnInit, Input } from '@angular/core';
-import { loadScript } from '@paypal/paypal-js';
+import { FUNDING_SOURCE, loadScript } from '@paypal/paypal-js';
 import { environment } from '../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { ClientService } from '../../services/client.service';
@@ -18,7 +18,7 @@ import Swal from 'sweetalert2';
   imports: [CommonModule],
   templateUrl: './paypal-payment.component.html',
   styleUrl: './paypal-payment.component.css'
-  
+
 })
 export class PaypalPaymentComponent implements OnInit {
   @Input() selectedPack: any;
@@ -48,9 +48,20 @@ export class PaypalPaymentComponent implements OnInit {
 
       // Ajout de l'appel gtag pour le suivi de conversion
       // Version avec paramètres
-      (window as any).gtag('event', 'conversion_event_purchase_1', {
+     
+      (window as any).sendPurchaseEvent('event', 'conversion_event_purchase_1', {
+        'transaction_id': paymentData.id,
         'value': this.selectedPack.price,
-        'currency': 'EUR'
+        'currency': 'EUR',
+        'items': [{
+          'item_id': `pack_${this.selectedPack.name}`,
+          'item_name': this.selectedPack.name,
+          'price': this.selectedPack.price,
+          'quantity': 1
+        }],
+        'payment_type': 'PayPal',
+        'user_id': this.clientInfo?.userId,
+        'coins_amount': this.selectedPack.coins
       });
 
       // Vérification de l'email du client
@@ -59,7 +70,9 @@ export class PaypalPaymentComponent implements OnInit {
       }
 
       const emailTemplate = `
-       
+
+        <!DOCTYPE html>
+      <html>
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -122,17 +135,32 @@ export class PaypalPaymentComponent implements OnInit {
                 </tr>
             </table>
         </body>
+         </html>
       
       `;
 
+      // Avant l'appel fetch
+      console.log('Données envoyées:', {
+        to: this.clientLog.email,
+        cc: 'cloudexpertremote@gmail.com',
+        subject: 'Confirmation de paiement - RencontreMagique',
+        html: emailTemplate.replace(/\n/g, '').replace(/\s+/g, ' '),
+        isHtml: true
+      });
+
+
       const response = await fetch('https://send-mail.cloudexpertremote.com/send-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'  // Ajout de l'en-tête Accept
+        },
         body: JSON.stringify({
           to: this.clientLog.email,
           cc: 'cloudexpertremote@gmail.com',
-          subject: 'Confirmation de paiement',
-          body: emailTemplate,
+          subject: 'Confirmation de paiement - Rencontre Magique',
+          html: emailTemplate.replace(/\n/g, '').replace(/\s+/g, ' '),
+          isHtml: true
         }),
       });
 
@@ -187,7 +215,8 @@ export class PaypalPaymentComponent implements OnInit {
   private async initializePayPal() {
     const paypal = await loadScript({
       clientId: environment.paypalClientId,
-      currency: 'EUR'
+      currency: 'EUR',
+      intent: 'capture', // Capture immédiate du paiement
     });
 
     if (paypal) {
@@ -202,14 +231,23 @@ export class PaypalPaymentComponent implements OnInit {
 
           createOrder: (data: any, actions: any) => {
             return actions.order.create({
-              purchase_units: [{
-                amount: {
-                  value: this.selectedPack.price.toString(),
-                  currency_code: 'EUR'
-                },
-                description: `Achat ${this.selectedPack.name}`,
-                custom_id: `pack_${this.selectedPack.name}_${Date.now()}`
-              }]
+              intent: 'CAPTURE',
+              purchase_units: [
+                {
+                  amount: {
+                    value: this.selectedPack.price.toString(),
+                    currency_code: 'EUR'
+                  },
+                  description: `Achat ${this.selectedPack.name}`,
+                  custom_id: `pack${this.selectedPack.name}_${Date.now()}`
+                }
+              ],
+              application_context: {
+                brand_name: 'NomDeVotreEntreprise',
+                locale: 'fr-FR', // Langue pour l'affichage des options
+                landing_page: 'BILLING', // Page par défaut : Paiement avec ou sans compte PayPal
+                shipping_preference: 'NO_SHIPPING', // Pas d'adresse nécessaire
+              }
             });
           },
 
@@ -220,7 +258,7 @@ export class PaypalPaymentComponent implements OnInit {
           },
 
           onError: (err: any) => {
-            this.error = 'Une erreur est survenue veillez resélectionner le montant  ';
+            this.error = 'Une erreur est survenue, veuillez réessayer.';
             console.error('Erreur PayPal:', err);
           },
 
@@ -229,7 +267,7 @@ export class PaypalPaymentComponent implements OnInit {
           }
         }).render('#paypal-button-container');
       } catch (error) {
-        this.error = 'Erreur lors de la création du bouton PayPal';
+        this.error = 'Erreur lors de la création du bouton PayPal.';
         console.error(error);
       }
     }

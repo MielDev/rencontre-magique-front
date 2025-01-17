@@ -1,4 +1,4 @@
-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
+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
 
 KadmielDev
 
@@ -12,3 +12,7 @@ KadmielDev
 /home/cloudexpertremote-api/htdocs/api.cloudexpertremote.com/api-cloud-expert-mean/
 
  sudo mysqld --initialize --user=mysql --datadir=/home/mysql/
+
+ Card number 4020021860516974
+Expiry date 03/2029
+CVC code 197
