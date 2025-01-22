@@ -69,9 +69,9 @@
               ? (chat.Messages[0].contenu | slice: 0: 60) + '...'
               : chat.Messages[0].contenu }}
           </div>
-          <div class="unread-badge" *ngIf="chat.unread > 0">
-            {{ chat.unread }}
-          </div>
+          <span class="unread-badge" *ngIf="unreadMessageCounts[chat.id] > 0">
+            {{ unreadMessageCounts[chat.id] }}
+          </span>
         </div>
       </div>
     </div>

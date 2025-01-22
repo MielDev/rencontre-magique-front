@@ -21,9 +21,11 @@ interface Conversation {
     createdAt: string;
     contenu: string;
     expediteur_type: string;  // Ajout de cette propriété
+    lu: boolean;
 
     // ... autres propriétés des messages
   }>;
+  lu: boolean;
   // ... autres propriétés de la conversation
 }
 
@@ -54,7 +56,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   profilFictifId!: any;
   menuVisible: boolean = false;
   compte_fictifs: any = null;
-
+  unreadMessageCounts: { [conversationId: number]: number } = {};
   isDarkMode: boolean = false;
   isLoading = false;
   isInputEnabled: boolean = false;
@@ -354,31 +356,33 @@ export class ChatComponent implements OnInit, OnDestroy {
 
 
   loadConversations() {
-    // Affiche l'ID du client pour lequel les conversations sont chargées
     console.log(`Chargement des conversations pour le client ID: ${this.currentClientId}`);
 
-    // Appelle le service pour récupérer toutes les conversations du client
     this.conversationService.getAllConversationByClt(this.currentClientId)
       .subscribe({
         next: (conversations: Conversation[]) => {
-          // Affiche le nombre de conversations chargées
           console.log(`Conversations chargées : ${conversations.length}`);
 
-          // Vérifier les nouveaux messages pour chaque conversation
+          // Calculer les badges pour chaque conversation
           conversations.forEach(conv => {
+            // Calculer le nombre de messages non lus du modérateur
+            const unreadModeratorMessages = conv.Messages.filter(msg =>
+              msg.expediteur_type === 'moderateur' && !msg.lu
+            ).length;
+
+            // Mettre à jour le compteur pour cette conversation
+            this.unreadMessageCounts[conv.id] = unreadModeratorMessages;
+
             const currentMessageCount = conv.Messages.length;
             const previousMessageCount = this.lastMessageCount[conv.id] || 0;
 
-            // Si c'est un nouveau message et que ce n'est pas le chargement initial
             if (previousMessageCount > 0 && currentMessageCount > previousMessageCount) {
-              // Vérifier si le dernier message n'est pas de l'utilisateur actuel
               const lastMessage = conv.Messages[0];
               if (lastMessage.expediteur_type !== 'client') {
                 this.playNotification();
               }
             }
 
-            // Mettre à jour le compteur
             this.lastMessageCount[conv.id] = currentMessageCount;
           });
 
@@ -387,27 +391,25 @@ export class ChatComponent implements OnInit, OnDestroy {
             lastMessage: conv.Messages[0]
           }));
 
-          // Affiche les conversations pour débogage
           console.log("cv", this.conversations);
-
-          // Recherche une conversation spécifique
           this.searchConversation();
 
-          // Si une conversation est sélectionnée, charge les messages pour cette conversation
           if (this.selectedChat) {
             this.loadMessagesForChat(this.selectedChat);
           }
         },
         error: (error) => {
-          // Gère les erreurs lors du chargement des conversations
           console.error('Erreur lors du chargement des conversations :', error);
         }
       });
-    
+    this.scrollToBottom();
 
   }
 
-  
+
+
+
+
 
 
   loadMessagesForChat(chat: any) {
@@ -418,6 +420,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         next: (response: any) => {
           this.isLoading = false; // Fin du chargement
           const messages = response.Messages;
+          console.log("message de la conversation sélectionner", messages)
           const otherParty = response.ProfilFictif || response.Client;
 
           // Grouper les messages par date
@@ -493,6 +496,22 @@ export class ChatComponent implements OnInit, OnDestroy {
 
     this.loadMessagesForChat(this.selectedChat); // Charger les messages pour la conversation sélectionnée
     this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
+
+    // Marquer les messages comme lus
+    this.messageService.updateMessage(chat.id, { lu: true }).subscribe({
+      next: () => {
+        // Mettre à jour l'état des messages dans le composant
+        if (this.selectedChat.messages) {
+          this.selectedChat.messages = this.selectedChat.messages.map((message: any) => ({
+            ...message,
+            lu: true
+          }));
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du marquage des messages comme lus:', error);
+      }
+    });
   }
 
   searchConversation() {
