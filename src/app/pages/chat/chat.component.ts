@@ -413,6 +413,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
 
   loadMessagesForChat(chat: any) {
+    this.scrollToBottom();
     // this.isLoading = true; // Démarrer le chargement
     console.log(`Chargement des messages pour la conversation ${chat.id}`);
     this.conversationService.getConversationAndMessagesById(chat.id)
@@ -449,6 +450,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
               return formattedMessage;
             });
+          this.scrollToBottom();
 
           // Trier les messages par horodatage
           chat.messages.sort((a: any, b: any) =>
@@ -467,7 +469,7 @@ export class ChatComponent implements OnInit, OnDestroy {
             chat.lastMessage = lastMsg.content;
             chat.timestamp = lastMsg.relativeDate;
           }
-
+          this.scrollToBottom();
           // Attacher les informations de l'autre partie
           chat.otherParty = otherParty;
         },
@@ -535,6 +537,8 @@ export class ChatComponent implements OnInit, OnDestroy {
         console.log('Conversation récupérée avec succès:', data);
         this.conversation = data;
         this.selectChat(this.conversation)
+        this.scrollToBottom();
+
       },
       error: (error) => {
         console.error('Erreur lors de la récupération de la conversation:', error);
