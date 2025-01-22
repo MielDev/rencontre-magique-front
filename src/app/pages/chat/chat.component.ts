@@ -498,20 +498,20 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
 
     // Marquer les messages comme lus
-    this.messageService.updateMessage(chat.id, { lu: true }).subscribe({
-      next: () => {
-        // Mettre à jour l'état des messages dans le composant
-        if (this.selectedChat.messages) {
-          this.selectedChat.messages = this.selectedChat.messages.map((message: any) => ({
-            ...message,
-            lu: true
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Erreur lors du marquage des messages comme lus:', error);
-      }
-    });
+    // this.messageService.updateMessage(chat.id, { lu: true }).subscribe({
+    //   next: () => {
+    //     // Mettre à jour l'état des messages dans le composant
+    //     if (this.selectedChat.messages) {
+    //       this.selectedChat.messages = this.selectedChat.messages.map((message: any) => ({
+    //         ...message,
+    //         lu: true
+    //       }));
+    //     }
+    //   },
+    //   error: (error) => {
+    //     console.error('Erreur lors du marquage des messages comme lus:', error);
+    //   }
+    // });
   }
 
   searchConversation() {
