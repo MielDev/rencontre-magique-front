@@ -1,6 +1,8 @@
 <!-- <div class="index-page"> -->
 
 <br><br><br><br>
+
+
 <main class="main">
     <div class="container1">
 
@@ -23,6 +25,8 @@
                 <div class="gender-select">
                     <button class="gender-btn" style="color: black;"><i class="fas fa-female"></i> Femme</button>
                     <button class="gender-btn" style="color: black;"><i class="fas fa-male"></i> Homme</button>
+                    <button class="gender-btn" style="color: black;"><i class="fas fa-transgender"></i> Trans</button>
+
                 </div>
                 <div class="age-range">
                     <label for="age-slider">Âge: <span id="age-value">18 - 110</span></label>
@@ -36,7 +40,25 @@
             </div>
         </aside>
 
+
+
         <main class="main-contents">
+
+            <!-- <div class="sidebar-section"> -->
+
+            <div class="gender-select mobile-only">
+                <button class="gender-btn" style="color: black;"><i class="fas fa-female"></i> Femmes</button>
+                <button class="gender-btn" style="color: black;"><i class="fas fa-male"></i> Hommes</button>
+                <button class="gender-btn" style="color: black;"><i class="fas fa-transgender"></i> Transgenre</button>
+            </div>
+            <!-- <div class="location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Berlin</span>
+                            </div> -->
+            <!-- </div> -->
+
+
+
             <div class="profiles-containers profiles-mobile-grid">
                 @for(compte_fictif of getPaginatedComptes(); track compte_fictif) {
                 <div class="profile-cards">
@@ -72,15 +94,15 @@
                 </div>
                 }
             </div>
-        <div class="pagination">
-            <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(-1)">«</button>
-            <ng-container *ngFor="let page of visiblePages">
-                <button class="page-number" [class.active]="page === currentPage" (click)="goToPage(page)">
-                    {{ page }}
-                </button>
-            </ng-container>
-            <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">»</button>
-        </div>
+            <div class="pagination">
+                <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(-1)">«</button>
+                <ng-container *ngFor="let page of visiblePages">
+                    <button class="page-number" [class.active]="page === currentPage" (click)="goToPage(page)">
+                        {{ page }}
+                    </button>
+                </ng-container>
+                <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">»</button>
+            </div>
         </main>
 
 
@@ -177,4 +199,3 @@
 <!-- your.component.html -->
 <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
     loadingText="Veuillez patienter..."></app-heart-loader>
-

@@ -249,7 +249,13 @@ export class DashboardComponent implements OnInit {
         // Déterminer le genre sélectionné
         const iconElement = button.querySelector('i');
         if (iconElement) {
-          this.selectedGender = iconElement.classList.contains('fa-female') ? 'Femme' : 'Homme';
+          if (iconElement.classList.contains('fa-female')) {
+            this.selectedGender = 'Femme';
+          } else if (iconElement.classList.contains('fa-male')) {
+            this.selectedGender = 'Homme';
+          } else if (iconElement.classList.contains('fa-transgender')) {
+            this.selectedGender = 'Trans';
+          }
         }
         this.applyFilters();
       });
@@ -292,7 +298,7 @@ export class DashboardComponent implements OnInit {
     this.currentPage = 1;
     this.updatePagination();
   }
-  
+
   getTotalPages(): number {
     return Math.ceil(this.filteredComptes.length / this.itemsPerPage);
   }
@@ -332,8 +338,8 @@ export class DashboardComponent implements OnInit {
     }
   }
   // Ajouter cette méthode
- 
-  
+
+
   private shuffleComptes(): void {
     // Utiliser filteredComptes au lieu de compte_fictifs
     this.shuffledComptes = [...this.filteredComptes].sort(() => Math.random() - 0.5);
@@ -375,7 +381,7 @@ export class DashboardComponent implements OnInit {
     });
   }
 
- 
+
 
   onLogout(): void {
     // Retire le token du local storage et du session storage
