@@ -346,7 +346,8 @@ export class ChatComponent implements OnInit, OnDestroy {
               icon: 'error',
               title: 'Erreur d\'envoi',
               text: error.error?.message || 'Une erreur est survenue lors de l\'envoi du message',
-              confirmButtonText: 'OK'
+              confirmButtonText: 'OK',
+              footer: '<a href="/dashboard/buy-coins">Acheter des coins</a>'
             });
           }
         });
