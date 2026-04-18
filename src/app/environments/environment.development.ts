@@ -6,4 +6,4 @@ export const environment = {
     urlDocBackend: 'https://api.cloudexpertremote.com',
 
     jwtSecret: 'tonsecretkey',
-};
+}; 

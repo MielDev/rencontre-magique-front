@@ -50,12 +50,7 @@
               "src/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js",
               "src/assets/vendor/isotope-layout/isotope.pkgd.min.js",
               "src/assets/js/main.js"
-            ],
-            "server": "src/main.server.ts",
-            "prerender": true,
-            "ssr": {
-              "entry": "server.ts"
-            }
+            ]
           },
           "configurations": {
             "production": {
