@@ -9,18 +9,38 @@
 (function() {
   "use strict";
 
-  /**
-   * Apply .scrolled class to the body as the page is scrolled down
-   */
-  function toggleScrolled() {
+  let templateScriptsInitialized = false;
+
+  function initTemplateScripts() {
+    const hasTemplateDom = document.querySelector('#header') || document.querySelector('[data-aos]') || document.querySelector('.scroll-top');
+    if (!hasTemplateDom) return;
+
+    if (templateScriptsInitialized) {
+      if (typeof AOS !== 'undefined') {
+        if (typeof AOS.refreshHard === 'function') {
+          AOS.refreshHard();
+        } else if (typeof AOS.refresh === 'function') {
+          AOS.refresh();
+        }
+      }
+      return;
+    }
+
+    templateScriptsInitialized = true;
+
+    /**
+     * Apply .scrolled class to the body as the page is scrolled down
+     */
+    function toggleScrolled() {
     const selectBody = document.querySelector('body');
     const selectHeader = document.querySelector('#header');
+    if (!selectBody || !selectHeader) return;
     if (!selectHeader.classList.contains('scroll-up-sticky') && !selectHeader.classList.contains('sticky-top') && !selectHeader.classList.contains('fixed-top')) return;
     window.scrollY > 100 ? selectBody.classList.add('scrolled') : selectBody.classList.remove('scrolled');
   }
 
   document.addEventListener('scroll', toggleScrolled);
-  window.addEventListener('load', toggleScrolled);
+  toggleScrolled();
 
   /**
    * Mobile nav toggle
@@ -29,10 +49,13 @@
 
   function mobileNavToogle() {
     document.querySelector('body').classList.toggle('mobile-nav-active');
+    if (!mobileNavToggleBtn) return;
     mobileNavToggleBtn.classList.toggle('bi-list');
     mobileNavToggleBtn.classList.toggle('bi-x');
   }
-  mobileNavToggleBtn.addEventListener('click', mobileNavToogle);
+  if (mobileNavToggleBtn) {
+    mobileNavToggleBtn.addEventListener('click', mobileNavToogle);
+  }
 
   /**
    * Hide mobile nav on same-page/hash links
@@ -78,21 +101,24 @@
       window.scrollY > 100 ? scrollTop.classList.add('active') : scrollTop.classList.remove('active');
     }
   }
-  scrollTop.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
+  if (scrollTop) {
+    scrollTop.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
     });
-  });
+  }
 
-  window.addEventListener('load', toggleScrollTop);
   document.addEventListener('scroll', toggleScrollTop);
+  toggleScrollTop();
 
   /**
    * Animation on scroll function and init
    */
   function aosInit() {
+    if (typeof AOS === 'undefined') return;
     AOS.init({
       duration: 600,
       easing: 'ease-in-out',
@@ -100,14 +126,16 @@
       mirror: false
     });
   }
-  window.addEventListener('load', aosInit);
+  aosInit();
 
   /**
    * Initiate glightbox
    */
-  const glightbox = GLightbox({
-    selector: '.glightbox'
-  });
+  if (typeof GLightbox !== 'undefined') {
+    GLightbox({
+      selector: '.glightbox'
+    });
+  }
 
   /**
    * Init swiper sliders
@@ -121,12 +149,14 @@
       if (swiperElement.classList.contains("swiper-tab")) {
         initSwiperWithCustomPagination(swiperElement, config);
       } else {
-        new Swiper(swiperElement, config);
+        if (typeof Swiper !== 'undefined') {
+          new Swiper(swiperElement, config);
+        }
       }
     });
   }
 
-  window.addEventListener("load", initSwiper);
+  initSwiper();
 
   /**
    * Init isotope layout and filters
@@ -137,6 +167,8 @@
     let sort = isotopeItem.getAttribute('data-sort') ?? 'original-order';
 
     let initIsotope;
+    if (typeof imagesLoaded === 'undefined' || typeof Isotope === 'undefined') return;
+
     imagesLoaded(isotopeItem.querySelector('.isotope-container'), function() {
       initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
         itemSelector: '.isotope-item',
@@ -160,5 +192,19 @@
     });
 
   });
+  }
 
+  function scheduleTemplateScripts() {
+    initTemplateScripts();
+    setTimeout(initTemplateScripts, 50);
+    setTimeout(initTemplateScripts, 250);
+    setTimeout(initTemplateScripts, 1000);
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleTemplateScripts();
+  } else {
+    document.addEventListener('DOMContentLoaded', scheduleTemplateScripts);
+    window.addEventListener('load', scheduleTemplateScripts);
+  }
 })();
