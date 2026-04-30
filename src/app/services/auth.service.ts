@@ -5,14 +5,14 @@ import { catchError } from 'rxjs/operators';
 import { jwtDecode, JwtPayload } from 'jwt-decode';
 import { Token } from '../interfaces/token';
 import { Router } from '@angular/router';
-import { environment } from '../environments/environment.development';
+import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private loginUrl = `${environment.apiBase}/auth/client/login`;
-  private registerUrl = `${environment.apiBase}/auth/client/register`;
+  private registerUrl = `${environment.apiBase}/auth/clients/register`;
 
   constructor(private http: HttpClient, private router: Router) {}
 

@@ -51,10 +51,15 @@ export class CardPaymentComponent implements OnInit {
       return;
     }
 
+    if (!environment.feexpayShopId || !environment.feexpayCheckoutToken) {
+      console.error('Configuration FeexPay manquante');
+      return;
+    }
+
     const config = {
       id: environment.feexpayShopId,
       amount: this.selectedPack.price,
-      token: environment.feexpayApiToken,
+      token: environment.feexpayCheckoutToken,
       callback: () => this.onPaymentComplete(),
       callback_url: environment.paymentCallbackUrl,
       mode: environment.production ? 'LIVE' : 'SANDBOX',

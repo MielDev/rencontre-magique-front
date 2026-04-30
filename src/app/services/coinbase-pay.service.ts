@@ -1,6 +1,6 @@
 // coinbase-commerce.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 
 interface CoinbaseCharge {
@@ -21,19 +21,12 @@ interface CoinbaseCharge {
   providedIn: 'root'
 })
 export class CoinbasePayService {
-  private readonly API_URL = 'https://api.commerce.coinbase.com';
-  private readonly API_KEY = environment.coinbaseApiKey;
+  private readonly apiUrl = `${environment.apiBase}/payments/coinbase/charges`;
 
   constructor(private http: HttpClient) { }
 
   createCharge(chargeData: CoinbaseCharge) {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'X-CC-Api-Key': this.API_KEY,
-      // 'X-CC-Version': '2018-03-22'
-    });
-
-    return this.http.post(`${this.API_URL}/charges`, chargeData, { headers }).subscribe({
+    return this.http.post(this.apiUrl, chargeData).subscribe({
       next: (response) => {
         // Handle the response here
         console.log('Charge created successfully:', response);
@@ -46,12 +39,7 @@ export class CoinbasePayService {
   }
 
   getChargeStatus(chargeId: string) {
-    const headers = new HttpHeaders({
-      'X-CC-Api-Key': this.API_KEY,
-      // 'X-CC-Version': '2018-03-22'
-    });
-
-    return this.http.get(`${this.API_URL}/charges/${chargeId}`, { headers }).subscribe({
+    return this.http.get(`${this.apiUrl}/${chargeId}`).subscribe({
       next: (response) => {
         // Handle the response here
         console.log('Charge status retrieved successfully:', response);

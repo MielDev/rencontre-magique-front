@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
 import { CoinbaseCharge } from '../../interfaces/coinbase-charge';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 
 @Component({
@@ -375,7 +377,10 @@ export class CoinbasePayComponent implements OnInit, OnDestroy {
   private statusCheckInterval: any;
   isIframeLoading: boolean = true;
 
-  constructor(private sanitizer: DomSanitizer) { }
+  constructor(
+    private sanitizer: DomSanitizer,
+    private http: HttpClient
+  ) { }
 
 
   onIframeLoad() {
@@ -395,20 +400,9 @@ export class CoinbasePayComponent implements OnInit, OnDestroy {
 
   private async createCharge(data: CoinbaseCharge): Promise<any> {
     try {
-      const response = await fetch(`${environment.coinbaseApiUrl}/charges`, {
-        method: 'POST',
-        headers: {
-          'X-CC-Api-Key': environment.coinbaseApiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      return response.json();
+      return await firstValueFrom(
+        this.http.post(`${environment.apiBase}/payments/coinbase/charges`, data)
+      );
     } catch (error) {
       console.error('Error creating charge:', error);
       throw error;
@@ -417,18 +411,9 @@ export class CoinbasePayComponent implements OnInit, OnDestroy {
 
   private async getChargeStatus(chargeId: string): Promise<any> {
     try {
-      const response = await fetch(`${environment.coinbaseApiUrl}/charges/${chargeId}`, {
-        method: 'GET',
-        headers: {
-          'X-CC-Api-Key': environment.coinbaseApiKey
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      return response.json();
+      return await firstValueFrom(
+        this.http.get(`${environment.apiBase}/payments/coinbase/charges/${chargeId}`)
+      );
     } catch (error) {
       console.error('Error getting charge status:', error);
       throw error;

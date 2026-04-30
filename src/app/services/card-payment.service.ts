@@ -12,7 +12,7 @@ export class CardPaymentService {
   constructor(private http: HttpClient) { }
 
   handlePaymentComplete(packDetails: any): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/payments/complete`, {
+    return this.http.post(`${environment.apiBase}/payments/complete`, {
       packDetails,
       timestamp: new Date().toISOString()
     });
