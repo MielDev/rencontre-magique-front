@@ -1,20 +1,24 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { PaymentPack } from '../../interfaces/payment-pack';
 import { PackService } from '../../services/pack.service';
 
 @Component({
   selector: 'app-buy-coins',
   standalone: true,
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './buy-coins.component.html',
-  styleUrls: ['./buy-coins.component.css'],
-
+  styleUrls: ['./buy-coins.component.css']
 })
 export class BuyCoinsComponent {
-  constructor(private packService: PackService, private router: Router) { }
+  packs: PaymentPack[];
 
-  selectPack(pack: any) {
-    console.log('Pack sélectionné avant navigation:', pack);
+  constructor(private packService: PackService, private router: Router) {
+    this.packs = this.packService.getPacks();
+  }
+
+  selectPack(pack: PaymentPack) {
     this.packService.setPack(pack);
     this.router.navigate(['/dashboard/paiement-step-2']);
   }

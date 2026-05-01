@@ -145,12 +145,11 @@ export class DashboardComponent implements OnInit {
     this.isLoading = true; // Début du chargement
     this.clientInfo = this.authService.getUserInfo();
 
-    this.clientService.getAllClients().subscribe({
-      next: (clients: Client[]) => {
-        this.clients = clients;
-        this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
+        this.clients = client ? [client] : [];
+        this.clientLog = client;
         this.isLoading = false; // Fin du chargement
-        this.getGeolocation(); // Récupérer la géolocalisation après le chargement des clients
       },
       error: (error) => {
         console.error('Erreur lors de la récupération des clientistrateurs:', error);
@@ -165,40 +164,6 @@ export class DashboardComponent implements OnInit {
     this.shuffleComptes();
 
 
-  }
-
-  private getGeolocation(): void {
-    navigator.geolocation.getCurrentPosition((position) => {
-      const { latitude, longitude } = position.coords;
-      // Remplacer l'ancienne API par la nouvelle
-      // fetch(`http://ip-api.com/json/${latitude},${longitude}`)
-      const apiUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=fr`;
-      fetch(apiUrl)
-        .then(response => response.json())
-        .then(data => {
-          const { country, city } = data; // Supposons que l'API retourne ces champs
-          this.updateClientLocation(country, city);
-        })
-        .catch(error => console.error('Erreur lors de la récupération de la géolocalisation:', error));
-    });
-  }
-
-  private updateClientLocation(country: any, city: any): void {
-    console.log('Mise à jour de la localisation:', { country, city });
-    if (this.clientLog) {
-      if (country && city) {
-        this.clientLog.geolocalisation = `${city}, ${country}`;
-        console.log('Client log avant mise à jour:', this.clientLog);
-        this.clientService.updateClient(this.clientLog.id.toString(), this.clientLog).subscribe({
-          next: () => console.log('Géolocalisation mise à jour avec succès'),
-          error: (error) => console.error('Une erreur mais vous pouvez continuez:', error)
-        });
-      } else {
-        console.log('Les données de localisation sont manquantes.');
-      }
-    } else {
-      console.log('Aucun client log trouvé pour la mise à jour.');
-    }
   }
 
   private fetchCompte_fictifs(): void {

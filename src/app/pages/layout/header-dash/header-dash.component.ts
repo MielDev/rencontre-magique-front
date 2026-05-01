@@ -29,10 +29,10 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
     this.isLoading = true; // Début du chargement
     this.clientInfo = this.authService.getUserInfo();
 
-    this.clientService.getAllClients().subscribe({
-      next: (clients: Client[]) => {
-        this.clients = clients;
-        this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
+        this.clientLog = client;
+        this.clients = client ? [client] : [];
         this.isLoading = false; // Fin du chargement
       },
       error: (error) => {

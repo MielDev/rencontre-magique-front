@@ -74,10 +74,10 @@ export class ProfileClientComponent {
     this.isLoading = true; // Début du chargement
     this.clientInfo = this.authService.getUserInfo();
 
-    this.clientService.getAllClients().subscribe({
-      next: (clients: Client[]) => {
-        this.clients = clients;
-        this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
+        this.clientLog = client;
+        this.clients = client ? [client] : [];
         this.isLoading = false; // Fin du chargement
       },
       error: (error) => {
@@ -213,6 +213,10 @@ export class ProfileClientComponent {
 
     // Ajout des champs au FormData
     Object.keys(formValues).forEach(key => {
+      if (key === 'password' && !formValues[key]) {
+        return;
+      }
+
       // Gestion spéciale pour tous les champs de type File
       if (imageKey && key === imageKey) {
         if (formValues[key] instanceof File) {

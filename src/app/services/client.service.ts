@@ -26,6 +26,12 @@ export class ClientService {
     );
   }
 
+  getCurrentClient(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/me`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   // Récupérer un client par ID
   getClientById(id: string): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(

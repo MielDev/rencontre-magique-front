@@ -1,55 +1,44 @@
-
 <div class="payment-wrapper">
-    <div class="payment-container">
-        <!-- En-tête -->
-        <div class="payment-header">
-            <div class="payment-logo">
-                <h2>Finaliser votre achat</h2>
-                <img src="img/paiement/paypal.png" alt="Logo PayPal" class="paypal-logo" />
+  <div class="payment-container">
+    <div class="payment-header">
+      <div class="payment-logo">
+        <h2>Finaliser votre achat</h2>
+        <img src="img/paiement/paypal.png" alt="Logo PayPal" class="paypal-logo" />
+      </div>
+
+      <div class="order-details" *ngIf="selectedPack">
+        <div class="order-card">
+          <div class="order-header">
+            <h3>Resume de votre commande</h3>
+          </div>
+
+          <div class="order-content">
+            <div class="order-item">
+              <span>Pack selectionne</span>
+              <strong>{{ selectedPack.name }}</strong>
             </div>
 
-            <!-- Détails de la commande -->
-            <div class="order-details" *ngIf="selectedPack">
-                <div class="order-card">
-                    <div class="order-header">
-                        <h3>Résumé de votre commande</h3>
-                    </div>
-
-                    <div class="order-content">
-                        <div class="order-item">
-                            <span>Pack sélectionné</span>
-                            <strong>{{ selectedPack.name }}</strong>
-                        </div>
-
-                        <div class="order-item">
-                            <span>Nombre de pièces</span>
-                            <strong>{{ selectedPack.coins }}</strong>
-                        </div>
-
-                        <div class="order-total">
-                            <span>Total à payer</span>
-                            <strong class="price">€{{ selectedPack.price }}</strong>
-                        </div>
-                    </div>
-                </div>
+            <div class="order-item">
+              <span>Nombre de pieces</span>
+              <strong>{{ selectedPack.coins }}</strong>
             </div>
 
-            <!-- Bouton PayPal -->
-            <div class="payment-section">
-                <p class="secure-text">
-                    <i class="lock-icon">🔒</i>
-                    Paiement sécurisé via PayPal
-                </p>
-                <div id="paypal-button-container"></div>
+            <div class="order-total">
+              <span>Total a payer</span>
+              <strong class="price">{{ selectedPack.price }} {{ selectedPack.currency }}</strong>
             </div>
-
-            <!-- Message d'erreur -->
-            <div *ngIf="error" class="error-container">
-                <div class="error-message">
-                    <i class="error-icon">⚠️</i>
-                    {{ error }}
-                </div>
-            </div>
+          </div>
         </div>
+      </div>
+
+      <div class="payment-section">
+        <p class="secure-text">Paiement securise via PayPal</p>
+        <div id="paypal-button-container" [class.is-loading]="isLoading"></div>
+      </div>
+
+      <div *ngIf="error" class="error-container">
+        <div class="error-message">{{ error }}</div>
+      </div>
     </div>
-    
+  </div>
+</div>

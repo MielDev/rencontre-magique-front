@@ -110,14 +110,14 @@ export class ChatComponent implements OnInit, OnDestroy {
     console.log("Récupère les infos de l'utilisateur connecté", this.clientInfo);
 
     // Récupère la liste de tous les clientistrateurs
-    this.clientService.getAllClients().subscribe({
-      next: (clients: Client[]) => {
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
         this.isLoading = false; // Fin du chargement
-        this.clients = clients;
+        this.clients = client ? [client] : [];
         console.log('Liste des clientistrateurs:', this.clients);
 
         // Trouve l'clientistrateur connecté en comparant les IDs
-        this.clientLog = this.clients.find(client => client.id === this.clientInfo?.userId) || null;
+        this.clientLog = client;
 
         if (this.clientLog) {
           console.log('Client trouvé:', this.clientLog);

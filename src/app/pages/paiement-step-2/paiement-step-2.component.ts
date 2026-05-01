@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChildren, QueryList, ElementRef, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CardPaymentComponent } from '../card-payment/card-payment.component';
 import { PaypalPaymentComponent } from '../paypal-payment/paypal-payment.component';
 import { GooglePayComponent } from '../google-pay/google-pay.component';
-import { CoinbasePayComponent } from "../coinbase-pay/coinbase-pay.component";
+import { CoinbasePayComponent } from '../coinbase-pay/coinbase-pay.component';
 import { PackService } from '../../services/pack.service';
+import { PaymentPack } from '../../interfaces/payment-pack';
 
 @Component({
   selector: 'app-paiement-step-2',
@@ -16,73 +17,29 @@ import { PackService } from '../../services/pack.service';
 })
 export class PaiementStep2Component implements OnInit {
   selectedPaymentMethod: string | null = null;
-  isPaymentConfirmed = false;
-  selectedPack: any;
+  selectedPack: PaymentPack | null = null;
 
-
-  // Corriger le sélecteur pour cibler les éléments avec la classe payment-option
-  // @ViewChildren('paymentOption') paymentOptions!: QueryList<ElementRef>;
-  // @ViewChild('continueButton') continueBtn!: ElementRef;
-
-  constructor(private route: ActivatedRoute,
-    private packService: PackService
-  ) { }
-
-  ngOnInit() {
-    this.selectedPack = this.packService.getPack();
-    console.log('Pack récupéré dans ngOnInit:', this.selectedPack);
-    if (!this.selectedPack) {
-      console.error('Aucun pack sélectionné.');
-    }
-  }
-
-  // Options de paiement disponibles
   paymentOptions = [
-    // {
-    //   method: 'credit-card',
-    //   label: 'Carte de Crédit/Débit',
-    //   image: 'img/paiement/carte.png'
-    // },
-    // {
-    //   method: 'google-pay',
-    //   label: 'Google Pay',
-    //   image: 'img/paiement/google_pay.png'
-    // },
     {
       method: 'payPal',
       label: 'PayPal / Carte Bancaire',
       image: 'img/paiement/paypal.png'
-    },
-
-    // {
-    //   method: 'coinbase-pay',
-    //   label: 'Coinbase Pay',
-    //   image: 'img/paiement/Coinbase.png'
-    // },
-    // {
-    //   method: 'binance-pay',
-    //   label: 'binance-pay',
-    //   image: 'img/paiement/paypal.png'
-    // },
-    // {
-    //   method: 'payoneer',
-    //   label: 'Payoneer',
-    //   image: 'img/paiement/payonner.webp'
-    // }
+    }
   ];
 
-  // Modification dans votre PaiementStep2Component
-  selectPaymentMethod(method: string) {
-    this.selectedPaymentMethod = method;
-    console.log('Méthode sélectionnée:', method);
-    console.log('Pack sélectionné:', this.selectedPack);
+  constructor(
+    private packService: PackService,
+    private router: Router
+  ) {}
+
+  ngOnInit() {
+    this.selectedPack = this.packService.getPack();
+    if (!this.selectedPack) {
+      this.router.navigate(['/dashboard/buy-coins']);
+    }
   }
 
-  onContinue(): void {
-    this.isPaymentConfirmed = true;
-    if (this.selectedPaymentMethod) {
-      console.log(`Méthode de paiement confirmée : ${this.selectedPaymentMethod}`);
-      console.log('Pack à envoyer:', this.selectedPack);
-    }
+  selectPaymentMethod(method: string) {
+    this.selectedPaymentMethod = method;
   }
 }
