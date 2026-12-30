@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HeartBeatDirective } from '../../directives/heart-beat.directive';
 import { FavoriteService } from '../../services/favorite.service';
 
 export interface ProfileCardData {
@@ -16,7 +17,7 @@ export interface ProfileCardData {
 @Component({
   selector: 'app-profile-card',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, HeartBeatDirective],
   templateUrl: './profile-card.component.html',
   styleUrl: './profile-card.component.css',
 })

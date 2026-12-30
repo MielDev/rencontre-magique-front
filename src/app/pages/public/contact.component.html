@@ -11,7 +11,7 @@
     <div class="shell">
       <ul class="cards two">
         @for (topic of topics; track topic.email) {
-          <li class="card-item">
+          <li appReveal class="card-item">
             <i class="bi {{ topic.icon }}" aria-hidden="true"></i>
             <h2>{{ topic.title }}</h2>
             <p>{{ topic.text }}</p>

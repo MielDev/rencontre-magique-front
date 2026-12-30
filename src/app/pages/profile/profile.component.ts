@@ -1,3 +1,4 @@
+import { HeartBeatDirective } from '../../directives/heart-beat.directive';
 import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -50,7 +51,7 @@ interface ProfileFieldConfig {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [PhotoFallbackDirective, CommonModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, HeartBeatDirective, CommonModule, HeartLoaderComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })

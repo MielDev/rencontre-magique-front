@@ -17,12 +17,12 @@
 
   <section class="prices">
     <div class="shell duo">
-      <div>
+      <div appReveal>
         <h2>Vous savez toujours ce que vous payez</h2>
         <p>Pas d'abonnement et rien à résilier. Vous achetez des jetons quand vous voulez écrire, et votre solde reste affiché.</p>
         <a class="link" routerLink="/offres">Voir tous les packs</a>
       </div>
-      <dl>
+      <dl appReveal>
         <div><dt>Créer un compte</dt><dd>Gratuit</dd></div>
         <div><dt>Parcourir les profils</dt><dd>Gratuit</dd></div>
         <div><dt>Lire vos messages</dt><dd>Gratuit</dd></div>
@@ -39,17 +39,17 @@
 
   <section class="steps">
     <div class="shell">
-      <h2>Trois étapes pour commencer</h2>
+      <h2 appReveal>Trois étapes pour commencer</h2>
       <ol>
-        <li>
+        <li appReveal>
           <h3>Présentez-vous</h3>
           <p>Un pseudo, une photo et quelques lignes. Vous changez tout cela quand vous voulez.</p>
         </li>
-        <li>
+        <li appReveal>
           <h3>Choisissez vos critères</h3>
           <p>Ville, pays, genre, âge : les filtres trient la sélection du jour.</p>
         </li>
-        <li>
+        <li appReveal>
           <h3>Écrivez à votre rythme</h3>
           <p>Vos conversations restent dans votre messagerie et vous les reprenez quand vous voulez.</p>
         </li>
@@ -60,8 +60,8 @@
 
   <section class="care">
     <div class="shell duo">
-      <h2>Quelque chose vous gêne ? Signalez-le.</h2>
-      <div>
+      <h2 appReveal>Quelque chose vous gêne ? Signalez-le.</h2>
+      <div appReveal>
         <p>
           Un bouton de signalement est présent sur chaque profil et dans chaque conversation.
           La modération étudie votre message et vous suivez son avancement dans votre espace.
@@ -74,18 +74,18 @@
 
   <section id="inscription" class="join">
     <div class="shell duo">
-      <div>
+      <div appReveal>
         <h2>Votre profil est gratuit</h2>
         <p>Remplissez le formulaire, puis connectez-vous pour compléter votre présentation.</p>
         <p class="aside">Déjà inscrit ? <a routerLink="/connexion">Me connecter</a></p>
       </div>
-      <app-registration-form />
+      <app-registration-form appReveal />
     </div>
   </section>
 
   <section id="contact" class="ask">
     <div class="shell">
-      <h2>Une question avant de commencer ?</h2>
+      <h2 appReveal>Une question avant de commencer ?</h2>
       <a class="button outline" routerLink="/contact">Nous écrire</a>
     </div>
   </section>

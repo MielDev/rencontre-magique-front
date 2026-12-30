@@ -11,11 +11,12 @@ interface FaqGroup {
   title: string;
   items: FaqItem[];
 }
+import { RevealDirective } from '../../directives/reveal.directive';
 
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RevealDirective],
   templateUrl: './faq.component.html',
   styleUrls: ['./public-pages.css', './faq.component.css'],
 })

@@ -10,22 +10,22 @@
   <section class="block">
     <div class="shell narrow">
       <ol class="journey">
-        <li>
+        <li appReveal>
           <h2>Créez votre compte</h2>
           <p>
             Indiquez un pseudo, une adresse e-mail, votre âge et ce que vous recherchez.
             L'inscription est réservée aux personnes de 18 ans et plus.
           </p>
         </li>
-        <li>
+        <li appReveal>
           <h2>Complétez votre profil</h2>
           <p>Ajoutez une photo et quelques informations depuis votre espace. Vous pouvez les modifier quand vous voulez.</p>
         </li>
-        <li>
+        <li appReveal>
           <h2>Parcourez les profils</h2>
           <p>Filtrez par ville ou pays, par genre et par âge, puis ouvrez un profil pour en savoir plus.</p>
         </li>
-        <li>
+        <li appReveal>
           <h2>Envoyez un message</h2>
           <p>
             Chaque message envoyé utilise des jetons. Votre solde reste affiché dans votre espace,
@@ -35,7 +35,7 @@
         </li>
       </ol>
 
-      <div class="actions">
+      <div class="actions" appReveal>
         @if (isLoggedIn) {
           <a class="button" routerLink="/dashboard">Aller à mon espace</a>
         } @else {
@@ -48,19 +48,19 @@
 
   <section class="block light">
     <div class="shell">
-      <h2>Quelques réflexes utiles</h2>
+      <h2 appReveal>Quelques réflexes utiles</h2>
       <ul class="cards">
-        <li class="card-item">
+        <li appReveal class="card-item">
           <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
           <h3>Gardez vos données pour vous</h3>
           <p>Ne transmettez jamais vos informations bancaires, un mot de passe ou un code de vérification.</p>
         </li>
-        <li class="card-item">
+        <li appReveal class="card-item">
           <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
           <h3>Refusez toute demande d'argent</h3>
           <p>Une demande d'argent ou une urgence soudaine doit être signalée, quelle que soit la raison donnée.</p>
         </li>
-        <li class="card-item">
+        <li appReveal class="card-item">
           <i class="bi bi-flag" aria-hidden="true"></i>
           <h3>Signalez ce qui vous gêne</h3>
           <p>Le signalement est accessible depuis un profil, une conversation ou la page Sécurité de votre espace.</p>

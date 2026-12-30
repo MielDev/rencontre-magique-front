@@ -73,7 +73,8 @@
     </p>
 
     <section class="profiles" *ngIf="!hasSearchError" [attr.aria-label]="searchResult ? 'Résultats de la recherche' : 'Profils de la sélection'">
-      <app-profile-card *ngFor="let profil of profiles; trackBy: trackById" [profile]="profil"></app-profile-card>
+      <app-profile-card *ngFor="let profil of profiles; let i = index; trackBy: trackById" [profile]="profil"
+        [style.animation-delay.ms]="i * 70"></app-profile-card>
     </section>
 
     <div class="empty" *ngIf="hasSearchError" role="alert">

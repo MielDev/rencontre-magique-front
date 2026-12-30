@@ -121,6 +121,19 @@
   color: var(--el-bordeaux);
 }
 
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    animation: card-in 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo img {
     transition: none;

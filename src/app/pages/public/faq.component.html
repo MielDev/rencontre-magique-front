@@ -10,7 +10,7 @@
   <section class="block">
     <div class="shell narrow">
       @for (group of groups; track group.title) {
-        <div class="group">
+        <div class="group" appReveal>
           <h2>{{ group.title }}</h2>
           @for (item of group.items; track item.question) {
             <details>

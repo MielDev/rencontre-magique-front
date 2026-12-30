@@ -24,7 +24,7 @@
     } @else {
       <section class="profiles" aria-label="Profils favoris">
         @for (profile of profiles; track profile.id) {
-          <app-profile-card [profile]="profile"></app-profile-card>
+          <app-profile-card [profile]="profile" [style.animation-delay.ms]="$index * 70"></app-profile-card>
         }
       </section>
     }

@@ -9,7 +9,7 @@
 
   <section class="block">
     <div class="shell">
-      <h2>Choisissez votre pack</h2>
+      <h2 appReveal>Choisissez votre pack</h2>
       <p class="lead">
         @if (messageCost) {
           Envoyer un message coûte <strong>{{ messageCost }} jetons</strong>. Lire vos messages est gratuit.
@@ -20,7 +20,7 @@
 
       <ul class="cards packs">
         @for (pack of packs; track pack.id) {
-          <li class="card-item pack" [class.featured]="pack.featured">
+          <li appReveal class="card-item pack" [class.featured]="pack.featured">
             <h3>{{ pack.name }}</h3>
             <p class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</p>
             <p class="coins">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</p>
@@ -45,13 +45,13 @@
 
   <section class="block light">
     <div class="shell">
-      <h2>Avant de payer</h2>
+      <h2 appReveal>Avant de payer</h2>
       <ul class="cards two">
-        <li class="card-item">
+        <li appReveal class="card-item">
           <h3>Paiement</h3>
           <p>Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire. Les jetons sont ajoutés à votre solde une fois le paiement confirmé.</p>
         </li>
-        <li class="card-item">
+        <li appReveal class="card-item">
           <h3>Remboursement</h3>
           <p>
             Les achats de jetons sont en principe définitifs, et les demandes sont étudiées au cas par cas.

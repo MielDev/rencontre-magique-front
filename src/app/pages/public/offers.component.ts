@@ -6,11 +6,12 @@ import { AuthService } from '../../services/auth.service';
 import { PackService } from '../../services/pack.service';
 import { PaymentService } from '../../services/payment.service';
 import '../../locale-fr';
+import { RevealDirective } from '../../directives/reveal.directive';
 
 @Component({
   selector: 'app-offers',
   standalone: true,
-  imports: [CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, RouterLink, RevealDirective],
   templateUrl: './offers.component.html',
   styleUrls: ['./public-pages.css', './offers.component.css'],
 })

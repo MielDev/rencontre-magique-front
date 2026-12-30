@@ -3,7 +3,7 @@
     [attr.aria-label]="'Voir le profil de ' + profile.username">
     <img [src]="profile.photo_profil || defaultPhoto" alt="" loading="lazy" (error)="useDefaultPhoto($event)">
   </a>
-  <button type="button" class="favorite" [attr.aria-pressed]="favorites.isFavorite(profile.id)"
+  <button type="button" class="favorite" appHeartBeat [attr.aria-pressed]="favorites.isFavorite(profile.id)"
     [attr.aria-label]="'Garder ' + profile.username + ' dans mes favoris'" (click)="favorites.toggle(profile.id)">
     <i class="bi" [class.bi-heart]="!favorites.isFavorite(profile.id)"
       [class.bi-heart-fill]="favorites.isFavorite(profile.id)" aria-hidden="true"></i>
