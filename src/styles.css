@@ -98,3 +98,10 @@ html body .swal2-confirm.swal2-styled {
 
 /* Scroll fluide global */
 html { scroll-behavior: smooth; }
+
+.swal2-popup .swal2-input {
+  box-sizing: border-box;
+  margin: 1em 1.5em 3px;
+  max-width: calc(100% - 3em);
+  width: auto;
+}

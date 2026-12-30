@@ -409,3 +409,12 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.blocked-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--el-bordeaux);
+  font-weight: 700;
+}

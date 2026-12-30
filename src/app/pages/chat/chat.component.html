@@ -101,11 +101,15 @@
               class="report-link"
               routerLink="/dashboard/securite"
               [queryParams]="{ profileId: selectedChat.profil_fictif_id, conversationId: selectedChat.id || null }"
-              title="Signaler"
+              title="Signaler" aria-label="Signaler"
             >
               <i class="bi bi-shield-exclamation"></i>
-              Signaler
+              <span class="action-label">Signaler</span>
             </a>
+            <button type="button" class="report-link" (click)="blockSelectedProfile()" title="Bloquer ce profil" aria-label="Bloquer ce profil">
+              <i class="bi bi-slash-circle"></i>
+              <span class="action-label">Bloquer</span>
+            </button>
             <button type="button" class="buy-button" routerLink="/dashboard/buy-coins">
               <i class="bi bi-plus-lg"></i>
               Acheter
@@ -146,7 +150,7 @@
               alt="Photo du profil"
             >
             <div class="typing-bubble" role="status" aria-live="polite">
-              <span>{{ getConversationName(selectedChat) }} est en train d'ecrire</span>
+              <span>{{ getConversationName(selectedChat) }} est en train d'écrire</span>
               <i></i>
               <i></i>
               <i></i>

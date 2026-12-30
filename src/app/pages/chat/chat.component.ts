@@ -15,6 +15,7 @@ import { ChatStateService } from '../../services/chat-state.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
 import { ChatRealtimeService, ChatRealtimeStatus, RealtimeMessageEvent, RealtimeTypingEvent } from '../../services/chat-realtime.service';
 import { Client } from '../../interfaces/client';
+import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
 interface ApiMessage {
@@ -130,7 +131,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     private chatStateService: ChatStateService,
     private compteFictifService: CompteFictifService,
     private chatRealtimeService: ChatRealtimeService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private profileBlockService: ProfileBlockService
   ) {}
 
   ngOnInit(): void {
@@ -438,6 +440,27 @@ export class ChatComponent implements OnInit, OnDestroy {
         this.showSendMessageError(error);
       }
     });
+  }
+
+  async blockSelectedProfile(): Promise<void> {
+    const chat = this.selectedChat;
+    const profileId = Number(chat?.profil_fictif_id);
+    if (!chat || !profileId) {
+      return;
+    }
+
+    if (!await this.profileBlockService.confirmAndBlock(profileId, this.getConversationName(chat))) {
+      return;
+    }
+
+    this.conversations = this.conversations.filter(item => Number(item.profil_fictif_id) !== profileId);
+    this.selectedChat = null;
+    this.profilFictifId = null;
+    this.conversationId = null;
+    this.newMessage = '';
+    this.showSidebar = true;
+    this.chatStateService.clearIds();
+    this.router.navigate(['/dashboard/chat'], { replaceUrl: true });
   }
 
   handleKeyPress(event: KeyboardEvent): void {

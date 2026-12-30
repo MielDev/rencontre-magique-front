@@ -42,6 +42,12 @@ export class ClientService {
     );
   }
 
+  deleteCurrentClient(password: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/me`, { body: { password } }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   updateCoinsClient(clientId: string, updateData: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/credit/${clientId}`, updateData).pipe(
       catchError(this.handleError)

@@ -6,13 +6,15 @@ import { take } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { SafetyReportPayload, SafetyReportService } from '../../services/safety-report.service';
+import { BlockedProfile, ProfileBlockService } from '../../services/profile-block.service';
+import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { AuthService } from '../../services/auth.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
 @Component({
   selector: 'app-safety-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
   templateUrl: './safety-center.component.html',
   styleUrl: './safety-center.component.css'
 })
@@ -21,6 +23,7 @@ export class SafetyCenterComponent implements OnInit {
   isSubmitting = false;
   isDarkMode = false;
   myReports: any[] = [];
+  blockedProfiles: BlockedProfile[] = [];
 
   reasons = [
     { value: 'harassment', label: 'Harcèlement ou pression' },
@@ -41,7 +44,8 @@ export class SafetyCenterComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private safetyReportService: SafetyReportService,
-    private authService: AuthService
+    private authService: AuthService,
+    private profileBlockService: ProfileBlockService
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +55,13 @@ export class SafetyCenterComponent implements OnInit {
     });
 
     this.loadMyReports();
+    this.loadBlockedProfiles();
+  }
+
+  async unblock(profileId: number): Promise<void> {
+    if (await this.profileBlockService.unblock(profileId)) {
+      this.blockedProfiles = this.blockedProfiles.filter(item => item.profile.id !== profileId);
+    }
   }
 
   submitReport(): void {
@@ -122,6 +133,13 @@ export class SafetyCenterComponent implements OnInit {
     };
 
     return labels[status] || status;
+  }
+
+  private loadBlockedProfiles(): void {
+    this.profileBlockService.getBlockedProfiles().subscribe({
+      next: blocked => this.blockedProfiles = blocked,
+      error: error => console.error('Erreur lors de la lecture des blocages:', error)
+    });
   }
 
   private loadMyReports(): void {

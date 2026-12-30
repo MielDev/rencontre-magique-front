@@ -767,3 +767,30 @@
 .profile-modal .section-title {
   padding: 0;
 }
+
+.delete-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.delete-panel p {
+  color: var(--el-gris);
+  margin: 6px 0 0;
+}
+
+.delete-panel button {
+  background: #ffffff;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: var(--el-erreur);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.delete-panel button:hover {
+  background: var(--el-ivoire);
+}

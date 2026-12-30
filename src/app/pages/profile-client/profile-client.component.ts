@@ -3,6 +3,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { AuthService } from '../../services/auth.service';
@@ -100,6 +101,51 @@ export class ProfileClientComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCurrentClient();
+  }
+
+  async deleteAccount(): Promise<void> {
+    const coins = Number(this.clientLog?.jeton || 0);
+    const coinsText = coins > 0 ? ` Vos ${coins} jeton${coins > 1 ? 's' : ''} seront perdus.` : '';
+
+    const { isConfirmed } = await Swal.fire({
+      icon: 'warning',
+      title: 'Supprimer votre compte ?',
+      text: `Votre profil, vos photos et vos messages seront effacés définitivement.${coinsText} Saisissez votre mot de passe pour confirmer.`,
+      input: 'password',
+      inputPlaceholder: 'Votre mot de passe',
+      inputAttributes: { autocomplete: 'current-password', 'aria-label': 'Votre mot de passe' },
+      showCancelButton: true,
+      confirmButtonText: 'Supprimer définitivement',
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: 'var(--el-erreur)',
+      cancelButtonColor: 'var(--el-gris)',
+      reverseButtons: true,
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      preConfirm: async (password: string) => {
+        if (!password) {
+          Swal.showValidationMessage('Saisissez votre mot de passe.');
+          return false;
+        }
+        try {
+          await firstValueFrom(this.clientService.deleteCurrentClient(password));
+          return true;
+        } catch (error: any) {
+          Swal.showValidationMessage(error?.backendError?.message || 'La suppression a échoué. Réessayez plus tard.');
+          return false;
+        }
+      },
+    });
+
+    if (isConfirmed) {
+      this.authService.logout();
+      Swal.fire({
+        icon: 'success',
+        title: 'Compte supprimé',
+        text: 'Vos informations ont été effacées.',
+        confirmButtonColor: 'var(--el-bordeaux)',
+      });
+    }
   }
 
   loadCurrentClient(): void {

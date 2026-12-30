@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
+import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { environment } from '../../environments/environment';
 
@@ -58,6 +59,7 @@ export class ProfileComponent implements OnInit {
   clients: Client[] = [];
   isDarkMode = false;
   isLoading = false;
+  isBlocked = false;
 
   readonly essentialFields: ProfileFieldConfig[] = [
     { label: 'Âge', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
@@ -85,12 +87,14 @@ export class ProfileComponent implements OnInit {
     private compteFictifService: CompteFictifService,
     private clientService: ClientService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private profileBlockService: ProfileBlockService
   ) {}
 
   ngOnInit(): void {
     this.fetchCompte_fictifs();
     this.loadCurrentClient();
+    this.loadBlockedState();
   }
 
   private loadCurrentClient(): void {
@@ -266,6 +270,26 @@ export class ProfileComponent implements OnInit {
 
     this.router.navigate(['/dashboard/chat'], {
       queryParams: { profilFictifId }
+    });
+  }
+
+  async blockProfile(profile: any): Promise<void> {
+    if (await this.profileBlockService.confirmAndBlock(profile.id, this.getProfileName(profile))) {
+      this.isBlocked = true;
+    }
+  }
+
+  async unblockProfile(profile: any): Promise<void> {
+    if (await this.profileBlockService.unblock(profile.id)) {
+      this.isBlocked = false;
+    }
+  }
+
+  private loadBlockedState(): void {
+    const id = Number(this.route.snapshot.params['id']);
+    this.profileBlockService.getBlockedProfiles().subscribe({
+      next: blocked => this.isBlocked = blocked.some(item => item.profile.id === id),
+      error: error => console.error('Erreur lors de la lecture des blocages:', error)
     });
   }
 

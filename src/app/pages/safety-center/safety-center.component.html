@@ -106,6 +106,29 @@
     </ng-template>
   </section>
 
+  <section class="reports-history">
+    <div class="section-title">
+      <span class="eyebrow">Blocage</span>
+      <h2>Profils bloqués</h2>
+    </div>
+
+    <ul class="blocked-list" *ngIf="blockedProfiles.length > 0; else noBlocked">
+      <li *ngFor="let item of blockedProfiles">
+        <img appPhotoFallback [src]="item.profile.photo_profil || '/icons/icon-192.png'" alt="">
+        <span>
+          <strong>{{ item.profile.username || 'Profil EasyLova' }}</strong>
+          <small>Bloqué le {{ item.blockedAt | date: 'dd/MM/yyyy' }}</small>
+        </span>
+        <button type="button" (click)="unblock(item.profile.id)"
+          [attr.aria-label]="'Débloquer ' + (item.profile.username || 'ce profil')">Débloquer</button>
+      </li>
+    </ul>
+
+    <ng-template #noBlocked>
+      <p class="no-blocked">Aucun profil bloqué. Vous pouvez bloquer un profil depuis sa fiche ou depuis la messagerie.</p>
+    </ng-template>
+  </section>
+
   <app-heart-loader
     [isLoading]="isLoading"
     [darkMode]="isDarkMode"

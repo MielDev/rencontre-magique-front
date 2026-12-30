@@ -862,3 +862,9 @@
     width: min(300px, calc(100% - 20px));
   }
 }
+
+@media (max-width: 480px) {
+  .action-label {
+    display: none;
+  }
+}
