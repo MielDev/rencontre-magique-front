@@ -28,7 +28,7 @@
 .login-visual {
   align-content: end;
   background:
-    linear-gradient(180deg, rgba(47, 17, 27, 0.05) 30%, rgba(47, 17, 27, 0.88) 78%),
+    linear-gradient(180deg, rgba(47, 17, 27, 0.05) 26%, rgba(47, 17, 27, 0.9) 70%),
     url("/brand/couple.webp") 54% 20% / cover no-repeat;
   gap: 22px;
   border-radius: 8px;
@@ -296,7 +296,7 @@ form {
   }
 
   .login-visual {
-    min-height: 360px;
+    min-height: 480px;
   }
 }
 
@@ -306,7 +306,7 @@ form {
   }
 
   .login-visual {
-    min-height: 240px;
+    min-height: 400px;
     padding: 22px;
   }
 
@@ -330,5 +330,16 @@ form {
   .form-options {
     align-items: flex-start;
     display: grid;
+  }
+}
+
+/* Telephone : les visages restent degages au-dessus du texte. */
+@media (max-width: 480px) {
+  .login-visual {
+    background:
+      linear-gradient(180deg, rgba(47, 17, 27, 0) 34%, rgba(47, 17, 27, 0.94) 62%),
+      url("/brand/couple.webp") 53% 0 / auto 270px no-repeat,
+      var(--el-nuit);
+    min-height: 370px;
   }
 }
