@@ -1,6 +1,5 @@
 export const environment = {
     production: false,
-    // apiBase: 'https://api.cloudexpertremote.com/api',
     apiBase: 'http://localhost:3000/api',
 
     urlDocBackend: 'http://localhost:3000',

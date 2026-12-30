@@ -1,9 +1,9 @@
 // environment.ts
 export const environment = {
     production: true,
-    // Adresse du back en ligne. Celle de développement est dans environment.development.ts.
-    apiBase: 'https://api.cloudexpertremote.com/api',
-    urlDocBackend: 'https://api.cloudexpertremote.com',
+    // Adresse du back : à remplacer par celle du serveur avant la mise en ligne.
+    apiBase: 'http://localhost:3000/api',
+    urlDocBackend: 'http://localhost:3000',
     feexpayShopId: '',
     feexpayCheckoutToken: '',
     paymentCallbackUrl: 'https://votre-site.com/payment/callback',
