@@ -1,44 +1,7 @@
-<div class="payment-wrapper">
-  <div class="payment-container">
-    <div class="payment-header">
-      <div class="payment-logo">
-        <h2>Finaliser votre achat</h2>
-        <img src="img/paiement/paypal.png" alt="Logo PayPal" class="paypal-logo" />
-      </div>
+<p class="paypal-state" role="status" *ngIf="!error && (isLoading || !isReady)">
+  {{ isLoading ? 'Vérification de votre paiement…' : 'Chargement de PayPal…' }}
+</p>
 
-      <div class="order-details" *ngIf="selectedPack">
-        <div class="order-card">
-          <div class="order-header">
-            <h3>Resume de votre commande</h3>
-          </div>
+<div id="paypal-button-container" [class.is-loading]="isLoading"></div>
 
-          <div class="order-content">
-            <div class="order-item">
-              <span>Pack selectionne</span>
-              <strong>{{ selectedPack.name }}</strong>
-            </div>
-
-            <div class="order-item">
-              <span>Nombre de pieces</span>
-              <strong>{{ selectedPack.coins }}</strong>
-            </div>
-
-            <div class="order-total">
-              <span>Total a payer</span>
-              <strong class="price">{{ selectedPack.price }} {{ selectedPack.currency }}</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="payment-section">
-        <p class="secure-text">Paiement securise via PayPal</p>
-        <div id="paypal-button-container" [class.is-loading]="isLoading"></div>
-      </div>
-
-      <div *ngIf="error" class="error-container">
-        <div class="error-message">{{ error }}</div>
-      </div>
-    </div>
-  </div>
-</div>
+<p class="paypal-error" role="alert" *ngIf="error">{{ error }}</p>

@@ -475,6 +475,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         this.loadConversations(false);
         this.reloadSelectedConversationAfterSend(profilId);
         this.updateCoins();
+        this.clientService.balanceChanged$.next();
       },
       error: error => {
         this.removePendingMessage(optimisticMessage.id);

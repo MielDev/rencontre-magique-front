@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, Subject, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 
@@ -10,13 +10,10 @@ import { environment } from '../environments/environment';
 export class ClientService {
   private apiUrl = `${environment.apiBase}/clients`;
 
-  constructor(private http: HttpClient) {}
+  /** Le solde vient de changer : l'en-tête se met à jour sans attendre. */
+  readonly balanceChanged$ = new Subject<void>();
 
-  createClient(clientData: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}`, clientData).pipe(
-      catchError(this.handleError)
-    );
-  }
+  constructor(private http: HttpClient) {}
 
   getAllClients(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}`).pipe(

@@ -186,6 +186,12 @@ export class ConnexionComponent implements OnInit {
       case 'IP_BLOCKED':
         return 'Cette connexion a été bloquée pour des raisons de sécurité.';
       default:
+        if (error?.status === 401) {
+          return 'Email ou mot de passe incorrect.';
+        }
+        if (error?.status === 429) {
+          return backendMessage;
+        }
         return 'Une erreur est survenue lors de la connexion.';
     }
   }

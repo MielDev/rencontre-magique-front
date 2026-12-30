@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
 import { PaymentPack } from '../../interfaces/payment-pack';
+import { ClientService } from '../../services/client.service';
 import { PaymentService } from '../../services/payment.service';
 
 @Component({
@@ -19,27 +20,31 @@ export class PaypalPaymentComponent implements OnInit {
   @Input() selectedPack: PaymentPack | null = null;
   error = '';
   isLoading = false;
+  isReady = false;
 
   constructor(
     private paymentService: PaymentService,
+    private clientService: ClientService,
     private router: Router
   ) {}
 
   async ngOnInit() {
     if (!this.selectedPack?.id) {
-      this.error = 'Veuillez selectionner un pack avant de payer.';
+      this.error = 'Choisissez un pack avant de payer.';
       return;
     }
 
     if (!environment.paypalClientId) {
-      this.error = 'PayPal n est pas configure.';
+      console.error('Identifiant PayPal manquant dans environment.ts');
+      this.error = 'Le paiement est momentanément indisponible. Réessayez plus tard.';
       return;
     }
 
     try {
       await this.initializePayPal();
+      this.isReady = true;
     } catch (error) {
-      this.error = "Erreur lors de l'initialisation de PayPal";
+      this.error = 'PayPal ne répond pas. Vérifiez votre connexion, puis rechargez la page.';
       console.error(error);
     }
   }
@@ -68,12 +73,13 @@ export class PaypalPaymentComponent implements OnInit {
 
       Swal.fire({
         icon: 'success',
-        title: 'Paiement confirme',
+        title: 'Paiement confirmé',
         text: result.credited
-          ? 'Votre paiement a ete valide et vos pieces ont ete ajoutees.'
-          : 'Ce paiement avait deja ete valide.'
+          ? 'Votre paiement est validé et vos jetons sont ajoutés.'
+          : 'Ce paiement était déjà validé.'
       });
 
+      this.clientService.balanceChanged$.next();
       this.router.navigate(['/dashboard/chat']);
     } catch (error) {
       console.error('Erreur de validation PayPal:', error);
@@ -117,12 +123,12 @@ export class PaypalPaymentComponent implements OnInit {
       },
 
       onError: (err: any) => {
-        this.error = 'Une erreur est survenue. Veuillez reessayer.';
+        this.error = 'Le paiement n’a pas abouti. Vous pouvez réessayer.';
         console.error('Erreur PayPal:', err);
       },
 
       onCancel: () => {
-        this.error = 'Paiement annule.';
+        this.error = 'Paiement annulé. Rien n’a été débité.';
       }
     }).render('#paypal-button-container');
   }

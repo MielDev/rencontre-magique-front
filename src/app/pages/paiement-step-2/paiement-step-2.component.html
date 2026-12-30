@@ -1,38 +1,34 @@
-<section class="payment-page" *ngIf="selectedPack">
-  <div class="payment-container">
-    <div class="payment-summary">
+@if (selectedPack; as pack) {
+  <main class="payment-page">
+    <div class="payment-container">
+      <a class="back" routerLink="/dashboard/buy-coins">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Changer de pack
+      </a>
+
       <h1>Finaliser le paiement</h1>
-      <div class="summary-line">
-        <span>Pack</span>
-        <strong>{{ selectedPack.name }}</strong>
-      </div>
-      <div class="summary-line">
-        <span>Jetons</span>
-        <strong>{{ selectedPack.coins }}</strong>
-      </div>
-      <div class="summary-line total">
-        <span>Total</span>
-        <strong>{{ selectedPack.price }} {{ selectedPack.currency }}</strong>
-      </div>
-    </div>
 
-    <div class="payment-options">
-      <button
-        type="button"
-        *ngFor="let option of paymentOptions"
-        class="payment-option"
-        [class.selected]="selectedPaymentMethod === option.method"
-        (click)="selectPaymentMethod(option.method)">
-        <img [src]="option.image" [alt]="option.label" />
-        <span>{{ option.label }}</span>
-      </button>
-    </div>
+      <dl class="summary">
+        <div>
+          <dt>Pack</dt>
+          <dd>{{ pack.name }}</dd>
+        </div>
+        <div>
+          <dt>Jetons</dt>
+          <dd>{{ pack.coins | number: '1.0-0' : 'fr' }}</dd>
+        </div>
+        <div class="total">
+          <dt>Total</dt>
+          <dd>{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</dd>
+        </div>
+      </dl>
 
-    <div class="payment-method" *ngIf="selectedPaymentMethod">
-      <app-card-payment *ngIf="selectedPaymentMethod === 'credit-card'" [selectedPack]="selectedPack"></app-card-payment>
-      <app-paypal-payment *ngIf="selectedPaymentMethod === 'payPal'" [selectedPack]="selectedPack"></app-paypal-payment>
-      <app-google-pay *ngIf="selectedPaymentMethod === 'google-pay'" [selectedPack]="selectedPack"></app-google-pay>
-      <app-coinbase-pay *ngIf="selectedPaymentMethod === 'coinbase-pay'" [selectedPack]="selectedPack"></app-coinbase-pay>
+      <app-paypal-payment [selectedPack]="pack" />
+
+      <p class="note">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire. Achat unique, sans abonnement.
+      </p>
     </div>
-  </div>
-</section>
+  </main>
+}

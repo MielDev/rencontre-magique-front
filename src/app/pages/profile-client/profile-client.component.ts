@@ -246,7 +246,7 @@ export class ProfileClientComponent implements OnInit {
       return 'Votre profil est complet.';
     }
 
-    if (percent >= 55) {
+    if (this.clientLog?.photo_profil && this.clientLog?.description) {
       return 'Encore quelques détails et votre profil sera complet.';
     }
 
@@ -333,7 +333,8 @@ export class ProfileClientComponent implements OnInit {
       sexe: compteClient.sexe,
       email: compteClient.email,
       password: '',
-      interresser_par: compteClient.interresser_par,
+      // Anciennes valeurs au pluriel : la liste utilise celles de l'inscription.
+      interresser_par: compteClient.interresser_par?.replace(/^(Femme|Homme)s$/, '$1'),
       situation_matrimoniale: compteClient.situation_matrimoniale,
       scolarite: compteClient.scolarite,
       profession: compteClient.profession,

@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validator
 import { Router, RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
 
-import { ClientService } from '../../services/client.service';
+import { AuthService } from '../../services/auth.service';
 
 interface ValidationMessages {
   [key: string]: {
@@ -70,7 +70,7 @@ export class RegistrationFormComponent {
 
   constructor(
     private fb: FormBuilder,
-    private clientService: ClientService,
+    private authService: AuthService,
     private router: Router
   ) {
     this.clientForm = this.fb.group({
@@ -128,8 +128,10 @@ export class RegistrationFormComponent {
 
     const payload = await this.buildRegistrationPayload();
 
-    this.clientService.createClient(payload).subscribe({
-      next: () => {
+    this.authService.registerClient(payload).subscribe({
+      next: ({ token }) => {
+        // Le nouveau membre entre directement, sans ressaisir ses identifiants.
+        sessionStorage.setItem('token', token);
         Swal.fire({
           icon: 'success',
           title: 'Bienvenue !',
@@ -137,7 +139,7 @@ export class RegistrationFormComponent {
           timer: 2000,
           showConfirmButton: false
         }).then(() => {
-          this.router.navigate(['/connexion']);
+          this.router.navigate(['/dashboard']);
         });
       },
       error: (error) => {
@@ -160,6 +162,11 @@ export class RegistrationFormComponent {
       return { passwordMismatch: true };
     }
 
+    // L'erreur posée ci-dessus doit partir aussi quand on corrige le premier champ.
+    if (confirmPassword?.hasError('passwordMismatch')) {
+      confirmPassword.setErrors(null);
+    }
+
     return null;
   }
 
@@ -169,7 +176,7 @@ export class RegistrationFormComponent {
     });
   }
 
-  private async buildRegistrationPayload(): Promise<Record<string, any>> {
+  private async buildRegistrationPayload(): Promise<{ email: string; password: string; [key: string]: any }> {
     const { confirmPassword, terms, locationConsent, ...clientData } = this.clientForm.value;
     const acceptedAt = new Date().toISOString();
     const location = await this.getOptionalBrowserLocation();

@@ -3,6 +3,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { Client } from '../../../interfaces/client';
+import { Subscription } from 'rxjs';
 import { ClientService } from '../../../services/client.service';
 import { NotificationService } from '../../../services/notification.service';
 
@@ -20,6 +21,7 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
   clients: Client[] = [];
   isLoading = false;
   private intervalId: any;
+  private balanceSubscription?: Subscription;
   private notificationIntervalId?: ReturnType<typeof setInterval>;
 
   constructor(
@@ -50,6 +52,7 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
     });
 
     this.intervalId = setInterval(() => this.updateCoins(), 5000);
+    this.balanceSubscription = this.clientService.balanceChanged$.subscribe(() => this.updateCoins());
 
     void this.notificationService.refresh();
     this.notificationIntervalId = setInterval(() => void this.notificationService.refresh(), 20000);
@@ -60,6 +63,7 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
       clearInterval(this.intervalId);
     }
     clearInterval(this.notificationIntervalId);
+    this.balanceSubscription?.unsubscribe();
   }
 
   updateCoins() {

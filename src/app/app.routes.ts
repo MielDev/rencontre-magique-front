@@ -12,7 +12,6 @@ import { ChatComponent }         from './pages/chat/chat.component';
 import { ProfileClientComponent } from './pages/profile-client/profile-client.component';
 import { BuyCoinsComponent }     from './pages/buy-coins/buy-coins.component';
 import { PaiementStep2Component } from './pages/paiement-step-2/paiement-step-2.component';
-import { CoinbasePayComponent }  from './pages/coinbase-pay/coinbase-pay.component';
 import { TermsComponent }        from './pages/terms/terms.component';
 import { SafetyCenterComponent } from './pages/safety-center/safety-center.component';
 import { PrivacyPolicyComponent } from './pages/privacy-policy/privacy-policy.component';
@@ -87,7 +86,6 @@ export const routes: Routes = [
       { path: 'paiement-step-2', component: PaiementStep2Component },
       { path: 'chat',            component: ChatComponent },
       { path: 'securite',        component: SafetyCenterComponent },
-      { path: 'coinbase',        component: CoinbasePayComponent },
     ],
   },
 
