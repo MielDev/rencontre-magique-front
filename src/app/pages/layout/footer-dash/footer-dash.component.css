@@ -31,6 +31,7 @@
 .footer-brand span,
 .footer-inner p,
 .footer-links span,
+.footer-links button,
 .footer-links a {
   font-size: 0.82rem;
 }
@@ -69,12 +70,21 @@
   justify-content: flex-end;
 }
 
+.footer-links button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.footer-links button,
 .footer-links a {
   color: rgba(255, 255, 255, 0.84);
   font-weight: 700;
   text-decoration: none;
 }
 
+.footer-links button:hover,
 .footer-links a:hover {
   color: var(--el-rose);
 }

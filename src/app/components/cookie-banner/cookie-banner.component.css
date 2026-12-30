@@ -1,0 +1,67 @@
+.cookies {
+  align-items: center;
+  background: var(--el-perle);
+  border: 1px solid var(--el-champagne);
+  border-radius: 8px;
+  bottom: 16px;
+  box-shadow: 0 18px 48px rgba(47, 17, 27, 0.32);
+  color: var(--el-encre);
+  display: grid;
+  gap: 16px 28px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  left: 50%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 18px 20px;
+  position: fixed;
+  transform: translateX(-50%);
+  width: min(920px, calc(100vw - 32px));
+  z-index: 5100;
+}
+
+h2 {
+  font-size: 1.35rem;
+  margin: 0 0 6px;
+}
+
+p {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+a {
+  color: var(--el-bordeaux);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Meme apparence pour les deux choix : refuser doit etre aussi simple qu'accepter. */
+.actions button {
+  background: var(--el-bordeaux);
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 22px;
+}
+
+.actions button:hover {
+  background: var(--el-prune);
+}
+
+@media (max-width: 720px) {
+  .cookies {
+    bottom: 8px;
+    grid-template-columns: 1fr;
+    padding: 16px;
+    width: calc(100vw - 16px);
+  }
+}

@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
 import { PaymentPack } from '../../interfaces/payment-pack';
+import { CookieConsentService } from '../../services/cookie-consent.service';
 import { ClientService } from '../../services/client.service';
 import { PaymentService } from '../../services/payment.service';
 
@@ -25,6 +26,7 @@ export class PaypalPaymentComponent implements OnInit {
   constructor(
     private paymentService: PaymentService,
     private clientService: ClientService,
+    private consent: CookieConsentService,
     private router: Router
   ) {}
 
@@ -67,9 +69,7 @@ export class PaypalPaymentComponent implements OnInit {
       const amount = result.pack?.price ?? this.selectedPack.price;
       const packId = result.pack?.id ?? this.selectedPack.id;
 
-      if (typeof (window as any).sendPurchaseEvent === 'function') {
-        (window as any).sendPurchaseEvent(transactionId, amount, packId);
-      }
+      this.consent.trackPurchase(transactionId, amount, packId);
 
       Swal.fire({
         icon: 'success',

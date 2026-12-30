@@ -1,0 +1,16 @@
+@if (consent.isBannerOpen()) {
+  <section class="cookies" aria-labelledby="cookies-title">
+    <div>
+      <h2 id="cookies-title">Acceptez-vous les cookies de mesure ?</h2>
+      <p>
+        Ils permettent, avec Google Analytics, de compter les visites et les achats. Le site fonctionne de la même
+        façon si vous refusez. Vous pouvez changer d'avis avec « Gérer les cookies », en bas de page.
+        <a routerLink="/privacy-policy">Politique de confidentialité</a>
+      </p>
+    </div>
+    <div class="actions">
+      <button type="button" (click)="consent.refuse()">Refuser</button>
+      <button type="button" (click)="consent.accept()">Accepter</button>
+    </div>
+  </section>
+}

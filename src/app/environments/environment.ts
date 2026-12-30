@@ -12,6 +12,10 @@ export const environment = {
     paypalClientId: '',
     googlePayMerchantId: '',
 
+    // Chargés seulement après l'accord du visiteur (CookieConsentService).
+    googleTagManagerId: 'GTM-PSDD64WF',
+    googleAnalyticsId: 'G-52TRGR1736',
+
     emailjs: {
         userId: '',
         serviceId: '',

@@ -1,3 +1,4 @@
 
 <router-outlet />
-<app-pwa-install-prompt />
+<app-cookie-banner />
+<app-pwa-install-prompt [style.display]="consent.isBannerOpen() ? 'none' : null" />

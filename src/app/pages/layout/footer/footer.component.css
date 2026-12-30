@@ -99,6 +99,15 @@
   text-transform: uppercase;
 }
 
+.footer-links button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.footer-links button,
 .footer-links a {
   color: rgba(245, 239, 231, 0.82);
   font-size: 0.86rem;
@@ -107,6 +116,7 @@
   transition: color 160ms ease, transform 160ms ease;
 }
 
+.footer-links button:hover,
 .footer-links a:hover,
 .footer-links a:focus {
   color: #ffffff;

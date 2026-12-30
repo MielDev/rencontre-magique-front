@@ -12,6 +12,10 @@ export const environment = {
     paypalClientId: '',
     googlePayMerchantId: '',
 
+    // Vides : les essais ne doivent pas fausser les statistiques.
+    googleTagManagerId: '',
+    googleAnalyticsId: '',
+
     emailjs: {
         userId: '',
         serviceId: '',
