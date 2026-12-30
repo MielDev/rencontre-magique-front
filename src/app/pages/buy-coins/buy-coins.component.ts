@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { PaymentPack } from '../../interfaces/payment-pack';
 import { PackService } from '../../services/pack.service';
-import { PaymentService } from '../../services/payment.service';
+import { AuthService } from '../../services/auth.service';
+import { PaymentHistoryItem, PaymentService } from '../../services/payment.service';
 import '../../locale-fr';
 
 @Component({
   selector: 'app-buy-coins',
   standalone: true,
-  imports: [CurrencyPipe, DecimalPipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe],
   templateUrl: './buy-coins.component.html',
   styleUrls: ['../public/public-pages.css', '../public/offers.component.css', './buy-coins.component.css']
 })
@@ -19,9 +20,14 @@ export class BuyCoinsComponent implements OnInit {
   /** Coût réel configuré sur le serveur. Reste null si l'API ne répond pas. */
   messageCost: number | null = null;
 
+  /** null tant que l'historique n'est pas chargé. */
+  history: PaymentHistoryItem[] | null = null;
+  historyError = false;
+
   constructor(
     private packService: PackService,
     private paymentService: PaymentService,
+    private authService: AuthService,
     private router: Router
   ) {
     this.packs = this.packService.getPacks();
@@ -32,6 +38,21 @@ export class BuyCoinsComponent implements OnInit {
       next: ({ messageCost }) => (this.messageCost = messageCost || null),
       error: () => {
         // Les packs restent affichés sans l'équivalent en messages.
+      },
+    });
+    this.loadHistory();
+  }
+
+  loadHistory(): void {
+    this.historyError = false;
+    this.paymentService.getHistory().subscribe({
+      next: history => (this.history = history),
+      error: error => {
+        if (error?.status === 401) {
+          this.authService.handleInvalidSession(error);
+          return;
+        }
+        this.historyError = true;
       },
     });
   }

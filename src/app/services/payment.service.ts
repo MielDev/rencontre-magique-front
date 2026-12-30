@@ -10,6 +10,16 @@ interface PaymentPacksResponse {
   messageCost?: number | null;
 }
 
+export interface PaymentHistoryItem {
+  id: number;
+  date: string;
+  provider: string;
+  reference: string;
+  amount: number;
+  currency: string;
+  coins: number;
+}
+
 interface CreatePayPalOrderResponse {
   success: boolean;
   orderId: string;
@@ -38,6 +48,10 @@ export class PaymentService {
 
   getPacks(): Observable<PaymentPacksResponse> {
     return this.http.get<PaymentPacksResponse>(`${this.apiUrl}/packs`);
+  }
+
+  getHistory(): Observable<PaymentHistoryItem[]> {
+    return this.http.get<PaymentHistoryItem[]>(`${this.apiUrl}/history`);
   }
 
   createPayPalOrder(packId: string): Observable<CreatePayPalOrderResponse> {

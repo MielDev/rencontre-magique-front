@@ -25,5 +25,38 @@
       }
     </ul>
     <p class="note">Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire.</p>
+
+    <h2 id="historique" class="history-title">Mes achats</h2>
+    @if (historyError) {
+      <p role="alert">
+        Vos achats n'ont pas pu être chargés.
+        <button type="button" class="retry" (click)="loadHistory()">Réessayer</button>
+      </p>
+    } @else if (!history) {
+      <p role="status">Chargement de vos achats…</p>
+    } @else if (!history.length) {
+      <p>Vous n'avez encore rien acheté. Vos achats apparaîtront ici.</p>
+    } @else {
+      <table class="history" aria-labelledby="historique">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Jetons</th>
+            <th scope="col">Montant</th>
+            <th scope="col">Référence du paiement</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of history; track item.id) {
+            <tr>
+              <td>{{ item.date | date: 'd MMMM y, HH:mm' : undefined : 'fr' }}</td>
+              <td class="number">{{ item.coins | number: '1.0-0' : 'fr' }} jetons</td>
+              <td class="number">{{ item.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}</td>
+              <td class="reference"><span>Référence </span>{{ item.reference }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
 </main>

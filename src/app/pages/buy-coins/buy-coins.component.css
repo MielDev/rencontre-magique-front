@@ -46,3 +46,99 @@ h1 {
     padding: 92px 0 56px;
   }
 }
+
+.history-title {
+  color: var(--el-bordeaux);
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin: 56px 0 14px;
+}
+
+.retry {
+  background: none;
+  border: 0;
+  color: var(--el-bordeaux);
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+}
+
+.history {
+  background: #ffffff;
+  border: 1px solid rgba(72, 28, 43, 0.12);
+  border-collapse: separate;
+  border-radius: 8px;
+  border-spacing: 0;
+  color: var(--el-encre);
+  width: 100%;
+}
+
+.history th,
+.history td {
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.history th {
+  color: var(--el-gris);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.history td {
+  border-top: 1px solid rgba(72, 28, 43, 0.12);
+}
+
+.history .number {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.history .reference {
+  color: var(--el-gris);
+  overflow-wrap: anywhere;
+}
+
+.reference span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .history thead {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .history,
+  .history tbody {
+    display: block;
+  }
+
+  .history tr {
+    display: grid;
+    gap: 4px 12px;
+    grid-template-columns: 1fr auto;
+    padding: 14px 16px;
+  }
+
+  .history tr + tr {
+    border-top: 1px solid rgba(72, 28, 43, 0.12);
+  }
+
+  .history td {
+    border: 0;
+    padding: 0;
+  }
+
+  .history td:first-child,
+  .history .reference {
+    grid-column: 1 / -1;
+  }
+
+  .reference span {
+    display: inline;
+  }
+}
