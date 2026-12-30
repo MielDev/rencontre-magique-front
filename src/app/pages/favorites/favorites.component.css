@@ -1,0 +1,20 @@
+.profiles,
+.loading {
+  margin-top: 32px;
+}
+
+.link-button {
+  align-items: center;
+  background: var(--el-champagne);
+  border-radius: 8px;
+  color: var(--el-bordeaux);
+  display: inline-flex;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 10px 22px;
+  text-decoration: none;
+}
+
+.link-button:hover {
+  background: var(--el-champagne-vif);
+}

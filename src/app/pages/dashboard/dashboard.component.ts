@@ -1,9 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { FavoriteService } from '../../services/favorite.service';
+import { ProfileCardComponent } from '../../components/profile-card/profile-card.component';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
 import { ConversationService } from '../../services/conversations.service';
@@ -48,7 +50,7 @@ interface CompteFictif {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterModule, CommonModule, HeartLoaderComponent],
+  imports: [RouterModule, CommonModule, ProfileCardComponent, HeartLoaderComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -85,7 +87,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private clientService: ClientService,
     private conversationService: ConversationService,
     private chatRealtimeService: ChatRealtimeService,
-    private router: Router
+    private favoriteService: FavoriteService
   ) {}
 
   ngOnInit(): void {
@@ -112,6 +114,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
 
     this.fetchCompte_fictifs();
+    this.favoriteService.load().subscribe({
+      error: error => console.error('Erreur lors du chargement des favoris:', error)
+    });
   }
 
   ngOnDestroy(): void {
@@ -227,28 +232,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return compte.id;
   }
 
-  /** Remplace une photo introuvable par l'image neutre. */
-  useDefaultPhoto(event: Event, compte: CompteFictif): void {
-    const image = event.target as HTMLImageElement;
-    const fallback = this.getDefaultPhoto(compte);
-
-    if (!image.src.endsWith(fallback)) {
-      image.src = fallback;
-    }
-  }
-
-  private getDefaultPhoto(compte: CompteFictif): string {
-    return compte.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png';
-  }
-
-  getProfileImage(compte: CompteFictif): string {
-    return compte.photo_profil || this.getDefaultPhoto(compte);
-  }
-
-  getProfileLocation(compte: CompteFictif): string {
-    return [compte.ville, compte.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
-  }
-
   setGender(gender: string): void {
     this.selectedGender = this.selectedGender === gender ? '' : gender;
     this.applyFilters();
@@ -262,16 +245,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   onAgeMaxChange(event: Event): void {
     this.ageRange.max = Number((event.target as HTMLInputElement).value);
     this.applyFilters();
-  }
-
-  navigateToChat(profilFictifId: number): void {
-    if (!profilFictifId) {
-      return;
-    }
-
-    this.router.navigate(['/dashboard/chat'], {
-      queryParams: { profilFictifId }
-    });
   }
 
   resetFilters(): void {

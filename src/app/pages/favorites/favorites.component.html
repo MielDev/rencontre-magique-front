@@ -1,0 +1,32 @@
+<main class="discover">
+  <div class="shell">
+    <header class="top">
+      <div>
+        <h1>Mes favoris</h1>
+        <p>Les profils que vous gardez de côté, même quand votre sélection change.</p>
+      </div>
+    </header>
+
+    @if (hasError) {
+      <div class="empty" role="alert">
+        <h2>Favoris indisponibles</h2>
+        <p>Vos favoris n'ont pas pu être chargés.</p>
+        <button type="button" (click)="load()">Réessayer</button>
+      </div>
+    } @else if (!profiles) {
+      <p class="loading" role="status">Chargement de vos favoris…</p>
+    } @else if (!profiles.length) {
+      <div class="empty">
+        <h2>Aucun favori pour l'instant</h2>
+        <p>Touchez le cœur sur un profil pour le retrouver ici.</p>
+        <a class="link-button" routerLink="/dashboard">Découvrir des profils</a>
+      </div>
+    } @else {
+      <section class="profiles" aria-label="Profils favoris">
+        @for (profile of profiles; track profile.id) {
+          <app-profile-card [profile]="profile"></app-profile-card>
+        }
+      </section>
+    }
+  </div>
+</main>

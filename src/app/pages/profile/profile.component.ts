@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
+import { FavoriteService } from '../../services/favorite.service';
 import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { environment } from '../../environments/environment';
@@ -88,13 +89,15 @@ export class ProfileComponent implements OnInit {
     private clientService: ClientService,
     private route: ActivatedRoute,
     private router: Router,
-    private profileBlockService: ProfileBlockService
+    private profileBlockService: ProfileBlockService,
+    readonly favorites: FavoriteService
   ) {}
 
   ngOnInit(): void {
     this.fetchCompte_fictifs();
     this.loadCurrentClient();
     this.loadBlockedState();
+    this.loadFavorites();
   }
 
   private loadCurrentClient(): void {
@@ -276,6 +279,8 @@ export class ProfileComponent implements OnInit {
   async blockProfile(profile: any): Promise<void> {
     if (await this.profileBlockService.confirmAndBlock(profile.id, this.getProfileName(profile))) {
       this.isBlocked = true;
+      // Le serveur retire aussi le profil des favoris.
+      this.loadFavorites();
     }
   }
 
@@ -283,6 +288,12 @@ export class ProfileComponent implements OnInit {
     if (await this.profileBlockService.unblock(profile.id)) {
       this.isBlocked = false;
     }
+  }
+
+  private loadFavorites(): void {
+    this.favorites.load().subscribe({
+      error: error => console.error('Erreur lors du chargement des favoris:', error)
+    });
   }
 
   private loadBlockedState(): void {

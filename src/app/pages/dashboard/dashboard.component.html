@@ -49,21 +49,7 @@
     </section>
 
     <section class="profiles" aria-label="Profils de la sélection">
-      <article class="profile" *ngFor="let profil of getPaginatedComptes(); trackBy: trackById">
-        <a class="photo" [routerLink]="['/dashboard/profile', profil.id]"
-          [attr.aria-label]="'Voir le profil de ' + profil.username">
-          <img [src]="getProfileImage(profil)" alt="" loading="lazy" (error)="useDefaultPhoto($event, profil)">
-        </a>
-        <div class="identity">
-          <h2>{{ profil.username }}, {{ profil.age }} ans</h2>
-          <p>{{ getProfileLocation(profil) }}</p>
-          <p *ngIf="profil.profession">{{ profil.profession }}</p>
-          <div class="profile-actions">
-            <button type="button" (click)="navigateToChat(profil.id)">Écrire</button>
-            <a [routerLink]="['/dashboard/profile', profil.id]">Voir le profil</a>
-          </div>
-        </div>
-      </article>
+      <app-profile-card *ngFor="let profil of getPaginatedComptes(); trackBy: trackById" [profile]="profil"></app-profile-card>
     </section>
 
     <div class="empty" *ngIf="!isLoading && !filteredComptes.length">

@@ -5,6 +5,7 @@ import { InscriptionComponent }  from './pages/inscription/inscription.component
 import { DashboardComponent }    from './pages/dashboard/dashboard.component';
 import { ContentComponent }      from './pages/layout/content/content.component';
 import { ContentDashComponent }  from './pages/layout/content-dash/content-dash.component';
+import { FavoritesComponent }    from './pages/favorites/favorites.component';
 import { ProfileComponent }      from './pages/profile/profile.component';
 import { ChatComponent }         from './pages/chat/chat.component';
 import { ProfileClientComponent } from './pages/profile-client/profile-client.component';
@@ -77,6 +78,7 @@ export const routes: Routes = [
     data: { roles: ['client'] },
     children: [
       { path: '',                component: DashboardComponent },
+      { path: 'favoris',         component: FavoritesComponent },
       { path: 'profile/:id',     component: ProfileComponent },
       { path: 'profile-client',  component: ProfileClientComponent },
       { path: 'buy-coins',       component: BuyCoinsComponent },

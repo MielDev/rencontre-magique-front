@@ -42,6 +42,11 @@
           <i class="bi bi-chat-heart"></i>
           Écrire un message
         </button>
+        <button class="action-btn action-btn-secondary" type="button" *ngIf="!isBlocked"
+          [attr.aria-pressed]="favorites.isFavorite(profile.id)" (click)="favorites.toggle(profile.id)">
+          <i class="bi" [ngClass]="favorites.isFavorite(profile.id) ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+          Favori
+        </button>
         <button class="action-btn action-btn-secondary" type="button" (click)="navigateToSafety(profile.id)">
           <i class="bi bi-shield-exclamation"></i>
           Signaler

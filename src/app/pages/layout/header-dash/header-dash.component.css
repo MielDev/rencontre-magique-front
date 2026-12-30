@@ -148,7 +148,21 @@
   z-index: 1190;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1420px) {
+  .brand-link small {
+    display: none;
+  }
+
+  .dashboard-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 1260px) {
+  .brand-link small {
+    display: inline;
+  }
+
   .dashboard-header {
     grid-template-columns: minmax(190px, 1fr) auto;
   }
