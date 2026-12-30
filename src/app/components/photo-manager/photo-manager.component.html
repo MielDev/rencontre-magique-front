@@ -1,0 +1,56 @@
+<div class="photo-heading">
+  <div>
+    <h2>Mes photos</h2>
+    <p>Un visage net et bien éclairé en photo principale. Les autres montrent votre quotidien.</p>
+  </div>
+  <strong [attr.aria-label]="count() + ' photos sur ' + total">{{ count() }}/{{ total }}</strong>
+</div>
+
+<input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onFilesPicked()">
+
+<div class="photo-grid" [class.dragging]="dragging()" [attr.aria-busy]="busy()"
+  (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+  @for (slot of slots(); track slot.field) {
+    <div class="photo-slot" [class.main]="slot.index === 0">
+      @if (slot.url) {
+        <img appPhotoFallback [src]="slot.url" [alt]="slot.index === 0 ? 'Photo principale' : 'Photo ' + (slot.index + 1)">
+
+        @if (slot.index === 0) {
+          <span class="main-label">Photo principale</span>
+        }
+
+        @if (slot.sending) {
+          <span class="sending"><i aria-hidden="true"></i>Envoi…</span>
+        } @else {
+          <div class="photo-actions">
+            @if (slot.index > 0) {
+              <button type="button" [disabled]="busy()" (click)="makeMain(slot.field)"
+                title="Mettre en photo principale" [attr.aria-label]="'Mettre la photo ' + (slot.index + 1) + ' en principale'">
+                <i class="bi bi-star" aria-hidden="true"></i>
+              </button>
+            }
+            <button type="button" [disabled]="busy()" (click)="pick(slot.field)"
+              title="Remplacer" [attr.aria-label]="'Remplacer la photo ' + (slot.index + 1)">
+              <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            </button>
+            <button type="button" [disabled]="busy()" (click)="remove(slot.field)"
+              title="Supprimer" [attr.aria-label]="'Supprimer la photo ' + (slot.index + 1)">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+      } @else {
+        <button type="button" class="add-photo" [disabled]="busy()" (click)="pick(slot.field)"
+          [attr.aria-label]="slot.index === 0 ? 'Ajouter la photo principale' : 'Ajouter une photo, case ' + (slot.index + 1)">
+          <i class="bi" [class.bi-camera]="slot.index === 0" [class.bi-plus-lg]="slot.index > 0" aria-hidden="true"></i>
+          <span>{{ slot.index === 0 ? 'Ajouter ma photo principale' : 'Ajouter' }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@if (error()) {
+  <p class="photo-error" role="alert">{{ error() }}</p>
+}
+<p class="photo-status" role="status">{{ status() }}</p>

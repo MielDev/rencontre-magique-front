@@ -11,6 +11,9 @@
     <div class="hero-content">
       <div class="avatar-frame">
         <img appPhotoFallback [src]="getProfileImage()" alt="Photo de {{ clientLog.username }}">
+        <button type="button" (click)="showPhotos()" aria-label="Gérer mes photos" title="Gérer mes photos">
+          <i class="bi bi-camera" aria-hidden="true"></i>
+        </button>
       </div>
 
       <div class="identity-block">
@@ -93,25 +96,8 @@
         </ul>
       </article>
 
-      <article class="content-panel gallery-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow dark">Photos</span>
-            <h2>Galerie personnelle</h2>
-          </div>
-          <button type="button" class="icon-button" (click)="modifierClientLog(clientLog.id)"
-            aria-label="Modifier les photos">
-            <i class="bi bi-camera" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="gallery-grid">
-          <figure class="gallery-item" *ngFor="let photo of getGalleryImages(); let i = index"
-            [class.featured]="i === 0">
-            <img appPhotoFallback [src]="photo" alt="Photo {{ i + 1 }} de {{ clientLog.username }}">
-            <figcaption *ngIf="i === 0">Photo principale</figcaption>
-          </figure>
-        </div>
+      <article class="content-panel" id="mes-photos">
+        <app-photo-manager [client]="clientLog" (clientChange)="onPhotosChanged($event)" />
       </article>
 
       <article class="content-panel">
@@ -186,45 +172,10 @@
     </header>
 
     <form class="modal-body" [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
-      <section class="form-section">
-        <div class="section-title">
-          <i class="bi bi-camera" aria-hidden="true"></i>
-          <h3>Photos</h3>
-        </div>
-
-        <div class="upload-grid">
-          <label class="upload-box" for="photo_profil">
-            <span>Photo principale</span>
-            <input #photoProfilInput type="file" id="photo_profil" (change)="onFileSelected($event, 'photo_profil')"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
-            <small *ngIf="getSelectedFileName('photo_profil')">{{ getSelectedFileName('photo_profil') }}</small>
-          </label>
-          <label class="upload-box" for="photo1">
-            <span>Photo 2</span>
-            <input #photo1Input type="file" id="photo1" (change)="onFileSelected($event, 'photo1')"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
-            <small *ngIf="getSelectedFileName('photo1')">{{ getSelectedFileName('photo1') }}</small>
-          </label>
-          <label class="upload-box" for="photo2">
-            <span>Photo 3</span>
-            <input #photo2Input type="file" id="photo2" (change)="onFileSelected($event, 'photo2')"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
-            <small *ngIf="getSelectedFileName('photo2')">{{ getSelectedFileName('photo2') }}</small>
-          </label>
-          <label class="upload-box" for="photo3">
-            <span>Photo 4</span>
-            <input #photo3Input type="file" id="photo3" (change)="onFileSelected($event, 'photo3')"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
-            <small *ngIf="getSelectedFileName('photo3')">{{ getSelectedFileName('photo3') }}</small>
-          </label>
-          <label class="upload-box" for="photo4">
-            <span>Photo 5</span>
-            <input #photo4Input type="file" id="photo4" (change)="onFileSelected($event, 'photo4')"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
-            <small *ngIf="getSelectedFileName('photo4')">{{ getSelectedFileName('photo4') }}</small>
-          </label>
-        </div>
-      </section>
+      <button type="button" class="secondary-action" (click)="showPhotos()">
+        <i class="bi bi-camera" aria-hidden="true"></i>
+        Gérer mes photos
+      </button>
 
       <section class="form-section">
         <div class="section-title">

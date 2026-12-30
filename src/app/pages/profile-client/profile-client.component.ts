@@ -1,5 +1,5 @@
 import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { getInterestLabels, INTERESTS, toggleInterest } from '../../interests';
 import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
 import { Client } from '../../interfaces/client';
+import { PhotoManagerComponent } from '../../components/photo-manager/photo-manager.component';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
 type ClientFieldConfig = {
@@ -22,7 +23,7 @@ type ClientFieldConfig = {
 @Component({
   selector: 'app-profile-client',
   standalone: true,
-  imports: [PhotoFallbackDirective, RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, PhotoManagerComponent, RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
   templateUrl: './profile-client.component.html',
   styleUrl: './profile-client.component.css',
 })
@@ -35,10 +36,6 @@ export class ProfileClientComponent implements OnInit {
   currentCompte_ClientId: number | null = null;
   isDarkMode = false;
   isLoading = false;
-  selectedFiles: Record<string, File | null> = {};
-
-  private readonly fileControlNames = ['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4'];
-
   readonly publicInfoFields: ClientFieldConfig[] = [
     { label: 'Je recherche', key: 'interresser_par', icon: 'bi-search-heart' },
     { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
@@ -63,12 +60,6 @@ export class ProfileClientComponent implements OnInit {
 
   readonly interests = INTERESTS;
   readonly getInterestLabels = getInterestLabels;
-
-  @ViewChild('photoProfilInput') photoProfilInput!: ElementRef<HTMLInputElement>;
-  @ViewChild('photo1Input') photo1Input!: ElementRef<HTMLInputElement>;
-  @ViewChild('photo2Input') photo2Input!: ElementRef<HTMLInputElement>;
-  @ViewChild('photo3Input') photo3Input!: ElementRef<HTMLInputElement>;
-  @ViewChild('photo4Input') photo4Input!: ElementRef<HTMLInputElement>;
 
   constructor(
     private authService: AuthService,
@@ -96,11 +87,6 @@ export class ProfileClientComponent implements OnInit {
       age: [''],
       date_anniversaire: [''],
       description: [''],
-      photo_profil: [null],
-      photo1: [null],
-      photo2: [null],
-      photo3: [null],
-      photo4: [null],
     });
   }
 
@@ -197,20 +183,6 @@ export class ProfileClientComponent implements OnInit {
     return location || 'Localisation non renseignée';
   }
 
-  getGalleryImages(client: Client | null = this.clientLog): string[] {
-    if (!client) {
-      return [];
-    }
-
-    const fallback = this.getProfileImage(client);
-    return [client.photo_profil, client.photo1, client.photo2, client.photo3, client.photo4]
-      .filter((photo): photo is string => !!photo)
-      .slice(0, 5)
-      .concat(fallback)
-      .filter((photo, index, photos) => photos.indexOf(photo) === index)
-      .slice(0, 5);
-  }
-
   getCompletionPercent(client: Client | null = this.clientLog): number {
     if (!client) {
       return 0;
@@ -262,63 +234,19 @@ export class ProfileClientComponent implements OnInit {
     control?.setValue(toggleInterest(control.value || [], code));
   }
 
-  getSelectedFileName(controlName: string): string {
-    return this.selectedFiles[controlName]?.name || '';
+  onPhotosChanged(client: Client): void {
+    this.clientLog = client;
+    this.clients = [client];
   }
 
-  onFileSelected(event: Event, controlName: string): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-
-    if (!file) {
-      this.selectedFiles[controlName] = null;
-      return;
-    }
-
-    const maxFileSize = 5 * 1024 * 1024;
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-
-    if (file.size > maxFileSize) {
-      this.showError('La taille du fichier dépasse 5 Mo');
-      this.resetFileInput(controlName);
-      return;
-    }
-
-    if (!allowedTypes.includes(file.type)) {
-      this.showError('Type de fichier non autorisé. Utilisez JPG, PNG, WEBP ou GIF.');
-      this.resetFileInput(controlName);
-      return;
-    }
-
-    this.selectedFiles[controlName] = file;
-  }
-
-  resetFileInput(controlName: string): void {
-    const inputMap: Record<string, ElementRef<HTMLInputElement> | undefined> = {
-      photo_profil: this.photoProfilInput,
-      photo1: this.photo1Input,
-      photo2: this.photo2Input,
-      photo3: this.photo3Input,
-      photo4: this.photo4Input,
-    };
-
-    const inputRef = inputMap[controlName];
-    if (inputRef) {
-      inputRef.nativeElement.value = '';
-    }
-
-    this.selectedFiles[controlName] = null;
-    this.profileForm.get(controlName)?.setValue(null);
-  }
-
-  showError(message: string): void {
-    Swal.fire('Erreur', message, 'error');
+  showPhotos(): void {
+    this.isModalOpen = false;
+    document.getElementById('mes-photos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   modifierClientLog(compteClientId: number): void {
     this.currentCompte_ClientId = compteClientId;
     this.isModalOpen = true;
-    this.selectedFiles = {};
 
     const compteClient = this.clients.find(client => client.id === compteClientId);
     if (!compteClient) {
@@ -345,11 +273,6 @@ export class ProfileClientComponent implements OnInit {
       fumeur: compteClient.fumeur,
       ville: compteClient.ville,
       pays: compteClient.pays,
-      photo_profil: null,
-      photo1: null,
-      photo2: null,
-      photo3: null,
-      photo4: null,
       date_anniversaire: compteClient.date_anniversaire,
       description: compteClient.description,
     });
@@ -372,10 +295,6 @@ export class ProfileClientComponent implements OnInit {
     const formValues = this.profileForm.value;
 
     Object.keys(formValues).forEach(key => {
-      if (this.fileControlNames.includes(key)) {
-        return;
-      }
-
       const value = formValues[key];
       if (key === 'password' && !value) {
         return;
@@ -386,20 +305,12 @@ export class ProfileClientComponent implements OnInit {
       }
     });
 
-    this.fileControlNames.forEach(controlName => {
-      const file = this.selectedFiles[controlName];
-      if (file instanceof File) {
-        formData.append(controlName, file);
-      }
-    });
-
     formData.append('id', this.currentCompte_ClientId.toString());
 
     this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
       next: (updatedClient: Client) => {
         this.clientLog = updatedClient;
         this.clients = updatedClient ? [updatedClient] : [];
-        this.selectedFiles = {};
         this.isLoading = false;
 
         Swal.fire({
@@ -427,6 +338,5 @@ export class ProfileClientComponent implements OnInit {
 
   closeModal(): void {
     this.isModalOpen = false;
-    this.selectedFiles = {};
   }
 }

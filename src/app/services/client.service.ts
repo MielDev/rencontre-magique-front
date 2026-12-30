@@ -2,7 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subject, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { Client } from '../interfaces/client';
 import { environment } from '../environments/environment';
+
+export type PhotoField = 'photo_profil' | 'photo1' | 'photo2' | 'photo3' | 'photo4';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +38,18 @@ export class ClientService {
 
   updateClient(id: string, updateData: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/${id}`, updateData).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  setMainPhoto(field: PhotoField): Observable<Client> {
+    return this.http.put<Client>(`${this.apiUrl}/me/photos/main`, { field }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  deletePhoto(field: PhotoField): Observable<Client> {
+    return this.http.delete<Client>(`${this.apiUrl}/me/photos/${field}`).pipe(
       catchError(this.handleError)
     );
   }
