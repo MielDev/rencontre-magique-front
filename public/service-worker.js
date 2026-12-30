@@ -1,9 +1,11 @@
-const CACHE_VERSION = 'rencontre-magique-pwa-v1';
+const CACHE_VERSION = 'easylova-pwa-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/favicon.png',
+  '/brand/logo-fond-sombre.svg',
+  '/brand/logo-fond-clair.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/maskable-192.png',

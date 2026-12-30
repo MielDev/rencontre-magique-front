@@ -1,4 +1,75 @@
-/* ── Styles globaux Rencontre Magique ────────────────────────────────── */
+/* ── Charte EasyLova ─────────────────────────────────────────────────────
+   Toute couleur de l'interface vient de ces variables.
+   Texte sur champagne : bordeaux (jamais blanc, contraste insuffisant).
+   Texte champagne sur fond clair : utiliser --el-or.
+   ─────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Couleurs de la charte */
+  --el-bordeaux: #481c2b;
+  --el-ivoire: #f5efe7;
+  --el-champagne: #c6a46a;
+  --el-rose: #d9a6ad;
+
+  /* Nuances derivees */
+  --el-nuit: #2f111b;
+  --el-prune: #7a3a4d;
+  --el-or: #7d6030;
+  --el-champagne-vif: #d4b580;
+  --el-perle: #fcfaf6;
+  --el-bord: #e5dacb;
+  --el-encre: #33222a;
+  --el-gris: #6b5860;
+
+  /* Etats */
+  --el-valide: #3c6b57;
+  --el-erreur: #b3293a;
+
+  /* Typographies */
+  --el-titre: "Cormorant Garamond", Garamond, Georgia, serif;
+  --el-texte: "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Le selecteur double passe devant les styles des bibliotheques, chargees apres. */
+html body :is(h1, h2, h3) {
+  font-family: var(--el-titre);
+  font-variant-numeric: lining-nums;
+}
+
+html body .footer-links h2 {
+  font-family: var(--el-texte);
+  text-align: left;
+}
+
+html body :focus-visible {
+  outline: 2px solid var(--el-champagne);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--el-rose);
+  color: var(--el-bordeaux);
+}
+
+/* Fenetres d'alerte */
+html body .swal2-popup:not(.swal2-toast) {
+  background: var(--el-perle);
+  border-radius: 8px;
+  color: var(--el-encre);
+  font-family: var(--el-texte);
+}
+
+html body .swal2-title {
+  font-family: var(--el-titre);
+}
+
+html body .swal2-popup:not(.swal2-toast) .swal2-title {
+  color: var(--el-bordeaux);
+  font-size: 1.9rem;
+}
+
+html body .swal2-confirm.swal2-styled {
+  background-color: var(--el-bordeaux);
+}
 
 /* View Transitions API — transition douce entre les routes Angular */
 @keyframes fade-in  { from { opacity: 0; } }

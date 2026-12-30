@@ -4,8 +4,8 @@
 
 .signup-page {
   min-height: 100vh;
-  background: #fff7f2;
-  color: #35262c;
+  background: var(--el-ivoire);
+  color: var(--el-encre);
 }
 
 .signup-hero {
@@ -19,7 +19,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(43, 19, 28, 0.88) 0%, rgba(91, 35, 51, 0.62) 44%, rgba(255, 247, 242, 0.92) 100%),
+    linear-gradient(90deg, rgba(47, 17, 27, 0.88) 0%, rgba(72, 28, 43, 0.62) 44%, rgba(245, 239, 231, 0.92) 100%),
     url("/img/about01-optimized.jpg") center / cover no-repeat;
 }
 
@@ -45,7 +45,7 @@
   border-radius: 8px;
   padding: 0 12px;
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px);
@@ -53,10 +53,10 @@
 }
 
 .eyebrow {
-  color: #ffd7cf;
+  color: var(--el-rose);
   display: block;
   font-size: 0.82rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0;
   margin-bottom: 14px;
   text-transform: uppercase;
@@ -65,7 +65,7 @@
 h1 {
   color: #ffffff;
   font-size: clamp(2.8rem, 6vw, 5.8rem);
-  font-weight: 950;
+  font-weight: 600;
   line-height: 0.98;
   margin: 0 0 22px;
 }
@@ -94,14 +94,14 @@ h1 {
 }
 
 .assurance-grid i {
-  color: #ffd7cf;
+  color: var(--el-rose);
   font-size: 1.35rem;
 }
 
 .assurance-grid strong {
   display: block;
   color: #ffffff;
-  font-weight: 900;
+  font-weight: 700;
   margin: 10px 0 5px;
 }
 
@@ -129,7 +129,7 @@ h1 {
 
   .signup-hero__media {
     background:
-      linear-gradient(180deg, rgba(43, 19, 28, 0.9) 0%, rgba(91, 35, 51, 0.76) 48%, #fff7f2 100%),
+      linear-gradient(180deg, rgba(47, 17, 27, 0.9) 0%, rgba(72, 28, 43, 0.76) 48%, var(--el-ivoire) 100%),
       url("/img/about01-optimized.jpg") center / cover no-repeat;
   }
 

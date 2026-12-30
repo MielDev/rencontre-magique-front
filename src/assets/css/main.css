@@ -12,42 +12,42 @@
 --------------------------------------------------------------*/
 /* Fonts */
 :root {
-  --default-font: "Roboto",  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --heading-font: "Raleway",  sans-serif;
-  --nav-font: "Poppins",  sans-serif;
+  --default-font: var(--el-texte);
+  --heading-font: var(--el-titre);
+  --nav-font: var(--el-texte);
 }
 
 /* Global Colors - Les couleurs suivantes sont utilisées sur l'ensemble du site web. Les mettre à jour ici permet de changer le schéma de couleurs global du site. */
 :root {
-  --background-color: #fdf5f1; /* Fond beige clair pour une ambiance chaleureuse */
-  --default-color: #5a5a5a; /* Gris doux pour la majorité du texte */
-  --heading-color: #5b2333; /* Bordeaux foncé pour les titres et sous-titres */
-  --accent-color: #ff6b6b; /* Corail vif pour les éléments interactifs (boutons, liens, etc.) */
+  --background-color: var(--el-ivoire);
+  --default-color: var(--el-gris);
+  --heading-color: var(--el-bordeaux);
+  --accent-color: var(--el-prune);
   --surface-color: #ffffff; /* Blanc pour les éléments en surface comme les cartes */
-  --contrast-color: #2e2e2e; /* Gris très foncé pour assurer une bonne lisibilité */
+  --contrast-color: var(--el-encre);
 }
 
 /* Nav Menu Colors - Couleurs spécifiques pour le menu de navigation afin de permettre une personnalisation plus poussée */
 :root {
-  --nav-color: #ffeae3; /* Rose pastel pour le fond du menu de navigation */
-  --nav-hover-color: #ff6b6b; /* Corail pour indiquer les interactions sur les liens du menu */
-  --nav-mobile-background-color: #5b2333; /* Bordeaux foncé pour le fond de la navigation mobile */
+  --nav-color: var(--el-ivoire);
+  --nav-hover-color: var(--el-champagne);
+  --nav-mobile-background-color: var(--el-bordeaux);
   --nav-dropdown-background-color: #ffffff; /* Blanc pour les éléments du menu déroulant */
-  --nav-dropdown-color: #5a5a5a; /* Gris doux pour les liens du menu déroulant */
-  --nav-dropdown-hover-color: #ff6b6b; /* Corail pour les liens du menu déroulant au survol */
+  --nav-dropdown-color: var(--el-gris);
+  --nav-dropdown-hover-color: var(--el-prune);
 }
 
 /* Color Presets - Classes pour appliquer des couleurs spécifiques à certaines sections ou éléments */
 .light-background {
-  --background-color: #fff7f3; /* Beige clair pour les sections à fond clair */
+  --background-color: var(--el-perle);
   --surface-color: #ffffff; /* Blanc pour les surfaces */
 }
 
 .dark-background {
-  --background-color: #5b2333; /* Bordeaux foncé pour une apparence élégante */
+  --background-color: var(--el-bordeaux);
   --default-color: #ffffff; /* Blanc pour le texte sur fond sombre */
   --heading-color: #ffffff; /* Blanc pour les titres sur fond sombre */
-  --surface-color: #7a3c4b; /* Une teinte plus claire du bordeaux pour les surfaces */
+  --surface-color: var(--el-prune);
   --contrast-color: #f5f5f5; /* Gris très clair pour un bon contraste */
 }
 
@@ -222,7 +222,7 @@ h6 {
 # Global Header
 --------------------------------------------------------------*/
 .header {
-  --background-color: #5b2333;
+  --background-color: var(--el-bordeaux);
   --default-color: #ffffff;
   --heading-color: #ffffff;
   color: var(--default-color);
@@ -659,7 +659,7 @@ h6 {
 
 .scroll-top i {
   font-size: 24px;
-  color: var(--contrast-color);
+  color: var(--el-ivoire);
   line-height: 0;
 }
 
@@ -1823,8 +1823,7 @@ section,
         }
 
         h2 {
-            color: #333;
-            text-align: center;
+            color: var(--el-bordeaux);
             margin-bottom: 1.5rem;
         }
 
@@ -1835,7 +1834,7 @@ section,
         label {
             display: block;
             margin-bottom: 0.5rem;
-            color: #555;
+            color: var(--el-encre);
         }
 
         input[type="text"],
@@ -1844,7 +1843,7 @@ section,
         select {
             width: 100%;
             padding: 0.5rem;
-            border: 1px solid #ddd;
+            border: 1px solid var(--el-bord);
             border-radius: 10px;
             font-size: 1rem;
         }
@@ -1877,8 +1876,8 @@ section,
         .submit-btn {
             width: 100%;
             padding: 0.75rem;
-            background-color: #ff6b6b;  
-            color: white;
+            background-color: var(--el-champagne);
+            color: var(--el-bordeaux);
             border: none;
             border-radius: 4px;
             font-size: 1rem;
@@ -1887,11 +1886,11 @@ section,
         }
 
         .submit-btn:hover {
-            background-color: #fd5555;
+            background-color: var(--el-champagne-vif);
         }
 
         a {
-            color: #3498db;
+            color: var(--el-prune);
             text-decoration: none;
         }
 

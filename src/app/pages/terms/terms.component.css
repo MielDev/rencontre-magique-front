@@ -1,14 +1,14 @@
 
-        :root {
-            --primary-color: #4a90e2;
-            --text-color: #333;
+        :host {
+            --primary-color: var(--el-bordeaux);
+            --text-color: var(--el-encre);
             --background-color: #fff;
-            --secondary-background: #f5f7fa;
-            --border-color: #e1e4e8;
+            --secondary-background: var(--el-ivoire);
+            --border-color: var(--el-bord);
         }
 
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: var(--el-texte);
             line-height: 1.6;
             color: var(--text-color);
             max-width: 800px;
@@ -37,8 +37,12 @@
             margin-bottom: 0.5rem;
         }
 
+        .header h1 {
+            color: var(--el-ivoire);
+        }
+
         .last-edited {
-            color: #666;
+            color: var(--el-rose);
             font-size: 0.9em;
             font-style: italic;
         }
@@ -63,7 +67,7 @@
 
         .company-info {
             font-style: italic;
-            color: #666;
+            color: var(--el-gris);
         }
 
                  ul {

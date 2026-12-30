@@ -20,7 +20,7 @@
 }
 .pricing-item:hover {
   transform: translateY(-8px);
-  box-shadow: 0 20px 50px rgba(91, 35, 51, 0.14);
+  box-shadow: 0 20px 50px rgba(72, 28, 43, 0.14);
 }
 .pricing-item.featured {
   transform: scale(1.04);
@@ -30,8 +30,8 @@
 }
 
 .pricing-section {
-  background: #fff7f3;
-  color: #352b2f;
+  background: var(--el-ivoire);
+  color: var(--el-encre);
   min-height: calc(100vh - 120px);
   padding: 120px 24px 56px;
 }
@@ -43,13 +43,13 @@
 }
 
 .pricing-header h1 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: 2rem;
   margin: 0 0 12px;
 }
 
 .pricing-header p {
-  color: #665b60;
+  color: var(--el-gris);
   font-size: 1rem;
   line-height: 1.6;
   margin: 0;
@@ -65,22 +65,22 @@
 
 .pricing-item {
   background: #ffffff;
-  border: 1px solid #f0d7d0;
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
-  box-shadow: 0 10px 24px rgba(68, 44, 52, 0.08);
+  box-shadow: 0 10px 24px rgba(72, 28, 43, 0.08);
   min-height: 290px;
   padding: 24px;
   position: relative;
 }
 
 .pricing-item.featured {
-  border-color: #f06464;
+  border-color: var(--el-champagne);
 }
 
 .badge {
-  background: #f06464;
+  background: var(--el-champagne);
   border-radius: 999px;
-  color: #ffffff;
+  color: var(--el-bordeaux);
   font-size: 0.78rem;
   font-weight: 700;
   padding: 5px 10px;
@@ -90,23 +90,23 @@
 }
 
 .pricing-item h2 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: 1.18rem;
   margin: 0 0 18px;
   padding-right: 76px;
 }
 
 .coins {
-  color: #17806d;
+  color: var(--el-valide);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 8px;
 }
 
 .price {
-  color: #f06464;
+  color: var(--el-or);
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 20px;
 }
 
@@ -117,31 +117,32 @@ ul {
 }
 
 li {
-  color: #665b60;
+  color: var(--el-gris);
   margin-bottom: 8px;
 }
 
 li::before {
-  color: #17806d;
+  color: var(--el-valide);
   content: "+";
-  font-weight: 800;
+  font-weight: 700;
   margin-right: 8px;
 }
 
 button {
-  background: #5b2333;
+  background: var(--el-bordeaux);
   border: 0;
   border-radius: 6px;
   color: #ffffff;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
   min-height: 44px;
   padding: 12px 16px;
   width: 100%;
 }
 
 button:hover {
-  background: #f06464;
+  background: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
 }
 
 @media (max-width: 720px) {

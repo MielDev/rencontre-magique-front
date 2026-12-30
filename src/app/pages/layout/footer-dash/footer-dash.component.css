@@ -3,7 +3,7 @@
 }
 
 .dashboard-footer {
-  background: #341824;
+  background: var(--el-nuit);
   color: rgba(255, 255, 255, 0.78);
   padding: 20px 16px;
 }
@@ -22,10 +22,10 @@
   gap: 2px;
 }
 
-.footer-brand strong {
-  color: #ffffff;
-  font-size: 0.98rem;
-  font-weight: 900;
+.footer-brand img {
+  height: 32px;
+  justify-self: start;
+  width: auto;
 }
 
 .footer-brand span,
@@ -50,7 +50,7 @@
   color: #ffffff;
   display: inline-flex;
   font-size: 0.78rem;
-  font-weight: 850;
+  font-weight: 700;
   gap: 6px;
   min-height: 34px;
   padding: 7px 9px;
@@ -58,7 +58,7 @@
 }
 
 .trust-row i {
-  color: #ffd0c7;
+  color: var(--el-rose);
 }
 
 .footer-links {
@@ -71,12 +71,12 @@
 
 .footer-links a {
   color: rgba(255, 255, 255, 0.84);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .footer-links a:hover {
-  color: #ffd0c7;
+  color: var(--el-rose);
 }
 
 .footer-inner p {
@@ -90,6 +90,10 @@
   .footer-inner {
     grid-template-columns: 1fr;
     text-align: center;
+  }
+
+  .footer-brand img {
+    justify-self: center;
   }
 
   .footer-links {

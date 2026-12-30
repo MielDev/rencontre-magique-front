@@ -1,11 +1,11 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #30252d;
+  color: var(--el-encre);
   background:
-    radial-gradient(circle at 12% 12%, rgba(255, 100, 103, 0.14), transparent 28%),
-    radial-gradient(circle at 84% 18%, rgba(33, 191, 139, 0.12), transparent 30%),
-    linear-gradient(135deg, #fff8f4 0%, #f6f0ec 52%, #eef8f5 100%);
+    radial-gradient(circle at 12% 12%, rgba(198, 164, 106, 0.14), transparent 28%),
+    radial-gradient(circle at 84% 18%, rgba(217, 166, 173, 0.12), transparent 30%),
+    linear-gradient(135deg, var(--el-ivoire) 0%, var(--el-ivoire) 52%, var(--el-perle) 100%);
 }
 
 .safety-page {
@@ -19,10 +19,10 @@
 .report-panel,
 .tips-panel,
 .reports-history {
-  border: 1px solid rgba(127, 37, 58, 0.14);
+  border: 1px solid rgba(72, 28, 43, 0.14);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 20px 58px rgba(71, 36, 47, 0.12);
+  box-shadow: 0 20px 58px rgba(72, 28, 43, 0.12);
   backdrop-filter: blur(18px);
 }
 
@@ -35,10 +35,10 @@
 }
 
 .eyebrow {
-  color: #b4435b;
+  color: var(--el-prune);
   display: block;
   font-size: 0.72rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
 }
@@ -51,8 +51,8 @@ p {
 
 h1,
 h2 {
-  color: #5f2133;
-  font-weight: 900;
+  color: var(--el-bordeaux);
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -67,7 +67,7 @@ h2 {
 .panel-heading p,
 .report-card p,
 .empty-reports span {
-  color: #80636f;
+  color: var(--el-gris);
 }
 
 .hero-action,
@@ -78,10 +78,10 @@ h2 {
   gap: 8px;
   border: 0;
   border-radius: 8px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ff6467, #c23a55);
-  box-shadow: 0 14px 30px rgba(194, 58, 85, 0.24);
-  font-weight: 850;
+  color: var(--el-bordeaux);
+  background: var(--el-champagne);
+  box-shadow: 0 14px 30px rgba(198, 164, 106, 0.48);
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -117,8 +117,8 @@ h2 {
   place-items: center;
   flex: 0 0 auto;
   border-radius: 8px;
-  color: #c23a55;
-  background: #fff0ec;
+  color: var(--el-prune);
+  background: var(--el-ivoire);
 }
 
 .panel-heading h2,
@@ -136,17 +136,17 @@ h2 {
 .report-form label {
   display: grid;
   gap: 7px;
-  color: #5f2133;
+  color: var(--el-bordeaux);
   font-size: 0.88rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .report-form select,
 .report-form textarea {
   width: 100%;
-  border: 1px solid rgba(127, 37, 58, 0.16);
+  border: 1px solid rgba(72, 28, 43, 0.16);
   border-radius: 8px;
-  color: #30252d;
+  color: var(--el-encre);
   background: #ffffff;
   font: inherit;
   outline: 0;
@@ -187,7 +187,7 @@ h2 {
   grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  color: #57444c;
+  color: var(--el-gris);
   line-height: 1.45;
 }
 
@@ -197,8 +197,8 @@ h2 {
   display: grid;
   place-items: center;
   border-radius: 8px;
-  color: #075e55;
-  background: rgba(202, 243, 234, 0.86);
+  color: var(--el-valide);
+  background: rgba(60, 107, 87, 0.12);
 }
 
 .reports-history {
@@ -216,7 +216,7 @@ h2 {
   display: grid;
   gap: 8px;
   padding: 16px;
-  border: 1px solid rgba(127, 37, 58, 0.12);
+  border: 1px solid rgba(72, 28, 43, 0.12);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.82);
 }
@@ -225,19 +225,19 @@ h2 {
   width: fit-content;
   padding: 5px 9px;
   border-radius: 8px;
-  color: #8b3343;
-  background: #fff0ec;
+  color: var(--el-prune);
+  background: var(--el-ivoire);
   font-size: 0.75rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .status-chip.resolved {
-  color: #075e55;
-  background: #d9f7ee;
+  color: var(--el-valide);
+  background: rgba(60, 107, 87, 0.12);
 }
 
 .report-card strong {
-  color: #5f2133;
+  color: var(--el-bordeaux);
 }
 
 .report-card p {
@@ -246,7 +246,7 @@ h2 {
 }
 
 .report-card small {
-  color: #9a6b76;
+  color: var(--el-gris);
   font-weight: 700;
 }
 
@@ -255,18 +255,18 @@ h2 {
   justify-items: center;
   gap: 8px;
   padding: 28px 16px;
-  border: 1px dashed rgba(127, 37, 58, 0.18);
+  border: 1px dashed rgba(72, 28, 43, 0.18);
   border-radius: 8px;
   text-align: center;
 }
 
 .empty-reports i {
-  color: #21bf8b;
+  color: var(--el-valide);
   font-size: 2rem;
 }
 
 .empty-reports strong {
-  color: #5f2133;
+  color: var(--el-bordeaux);
 }
 
 @media (max-width: 860px) {

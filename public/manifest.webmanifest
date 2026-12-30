@@ -1,8 +1,8 @@
 {
   "id": "/?source=pwa",
-  "name": "Rencontre Magique",
-  "short_name": "Rencontre",
-  "description": "Rencontre Magique vous permet de discuter et de retrouver vos conversations depuis une application installable.",
+  "name": "EasyLova",
+  "short_name": "EasyLova",
+  "description": "EasyLova vous permet de discuter et de retrouver vos conversations depuis une application installable.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -14,8 +14,8 @@
     "browser"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#fff7f8",
-  "theme_color": "#c23a55",
+  "background_color": "#f5efe7",
+  "theme_color": "#481c2b",
   "categories": [
     "social",
     "lifestyle"

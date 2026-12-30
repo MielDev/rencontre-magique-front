@@ -54,19 +54,19 @@
 }
 .promise-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 40px rgba(91, 35, 51, 0.12);
+  box-shadow: 0 16px 40px rgba(72, 28, 43, 0.12);
 }
 
 .rm-home {
-  background: #fff7f2;
-  color: #35262c;
+  background: var(--el-ivoire);
+  color: var(--el-encre);
   overflow: hidden;
 }
 
 .rm-hero {
   align-items: center;
   background:
-    linear-gradient(90deg, rgba(43, 19, 28, 0.82) 0%, rgba(91, 35, 51, 0.55) 48%, rgba(255, 247, 242, 0.1) 100%),
+    linear-gradient(90deg, rgba(47, 17, 27, 0.82) 0%, rgba(72, 28, 43, 0.55) 48%, rgba(245, 239, 231, 0.1) 100%),
     url("/img/about01-optimized.jpg") center / cover no-repeat;
   display: flex;
   min-height: 86vh;
@@ -75,7 +75,7 @@
 }
 
 .hero-overlay {
-  background: linear-gradient(180deg, rgba(255, 247, 242, 0) 70%, #fff7f2 100%);
+  background: linear-gradient(180deg, rgba(245, 239, 231, 0) 70%, var(--el-ivoire) 100%);
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -92,26 +92,32 @@
 
 .eyebrow {
   align-items: center;
-  color: #ffd7cf;
+  color: var(--el-rose);
   display: inline-flex;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0;
   margin-bottom: 16px;
   text-transform: uppercase;
 }
 
 .eyebrow.dark {
-  color: #c7515d;
+  color: var(--el-prune);
 }
 
 .hero-copy h1 {
   color: #ffffff;
   font-size: clamp(3rem, 7vw, 6.5rem);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 0.95;
   margin: 0 0 22px;
+}
+
+.hero-copy h1 img {
+  height: auto;
+  max-width: 100%;
+  width: clamp(280px, 46vw, 560px);
 }
 
 .hero-copy p {
@@ -137,7 +143,7 @@
   align-items: center;
   border-radius: 8px;
   display: inline-flex;
-  font-weight: 800;
+  font-weight: 700;
   justify-content: center;
   min-height: 48px;
   padding: 13px 20px;
@@ -146,17 +152,17 @@
 
 .primary-action,
 .submit-btn {
-  background: #ff6f61;
-  border: 1px solid #ff6f61;
-  color: #ffffff;
-  box-shadow: 0 12px 28px rgba(255, 111, 97, 0.28);
+  background: var(--el-champagne);
+  border: 1px solid var(--el-champagne);
+  color: var(--el-bordeaux);
+  box-shadow: 0 12px 28px rgba(198, 164, 106, 0.28);
 }
 
 .primary-action:hover,
 .submit-btn:hover {
-  background: #e95e55;
-  border-color: #e95e55;
-  color: #ffffff;
+  background: var(--el-champagne-vif);
+  border-color: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
 }
 
 .secondary-action {
@@ -174,13 +180,13 @@
 .tertiary-action {
   background: #ffffff;
   border: 1px solid #ffffff;
-  color: #5b2333;
+  color: var(--el-bordeaux);
 }
 
 .tertiary-action:hover {
-  background: #fff0ec;
-  border-color: #fff0ec;
-  color: #5b2333;
+  background: var(--el-ivoire);
+  border-color: var(--el-ivoire);
+  color: var(--el-bordeaux);
 }
 
 .trust-row {
@@ -218,9 +224,9 @@
 
 .section-heading span,
 .form-title span {
-  color: #c7515d;
+  color: var(--el-prune);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -228,9 +234,9 @@
 .experience-copy h2,
 .signup-copy h2,
 .contact-layout h2 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: clamp(2rem, 4vw, 3.35rem);
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.08;
   margin: 10px 0 16px;
 }
@@ -239,7 +245,7 @@
 .experience-copy p,
 .signup-copy p,
 .contact-layout p {
-  color: #6f6268;
+  color: var(--el-gris);
   font-size: 1.04rem;
   line-height: 1.75;
   margin: 0;
@@ -253,17 +259,17 @@
 
 .promise-card {
   background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(199, 81, 93, 0.18);
+  border: 1px solid rgba(198, 164, 106, 0.36);
   border-radius: 8px;
-  box-shadow: 0 18px 40px rgba(91, 35, 51, 0.08);
+  box-shadow: 0 18px 40px rgba(72, 28, 43, 0.08);
   padding: 26px;
 }
 
 .promise-card i {
   align-items: center;
-  background: #fff0ec;
+  background: var(--el-ivoire);
   border-radius: 8px;
-  color: #c7515d;
+  color: var(--el-prune);
   display: inline-flex;
   font-size: 1.35rem;
   height: 44px;
@@ -275,15 +281,15 @@
 .promise-card h3,
 .step h3,
 .form-title h3 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: 1.15rem;
-  font-weight: 850;
+  font-weight: 600;
   margin: 0 0 10px;
 }
 
 .promise-card p,
 .step p {
-  color: #6f6268;
+  color: var(--el-gris);
   line-height: 1.65;
   margin: 0;
 }
@@ -324,8 +330,8 @@
 
 .step {
   align-items: flex-start;
-  background: #fff7f2;
-  border: 1px solid #f0d9d0;
+  background: var(--el-ivoire);
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
   display: grid;
   gap: 16px;
@@ -335,11 +341,11 @@
 
 .step strong {
   align-items: center;
-  background: #5b2333;
+  background: var(--el-bordeaux);
   border-radius: 8px;
   color: #ffffff;
   display: inline-flex;
-  font-weight: 900;
+  font-weight: 700;
   height: 44px;
   justify-content: center;
   width: 44px;
@@ -347,8 +353,8 @@
 
 .signup-section {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(255, 247, 242, 0.92)),
-    #fff7f2;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(245, 239, 231, 0.92)),
+    var(--el-ivoire);
 }
 
 .confidence-list {
@@ -359,35 +365,35 @@
 
 .inline-page-link {
   align-items: center;
-  color: #c7515d;
+  color: var(--el-prune);
   display: inline-flex;
-  font-weight: 850;
+  font-weight: 700;
   margin-top: 16px;
   text-decoration: none;
 }
 
 .inline-page-link:hover {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   text-decoration: underline;
 }
 
 .confidence-list div {
   align-items: center;
-  color: #4d4046;
+  color: var(--el-encre);
   display: flex;
   gap: 10px;
 }
 
 .confidence-list i {
-  color: #17806d;
+  color: var(--el-valide);
   font-size: 1.18rem;
 }
 
 .signup-card {
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(199, 81, 93, 0.2);
+  border: 1px solid rgba(198, 164, 106, 0.4);
   border-radius: 8px;
-  box-shadow: 0 24px 56px rgba(91, 35, 51, 0.12);
+  box-shadow: 0 24px 56px rgba(72, 28, 43, 0.12);
   padding: 28px;
   backdrop-filter: blur(14px);
 }
@@ -406,33 +412,33 @@
 }
 
 label {
-  color: #4b3840;
+  color: var(--el-encre);
   display: block;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 
 .form-control {
-  background: #fffaf7;
-  border: 1px solid #ead0c8;
+  background: var(--el-perle);
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
-  color: #35262c;
+  color: var(--el-encre);
   min-height: 46px;
   padding: 11px 13px;
   width: 100%;
 }
 
 .form-control:focus {
-  border-color: #ff6f61;
-  box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.14);
+  border-color: var(--el-champagne);
+  box-shadow: 0 0 0 4px rgba(198, 164, 106, 0.14);
   outline: none;
 }
 
 .form-control.is-invalid,
 .choice-list.is-invalid,
 .terms-row input.is-invalid {
-  border-color: #dc3545;
+  border-color: var(--el-erreur);
 }
 
 .form-grid {
@@ -455,15 +461,15 @@ label {
 }
 
 .password-field button {
-  background: #5b2333;
-  border: 1px solid #5b2333;
+  background: var(--el-bordeaux);
+  border: 1px solid var(--el-bordeaux);
   border-radius: 0 8px 8px 0;
   color: #ffffff;
 }
 
 .choice-list {
-  background: #fffaf7;
-  border: 1px solid #ead0c8;
+  background: var(--el-perle);
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
   display: grid;
   gap: 8px;
@@ -483,17 +489,17 @@ label {
 .choice-list span {
   align-items: center;
   border-radius: 6px;
-  color: #5b2333;
+  color: var(--el-bordeaux);
   cursor: pointer;
   display: flex;
-  font-weight: 800;
+  font-weight: 700;
   justify-content: center;
   min-height: 34px;
   padding: 7px 8px;
 }
 
 .choice-list input:checked + span {
-  background: #5b2333;
+  background: var(--el-bordeaux);
   color: #ffffff;
 }
 
@@ -509,20 +515,20 @@ label {
 }
 
 .terms-row label {
-  color: #6f6268;
-  font-weight: 650;
+  color: var(--el-gris);
+  font-weight: 600;
   line-height: 1.5;
   margin: 0;
 }
 
 .terms-row a,
 .login-link a {
-  color: #c7515d;
-  font-weight: 850;
+  color: var(--el-prune);
+  font-weight: 700;
 }
 
 .form-error {
-  color: #c83244;
+  color: var(--el-erreur);
   font-size: 0.82rem;
   font-weight: 700;
   margin-top: 6px;
@@ -536,7 +542,7 @@ label {
 }
 
 .login-link {
-  color: #6f6268;
+  color: var(--el-gris);
   margin: 16px 0 0;
   text-align: center;
 }
@@ -546,7 +552,7 @@ label {
 }
 
 .contact-layout {
-  background: #5b2333;
+  background: var(--el-bordeaux);
   border-radius: 8px;
   color: #ffffff;
   padding: 36px;
@@ -557,13 +563,17 @@ label {
   color: #ffffff;
 }
 
+.contact-layout .eyebrow.dark {
+  color: var(--el-rose);
+}
+
 .contact-actions {
   justify-content: flex-end;
 }
 
 .contact-actions span {
-  color: #ffd7cf;
-  font-weight: 800;
+  color: var(--el-rose);
+  font-weight: 700;
 }
 
 @media (max-width: 992px) {

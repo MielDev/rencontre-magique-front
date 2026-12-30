@@ -3,10 +3,10 @@
 }
 
 .site-header {
-  background: rgba(55, 24, 36, 0.9);
+  background: rgba(47, 17, 27, 0.9);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 40px rgba(54, 20, 32, 0.18);
-  color: #fff8f5;
+  box-shadow: 0 16px 40px rgba(47, 17, 27, 0.18);
+  color: var(--el-perle);
   left: 0;
   padding: 12px 0;
   position: fixed;
@@ -18,8 +18,8 @@
 }
 
 :host-context(.scrolled) .site-header {
-  background: rgba(55, 24, 36, 0.96);
-  box-shadow: 0 12px 30px rgba(54, 20, 32, 0.24);
+  background: rgba(47, 17, 27, 0.96);
+  box-shadow: 0 12px 30px rgba(47, 17, 27, 0.24);
   padding: 9px 0;
 }
 
@@ -36,7 +36,7 @@
 
 .brand {
   align-items: center;
-  color: #fff8f5;
+  color: var(--el-perle);
   display: inline-flex;
   flex: 0 0 auto;
   gap: 10px;
@@ -46,42 +46,13 @@
 
 .brand:hover,
 .brand:focus {
-  color: #fff8f5;
+  color: var(--el-perle);
   text-decoration: none;
 }
 
 .brand img {
-  background: #fff8f5;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 8px;
-  box-shadow: 0 10px 26px rgba(16, 8, 12, 0.18);
-  height: 42px;
-  margin: 0;
-  object-fit: contain;
-  padding: 5px;
-  width: 42px;
-}
-
-.brand-copy {
-  display: grid;
-  gap: 2px;
-  line-height: 1.05;
-}
-
-.brand-name {
-  color: #fff8f5;
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.brand-tagline {
-  color: #ffd0c7;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  height: 40px;
+  width: auto;
 }
 
 .navmenu {
@@ -109,7 +80,7 @@
 .navmenu a:focus {
   align-items: center;
   border-radius: 8px;
-  color: rgba(255, 248, 245, 0.86);
+  color: rgba(245, 239, 231, 0.86);
   display: inline-flex;
   font-size: 0.93rem;
   font-weight: 700;
@@ -133,16 +104,16 @@
 
 .nav-cta,
 .nav-cta:focus {
-  background: #ff6b5f;
-  box-shadow: 0 12px 28px rgba(255, 107, 95, 0.28);
-  color: #ffffff !important;
+  background: var(--el-champagne);
+  box-shadow: 0 12px 28px rgba(198, 164, 106, 0.28);
+  color: var(--el-bordeaux) !important;
   padding-inline: 18px !important;
 }
 
 .nav-cta:hover,
 .nav-cta:focus-visible {
-  background: #ff7f73 !important;
-  color: #ffffff !important;
+  background: var(--el-champagne-vif) !important;
+  color: var(--el-bordeaux) !important;
 }
 
 .nav-separator {
@@ -157,7 +128,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
-  color: #fff8f5;
+  color: var(--el-perle);
   cursor: pointer;
   display: none;
   font-size: 1.35rem;
@@ -178,16 +149,7 @@
   }
 
   .brand img {
-    height: 38px;
-    width: 38px;
-  }
-
-  .brand-name {
-    font-size: 1rem;
-  }
-
-  .brand-tagline {
-    display: none;
+    height: 36px;
   }
 
   .mobile-nav-toggle {
@@ -202,7 +164,7 @@
 
   :host-context(.mobile-nav-active) .navmenu {
     align-items: flex-start;
-    background: rgba(55, 24, 36, 0.76);
+    background: rgba(47, 17, 27, 0.76);
     display: flex;
     inset: 0;
     justify-content: center;
@@ -213,10 +175,10 @@
   }
 
   :host-context(.mobile-nav-active) .navmenu > ul {
-    background: #fff8f5;
-    border: 1px solid rgba(91, 35, 51, 0.12);
+    background: var(--el-perle);
+    border: 1px solid rgba(72, 28, 43, 0.12);
     border-radius: 8px;
-    box-shadow: 0 28px 60px rgba(52, 20, 32, 0.28);
+    box-shadow: 0 28px 60px rgba(47, 17, 27, 0.28);
     display: grid;
     gap: 8px;
     inset: auto;
@@ -235,8 +197,8 @@
 
   :host-context(.mobile-nav-active) .navmenu a,
   :host-context(.mobile-nav-active) .navmenu a:focus {
-    border: 1px solid rgba(91, 35, 51, 0.1);
-    color: #4a1f2d;
+    border: 1px solid rgba(72, 28, 43, 0.1);
+    color: var(--el-bordeaux);
     justify-content: center;
     padding: 14px 12px;
     width: 100%;
@@ -244,15 +206,15 @@
 
   :host-context(.mobile-nav-active) .navmenu a:hover,
   :host-context(.mobile-nav-active) .navmenu a:focus-visible {
-    background: #fff0ec;
-    color: #4a1f2d;
+    background: var(--el-ivoire);
+    color: var(--el-bordeaux);
     transform: none;
   }
 
   :host-context(.mobile-nav-active) .nav-cta,
   :host-context(.mobile-nav-active) .nav-cta:focus {
     border-color: transparent;
-    color: #ffffff !important;
+    color: var(--el-bordeaux) !important;
   }
 
   .nav-separator {
@@ -264,13 +226,5 @@
   .header-shell {
     gap: 12px;
     padding: 0 14px;
-  }
-
-  .brand {
-    gap: 8px;
-  }
-
-  .brand-name {
-    font-size: 0.95rem;
   }
 }

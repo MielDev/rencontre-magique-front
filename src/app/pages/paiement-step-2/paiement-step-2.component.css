@@ -1,29 +1,29 @@
 .payment-page {
-  background: #fff7f3;
+  background: var(--el-ivoire);
   min-height: calc(100vh - 120px);
   padding: 120px 20px 56px;
 }
 
 .payment-container {
   background: #ffffff;
-  border: 1px solid #f0d7d0;
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(68, 44, 52, 0.08);
+  box-shadow: 0 12px 28px rgba(72, 28, 43, 0.08);
   margin: 0 auto;
   max-width: 720px;
   padding: 28px;
 }
 
 .payment-summary h1 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: 1.7rem;
   margin: 0 0 24px;
 }
 
 .summary-line {
   align-items: center;
-  border-bottom: 1px solid #f3e4de;
-  color: #665b60;
+  border-bottom: 1px solid var(--el-bord);
+  color: var(--el-gris);
   display: flex;
   justify-content: space-between;
   gap: 20px;
@@ -31,11 +31,11 @@
 }
 
 .summary-line strong {
-  color: #352b2f;
+  color: var(--el-encre);
 }
 
 .summary-line.total strong {
-  color: #f06464;
+  color: var(--el-or);
   font-size: 1.18rem;
 }
 
@@ -47,13 +47,13 @@
 
 .payment-option {
   align-items: center;
-  background: #fff7f3;
+  background: var(--el-ivoire);
   border: 2px solid transparent;
   border-radius: 8px;
-  color: #352b2f;
+  color: var(--el-encre);
   cursor: pointer;
   display: flex;
-  font-weight: 800;
+  font-weight: 700;
   gap: 16px;
   min-height: 76px;
   padding: 16px;
@@ -62,7 +62,7 @@
 
 .payment-option.selected,
 .payment-option:hover {
-  border-color: #f06464;
+  border-color: var(--el-champagne);
 }
 
 .payment-option img {

@@ -4,9 +4,9 @@
 
 .registration-card {
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(199, 81, 93, 0.2);
+  border: 1px solid rgba(198, 164, 106, 0.4);
   border-radius: 8px;
-  box-shadow: 0 24px 56px rgba(91, 35, 51, 0.12);
+  box-shadow: 0 24px 56px rgba(72, 28, 43, 0.12);
   padding: 28px;
   backdrop-filter: blur(14px);
 }
@@ -16,16 +16,16 @@
 }
 
 .form-title span {
-  color: #c7515d;
+  color: var(--el-prune);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .form-title h3 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: 1.45rem;
-  font-weight: 850;
+  font-weight: 600;
   margin: 6px 0 0;
 }
 
@@ -34,33 +34,33 @@
 }
 
 label {
-  color: #4b3840;
+  color: var(--el-encre);
   display: block;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 
 .form-control {
-  background: #fffaf7;
-  border: 1px solid #ead0c8;
+  background: var(--el-perle);
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
-  color: #35262c;
+  color: var(--el-encre);
   min-height: 46px;
   padding: 11px 13px;
   width: 100%;
 }
 
 .form-control:focus {
-  border-color: #ff6f61;
-  box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.14);
+  border-color: var(--el-champagne);
+  box-shadow: 0 0 0 4px rgba(198, 164, 106, 0.14);
   outline: none;
 }
 
 .form-control.is-invalid,
 .choice-list.is-invalid,
 .consent-card input.is-invalid {
-  border-color: #dc3545;
+  border-color: var(--el-erreur);
 }
 
 .form-grid {
@@ -83,16 +83,16 @@ label {
 }
 
 .password-field button {
-  background: #5b2333;
-  border: 1px solid #5b2333;
+  background: var(--el-bordeaux);
+  border: 1px solid var(--el-bordeaux);
   border-radius: 0 8px 8px 0;
   color: #ffffff;
   cursor: pointer;
 }
 
 .choice-list {
-  background: #fffaf7;
-  border: 1px solid #ead0c8;
+  background: var(--el-perle);
+  border: 1px solid var(--el-bord);
   border-radius: 8px;
   display: grid;
   gap: 8px;
@@ -112,17 +112,17 @@ label {
 .choice-list span {
   align-items: center;
   border-radius: 6px;
-  color: #5b2333;
+  color: var(--el-bordeaux);
   cursor: pointer;
   display: flex;
-  font-weight: 800;
+  font-weight: 700;
   justify-content: center;
   min-height: 34px;
   padding: 7px 8px;
 }
 
 .choice-list input:checked + span {
-  background: #5b2333;
+  background: var(--el-bordeaux);
   color: #ffffff;
 }
 
@@ -130,11 +130,11 @@ label {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
   gap: 8px 12px;
-  border: 1px solid rgba(194, 58, 85, 0.16);
+  border: 1px solid rgba(198, 164, 106, 0.32);
   border-radius: 8px;
   margin: 12px 0;
   padding: 14px;
-  background: #fff8f6;
+  background: var(--el-perle);
 }
 
 .consent-card input {
@@ -149,26 +149,26 @@ label {
 }
 
 .consent-card label {
-  color: #35262c;
-  font-weight: 650;
+  color: var(--el-encre);
+  font-weight: 600;
   line-height: 1.5;
   margin: 0;
 }
 
 .consent-card small {
-  color: #7b6570;
+  color: var(--el-gris);
   display: block;
   line-height: 1.45;
 }
 
 .consent-card a,
 .login-link a {
-  color: #c7515d;
-  font-weight: 850;
+  color: var(--el-prune);
+  font-weight: 700;
 }
 
 .form-error {
-  color: #c83244;
+  color: var(--el-erreur);
   font-size: 0.82rem;
   font-weight: 700;
   margin-top: 6px;
@@ -176,14 +176,14 @@ label {
 
 .submit-btn {
   align-items: center;
-  background: #ff6f61;
+  background: var(--el-champagne);
   border: 0;
   border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(255, 111, 97, 0.28);
-  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(198, 164, 106, 0.28);
+  color: var(--el-bordeaux);
   cursor: pointer;
   display: inline-flex;
-  font-weight: 800;
+  font-weight: 700;
   justify-content: center;
   margin-top: 12px;
   min-height: 48px;
@@ -192,11 +192,12 @@ label {
 }
 
 .submit-btn:hover {
-  background: #e95e55;
+  background: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
 }
 
 .login-link {
-  color: #6f6268;
+  color: var(--el-gris);
   margin: 16px 0 0;
   text-align: center;
 }

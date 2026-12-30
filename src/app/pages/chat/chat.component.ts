@@ -519,7 +519,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   getConversationName(chat: ChatConversation | null): string {
     const profile = chat?.ProfilFictif || chat?.otherParty || {};
-    return profile.username || [profile.prenom, profile.nom].filter(Boolean).join(' ') || 'Profil rencontre magique';
+    return profile.username || [profile.prenom, profile.nom].filter(Boolean).join(' ') || 'Profil EasyLova';
   }
 
   getConversationMeta(chat: ChatConversation | null): string {
@@ -788,9 +788,9 @@ export class ChatComponent implements OnInit, OnDestroy {
       title: 'Message non envoyé',
       text: errorMessage || 'Une erreur est survenue pendant l’envoi du message.',
       confirmButtonText: 'OK',
-      confirmButtonColor: '#c23a55',
-      background: '#fffaf8',
-      color: '#35262c',
+      confirmButtonColor: 'var(--el-bordeaux)',
+      background: 'var(--el-perle)',
+      color: 'var(--el-encre)',
     });
   }
 
@@ -803,14 +803,14 @@ export class ChatComponent implements OnInit, OnDestroy {
       title: 'Solde de jetons insuffisant',
       html: `
         <div style="display:grid;gap:14px;text-align:left;">
-          <p style="margin:0;color:#5f4a54;line-height:1.6;">
+          <p style="margin:0;color:var(--el-gris);line-height:1.6;">
             Votre message est conservé, mais il ne peut pas encore être envoyé avec votre solde actuel.
           </p>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:#fff0ec;border:1px solid rgba(199,81,93,.18);">
-            <span style="color:#7d3a46;font-weight:850;">Solde disponible</span>
-            <strong style="color:#c23a55;font-size:1.1rem;">${tokenLabel}</strong>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:var(--el-ivoire);border:1px solid rgba(198, 164, 106, 0.36);">
+            <span style="color:var(--el-prune);font-weight:850;">Solde disponible</span>
+            <strong style="color:var(--el-prune);font-size:1.1rem;">${tokenLabel}</strong>
           </div>
-          <p style="margin:0;color:#7d3a46;line-height:1.55;">
+          <p style="margin:0;color:var(--el-prune);line-height:1.55;">
             Rechargez vos jetons pour continuer la conversation sans perdre votre texte.
           </p>
         </div>
@@ -818,10 +818,10 @@ export class ChatComponent implements OnInit, OnDestroy {
       showCancelButton: true,
       confirmButtonText: 'Acheter des jetons',
       cancelButtonText: 'Plus tard',
-      confirmButtonColor: '#c23a55',
-      cancelButtonColor: '#756673',
-      background: '#fffaf8',
-      color: '#35262c',
+      confirmButtonColor: 'var(--el-bordeaux)',
+      cancelButtonColor: 'var(--el-gris)',
+      background: 'var(--el-perle)',
+      color: 'var(--el-encre)',
       reverseButtons: true,
       focusConfirm: false,
     }).then(result => {

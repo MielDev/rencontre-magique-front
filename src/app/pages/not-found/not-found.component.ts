@@ -21,8 +21,8 @@ import { RouterLink } from '@angular/router';
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fff7f2;
-      color: #35262c;
+      background: var(--el-ivoire);
+      color: var(--el-encre);
       text-align: center;
       padding: 40px 20px;
     }
@@ -31,23 +31,23 @@ import { RouterLink } from '@angular/router';
       display: block;
       font-size: clamp(5rem, 20vw, 10rem);
       font-weight: 900;
-      color: #ff6f61;
+      color: var(--el-or);
       line-height: 1;
       margin-bottom: 16px;
     }
     h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 12px; }
-    p  { color: #7a5c62; margin-bottom: 28px; }
+    p  { color: var(--el-gris); margin-bottom: 28px; }
     .back-home {
       display: inline-block;
-      background: #ff6f61;
-      color: #fff;
+      background: var(--el-champagne);
+      color: var(--el-bordeaux);
       padding: 12px 28px;
       border-radius: 8px;
       font-weight: 700;
       text-decoration: none;
       transition: background 0.2s;
     }
-    .back-home:hover { background: #e95e55; }
+    .back-home:hover { background: var(--el-champagne-vif); }
   `]
 })
 export class NotFoundComponent {}

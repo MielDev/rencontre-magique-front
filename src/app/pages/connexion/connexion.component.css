@@ -3,14 +3,14 @@
 }
 
 .rm-login-page {
-  background: #fff7f2;
-  color: #35262c;
+  background: var(--el-ivoire);
+  color: var(--el-encre);
   min-height: 100vh;
 }
 
 .login-section {
-  background: #fff7f2 !important;
-  color: #35262c;
+  background: var(--el-ivoire) !important;
+  color: var(--el-encre);
   min-height: calc(100vh - 70px);
   overflow: hidden;
   padding: 112px 24px 70px !important;
@@ -28,10 +28,10 @@
 .login-visual {
   align-content: space-between;
   background:
-    linear-gradient(135deg, rgba(52, 24, 36, 0.9), rgba(91, 35, 51, 0.42)),
+    linear-gradient(135deg, rgba(47, 17, 27, 0.9), rgba(72, 28, 43, 0.42)),
     url("/img/about01-optimized.jpg") center / cover no-repeat;
   border-radius: 8px;
-  box-shadow: 0 24px 60px rgba(91, 35, 51, 0.16);
+  box-shadow: 0 24px 60px rgba(72, 28, 43, 0.16);
   display: grid;
   min-height: 560px;
   overflow: hidden;
@@ -43,24 +43,24 @@
 }
 
 .eyebrow {
-  color: #ffd0c7;
+  color: var(--el-rose);
   display: inline-flex;
   font-size: 0.78rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: 0;
   margin-bottom: 14px;
   text-transform: uppercase;
 }
 
 .eyebrow.dark {
-  color: #c7515d;
+  color: var(--el-prune);
   margin-bottom: 8px;
 }
 
 .login-visual h1 {
   color: #ffffff;
   font-size: clamp(2.2rem, 5vw, 4.7rem);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 1;
   margin: 0 0 18px;
@@ -89,16 +89,16 @@
 }
 
 .visual-note i {
-  color: #ffd0c7;
+  color: var(--el-rose);
   font-size: 1.1rem;
 }
 
 .login-card {
   align-self: center;
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(199, 81, 93, 0.16);
+  border: 1px solid rgba(198, 164, 106, 0.32);
   border-radius: 8px;
-  box-shadow: 0 20px 50px rgba(91, 35, 51, 0.12);
+  box-shadow: 0 20px 50px rgba(72, 28, 43, 0.12);
   padding: 34px;
 }
 
@@ -107,15 +107,15 @@
 }
 
 .card-heading h2 {
-  color: #5b2333;
+  color: var(--el-bordeaux);
   font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.05;
   margin: 0 0 12px;
 }
 
 .card-heading p {
-  color: #6f6268;
+  color: var(--el-gris);
   font-size: 0.98rem;
   line-height: 1.6;
   margin: 0;
@@ -132,14 +132,14 @@ form {
 }
 
 .form-field label {
-  color: #4d2a35;
-  font-weight: 850;
+  color: var(--el-bordeaux);
+  font-weight: 700;
 }
 
 .input-shell {
   align-items: center;
-  background: #fffaf8;
-  border: 1px solid rgba(199, 81, 93, 0.22);
+  background: var(--el-perle);
+  border: 1px solid rgba(198, 164, 106, 0.44);
   border-radius: 8px;
   display: grid;
   gap: 10px;
@@ -151,19 +151,19 @@ form {
 
 .input-shell:focus-within {
   background: #ffffff;
-  border-color: rgba(255, 111, 97, 0.72);
-  box-shadow: 0 0 0 4px rgba(255, 111, 97, 0.14);
+  border-color: rgba(198, 164, 106, 0.72);
+  box-shadow: 0 0 0 4px rgba(198, 164, 106, 0.14);
 }
 
 .input-shell i {
-  color: #c7515d;
+  color: var(--el-prune);
   font-size: 1rem;
 }
 
 .input-shell input {
   background: transparent;
   border: 0;
-  color: #3c2a31;
+  color: var(--el-encre);
   font-size: 1rem;
   min-width: 0;
   outline: 0;
@@ -171,12 +171,12 @@ form {
 }
 
 .input-shell input::placeholder {
-  color: rgba(77, 42, 53, 0.44);
+  color: rgba(72, 28, 43, 0.44);
 }
 
 .password-toggle {
   align-items: center;
-  background: #5b2333;
+  background: var(--el-bordeaux);
   border: 0;
   border-radius: 8px;
   color: #ffffff;
@@ -193,7 +193,7 @@ form {
 }
 
 .field-error {
-  color: #b73543;
+  color: var(--el-erreur);
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.35;
@@ -210,7 +210,7 @@ form {
 
 .remember-option {
   align-items: center;
-  color: #5f4c54;
+  color: var(--el-gris);
   display: inline-flex;
   font-size: 0.9rem;
   gap: 8px;
@@ -218,7 +218,7 @@ form {
 }
 
 .remember-option input {
-  accent-color: #c7515d;
+  accent-color: var(--el-prune);
   height: 16px;
   width: 16px;
 }
@@ -228,10 +228,10 @@ form {
 .link-button {
   background: transparent;
   border: 0;
-  color: #c7515d;
+  color: var(--el-prune);
   cursor: pointer;
   font: inherit;
-  font-weight: 850;
+  font-weight: 700;
   padding: 0;
   text-decoration: none;
 }
@@ -240,19 +240,19 @@ form {
 .register-strip a:hover,
 .link-button:hover,
 .link-button:focus-visible {
-  color: #5b2333;
+  color: var(--el-bordeaux);
 }
 
 .login-submit {
   align-items: center;
-  background: #ff6f61;
-  border: 1px solid #ff6f61;
+  background: var(--el-champagne);
+  border: 1px solid var(--el-champagne);
   border-radius: 8px;
-  box-shadow: 0 14px 32px rgba(255, 111, 97, 0.28);
-  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(198, 164, 106, 0.28);
+  color: var(--el-bordeaux);
   display: inline-flex;
   font-size: 1rem;
-  font-weight: 900;
+  font-weight: 700;
   gap: 10px;
   justify-content: center;
   min-height: 54px;
@@ -263,8 +263,9 @@ form {
 
 .login-submit:hover:not(:disabled),
 .login-submit:focus-visible:not(:disabled) {
-  background: #e95e55;
-  border-color: #e95e55;
+  background: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
+  border-color: var(--el-champagne-vif);
   transform: translateY(-1px);
 }
 
@@ -275,10 +276,10 @@ form {
 
 .register-strip {
   align-items: center;
-  background: #fff0ec;
-  border: 1px solid rgba(199, 81, 93, 0.16);
+  background: var(--el-ivoire);
+  border: 1px solid rgba(198, 164, 106, 0.32);
   border-radius: 8px;
-  color: #5f4c54;
+  color: var(--el-gris);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
