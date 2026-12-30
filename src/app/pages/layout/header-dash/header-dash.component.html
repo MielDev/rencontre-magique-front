@@ -1,65 +1,53 @@
-<header id="header" class="header d-flex align-items-center fixed-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+<header class="dashboard-header">
+  <a class="brand-link" routerLink="/dashboard" (click)="closeMobileMenu()" aria-label="Retour au tableau de bord">
+    <img src="/favicon.png" alt="" aria-hidden="true">
+    <span>
+      <strong>Rencontre Magique</strong>
+      <small>Espace membre</small>
+    </span>
+  </a>
 
+  <nav class="dashboard-nav" [class.open]="isMobileMenuOpen" aria-label="Navigation espace membre">
+    <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      (click)="closeMobileMenu()">
+      <i class="bi bi-search-heart" aria-hidden="true"></i>
+      <span>D&eacute;couvrir</span>
+    </a>
+    <a routerLink="/dashboard/chat" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="bi bi-chat-dots" aria-hidden="true"></i>
+      <span>Messages</span>
+    </a>
+    <a routerLink="/dashboard/profile-client" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="bi bi-person-circle" aria-hidden="true"></i>
+      <span>Mon profil</span>
+    </a>
+    <a routerLink="/dashboard/securite" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="bi bi-shield-check" aria-hidden="true"></i>
+      <span>S&eacute;curit&eacute;</span>
+    </a>
+    <a routerLink="/dashboard/buy-coins" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="bi bi-gem" aria-hidden="true"></i>
+      <span>Jetons</span>
+    </a>
+    <button type="button" class="logout-link" (click)="onLogout()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <span>D&eacute;connexion</span>
+    </button>
+  </nav>
 
+  <div class="header-actions">
+    <a class="coins-pill" routerLink="/dashboard/buy-coins" aria-label="Voir mes jetons">
+      <i class="bi bi-coin" aria-hidden="true"></i>
+      <strong>{{ clientLog?.jeton || 0 }}</strong>
+      <span>jetons</span>
+    </a>
 
+    <button type="button" class="menu-toggle" (click)="toggleMobileMenu()" [attr.aria-expanded]="isMobileMenuOpen"
+      aria-label="Ouvrir le menu">
+      <i class="bi" [ngClass]="isMobileMenuOpen ? 'bi-x-lg' : 'bi-list'" aria-hidden="true"></i>
+    </button>
+  </div>
 
-
-
-        <i class="mobile-nav-toggle d-xl-none" [class]="isMobileMenuOpen ? 'bi bi-x' : 'bi bi-list'"
-            (click)="toggleMobileMenu()"></i>
-
-        <nav id="navmenu" class="navmenu" [ngClass]="{'navbar-mobile': isMobileMenuOpen}">
-            <ul>
-
-                <li>
-                    <div class="coins-container ">
-                        <i class="fas fa-coins"></i>
-                        <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
-                    </div>
-                </li>
-
-                <li><button class="btn-getstarted" routerLink="/dashboard" style="color: white;"
-                        (click)="toggleMobileMenu()">Acceuil</button>
-                </li>
-
-                <li><button class="btn-getstarted" routerLink="/dashboard/profile-client" style="color: white;"
-                        (click)="toggleMobileMenu()">Mon
-                        Profil</button>
-                </li>
-
-                <li><button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;"
-                        (click)="toggleMobileMenu()">Acheter des
-                        jetons</button>
-                </li>
-
-                <li><button class="btn-getstarted" routerLink="/dashboard/chat" style="color: white;"
-                        (click)="toggleMobileMenu()">Messagerie</button></li>
-
-                <li><button class="btn-getstarted active" (click)="onLogout()"
-                        style="text-decoration: none;">Déconnexion</button></li>
-                <br>
-
-            </ul>
-        </nav>
-        <a href="/" class="logo d-flex align-items-center me-auto">
-            <!-- Uncomment the line below if you also wish to use an image logo -->
-            <img src="favicon.png" alt="">
-            <h1 class="sitename d-none d-xl-block">Rencontre Magique</h1>
-            <h1 class="sitename d-xl-none">RM</h1>
-
-
-
-        </a>
-
-    </div>
-    <button class="coins-container d-xl-none" routerLink="/dashboard/chat" style="color: white; margin-right: 10px; ">
-        Messagerie</button>
-    <div class="coins-container d-xl-none" style="font-size: 10px; margin-right: 10px;">
-        <i class="fas fa-coins "></i>
-        <span class="coins" style="color: white;">{{ clientLog?.jeton }} Coins</span>
-        <button class="btn-getstarted" routerLink="/dashboard/buy-coins" style="color: white;">Acheter</button>
-    </div>
-
-    <div class="menu-overlay" (click)="toggleMobileMenu()"></div>
+  <button type="button" class="nav-backdrop" [class.visible]="isMobileMenuOpen" (click)="closeMobileMenu()"
+    aria-label="Fermer le menu"></button>
 </header>

@@ -1,0 +1,142 @@
+<form [formGroup]="clientForm" (ngSubmit)="onSubmit()" class="registration-card">
+  <div class="form-title">
+    <span>{{ eyebrow }}</span>
+    <h3>{{ title }}</h3>
+  </div>
+
+  <div class="form-group">
+    <label for="registration-username">Pseudo</label>
+    <input
+      type="text"
+      id="registration-username"
+      formControlName="username"
+      class="form-control"
+      placeholder="Votre pseudo"
+      [ngClass]="{'is-invalid': hasError('username')}" />
+    <div class="form-error" *ngIf="hasError('username')">{{ getErrorMessage('username') }}</div>
+  </div>
+
+  <div class="form-group">
+    <label for="registration-email">Adresse email</label>
+    <input
+      type="email"
+      id="registration-email"
+      formControlName="email"
+      class="form-control"
+      placeholder="vous@example.com"
+      [ngClass]="{'is-invalid': hasError('email')}" />
+    <div class="form-error" *ngIf="hasError('email')">{{ getErrorMessage('email') }}</div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="registration-password">Mot de passe</label>
+      <div class="password-field">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          id="registration-password"
+          formControlName="password"
+          class="form-control"
+          [ngClass]="{'is-invalid': hasError('password')}" />
+        <button type="button" (click)="showPassword = !showPassword" aria-label="Afficher le mot de passe">
+          <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+        </button>
+      </div>
+      <div class="form-error" *ngIf="hasError('password')">{{ getErrorMessage('password') }}</div>
+    </div>
+
+    <div class="form-group">
+      <label for="registration-confirm-password">Confirmation</label>
+      <div class="password-field">
+        <input
+          [type]="showConfirmPassword ? 'text' : 'password'"
+          id="registration-confirm-password"
+          formControlName="confirmPassword"
+          class="form-control"
+          [ngClass]="{'is-invalid': hasError('confirmPassword')}" />
+        <button type="button" (click)="showConfirmPassword = !showConfirmPassword" aria-label="Afficher la confirmation">
+          <i [class]="showConfirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+        </button>
+      </div>
+      <div class="form-error" *ngIf="hasError('confirmPassword')">{{ getErrorMessage('confirmPassword') }}</div>
+    </div>
+  </div>
+
+  <div class="form-grid compact">
+    <div class="form-group">
+      <label for="registration-age">Âge</label>
+      <select id="registration-age" formControlName="age" class="form-control" [ngClass]="{'is-invalid': hasError('age')}">
+        <option value="">Choisir</option>
+        <option *ngFor="let age of ageOptions" [value]="age">{{ age }}</option>
+      </select>
+      <div class="form-error" *ngIf="hasError('age')">{{ getErrorMessage('age') }}</div>
+    </div>
+
+    <div class="form-group">
+      <label>Je suis</label>
+      <div class="choice-list" [ngClass]="{'is-invalid': hasError('sexe')}">
+        <label>
+          <input type="radio" value="Femme" formControlName="sexe" />
+          <span>Femme</span>
+        </label>
+        <label>
+          <input type="radio" value="Homme" formControlName="sexe" />
+          <span>Homme</span>
+        </label>
+      </div>
+      <div class="form-error" *ngIf="hasError('sexe')">{{ getErrorMessage('sexe') }}</div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Je recherche</label>
+    <div class="choice-list" [ngClass]="{'is-invalid': hasError('interresser_par')}">
+      <label>
+        <input type="radio" value="Femme" formControlName="interresser_par" />
+        <span>Une femme</span>
+      </label>
+      <label>
+        <input type="radio" value="Homme" formControlName="interresser_par" />
+        <span>Un homme</span>
+      </label>
+    </div>
+    <div class="form-error" *ngIf="hasError('interresser_par')">{{ getErrorMessage('interresser_par') }}</div>
+  </div>
+
+  <div class="consent-card">
+    <input
+      type="checkbox"
+      id="registration-terms"
+      formControlName="terms"
+      [ngClass]="{'is-invalid': hasError('terms')}" />
+    <label for="registration-terms">
+      J’ai lu, compris et j’accepte les
+      <a routerLink="/terms">conditions générales</a> ainsi que la
+      <a routerLink="/privacy-policy">politique de confidentialité</a>.
+    </label>
+    <div class="form-error" *ngIf="hasError('terms')">{{ getErrorMessage('terms') }}</div>
+  </div>
+
+  <div class="consent-card">
+    <input
+      type="checkbox"
+      id="registration-location"
+      formControlName="locationConsent"
+      [ngClass]="{'is-invalid': hasError('locationConsent')}" />
+    <label for="registration-location">
+      J’ai compris que mon pays et ma localisation approximative peuvent être vérifiés pour la sécurité,
+      la personnalisation et le respect des restrictions d’accès.
+    </label>
+    <small>
+      Si la position du navigateur n’est pas autorisée, une vérification approximative par adresse IP sera utilisée.
+    </small>
+    <div class="form-error" *ngIf="hasError('locationConsent')">{{ getErrorMessage('locationConsent') }}</div>
+  </div>
+
+  <button type="submit" class="submit-btn">{{ submitLabel }}</button>
+
+  <p class="login-link">
+    Déjà membre ?
+    <a routerLink="/connexion">Se connecter</a>
+  </p>
+</form>

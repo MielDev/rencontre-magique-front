@@ -85,6 +85,7 @@ import { firstValueFrom } from 'rxjs';
           </div>
           <div class="modal-body">
             <iframe
+              *ngIf="sanitizedChargeUrl"
               [src]="sanitizedChargeUrl"
               class="coinbase-iframe"
               [class.visible]="chargeUrl"
@@ -372,7 +373,7 @@ export class CoinbasePayComponent implements OnInit, OnDestroy {
   error: string = '';
   showModal: boolean = false;
   chargeUrl: string = '';
-  sanitizedChargeUrl!: SafeResourceUrl;
+  sanitizedChargeUrl: SafeResourceUrl | null = null;
   private chargeId: string = '';
   private statusCheckInterval: any;
   isIframeLoading: boolean = true;
@@ -500,11 +501,10 @@ export class CoinbasePayComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handlePaymentSuccess(data: any) {
+  private handlePaymentSuccess(_data: any) {
     this.clearStatusCheck();
     this.closeModal();
     // Implementer votre logique de succès ici
-    console.log('Paiement réussi:', data);
   }
 
   private handlePaymentFailure(status: string) {

@@ -81,8 +81,7 @@ export class CardPaymentComponent implements OnInit {
   private onPaymentComplete() {
     this.cardPaymentService.handlePaymentComplete(this.selectedPack)
       .subscribe({
-        next: (response) => {
-          console.log('Paiement traité avec succès', response);
+        next: () => {
           // Logique post-paiement ici
         },
         error: (error) => {

@@ -1,0 +1,114 @@
+<main class="safety-page">
+  <section class="safety-hero">
+    <div>
+      <span class="eyebrow">Centre de securite</span>
+      <h1>Un espace pour rencontrer sans pression</h1>
+      <p>
+        Signalez rapidement un comportement suspect, gardez les bons reflexes, et laissez la moderation prendre le relais.
+      </p>
+    </div>
+    <a class="hero-action" routerLink="/dashboard/chat">
+      <i class="bi bi-chat-dots"></i>
+      Messages
+    </a>
+  </section>
+
+  <section class="safety-grid">
+    <article class="report-panel">
+      <div class="panel-heading">
+        <span class="icon-mark"><i class="bi bi-shield-exclamation"></i></span>
+        <div>
+          <h2>Faire un signalement</h2>
+          <p *ngIf="reportForm.reportedProfileId || reportForm.conversationId; else noTarget">
+            Le signalement est relie au profil ou a la conversation ouverte.
+          </p>
+          <ng-template #noTarget>
+            <p>Depuis un profil ou une conversation, le formulaire sera pre-rempli automatiquement.</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <form class="report-form" (ngSubmit)="submitReport()">
+        <label>
+          <span>Motif</span>
+          <select [(ngModel)]="reportForm.reason" name="reason">
+            <option *ngFor="let reason of reasons" [value]="reason.value">{{ reason.label }}</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Details utiles</span>
+          <textarea
+            [(ngModel)]="reportForm.details"
+            name="details"
+            rows="6"
+            maxlength="2500"
+            placeholder="Expliquez ce qui s'est passe, sans partager d'information bancaire ou de mot de passe."
+          ></textarea>
+        </label>
+
+        <button type="submit" class="submit-button" [disabled]="isSubmitting">
+          <i class="bi bi-send"></i>
+          {{ isSubmitting ? 'Envoi...' : 'Envoyer le signalement' }}
+        </button>
+      </form>
+    </article>
+
+    <aside class="tips-panel">
+      <h2>Regles simples</h2>
+      <ul>
+        <li>
+          <i class="bi bi-credit-card-2-front"></i>
+          Ne partagez jamais vos informations bancaires ou un code de verification.
+        </li>
+        <li>
+          <i class="bi bi-chat-heart"></i>
+          Gardez les premiers echanges dans la messagerie de la plateforme.
+        </li>
+        <li>
+          <i class="bi bi-exclamation-triangle"></i>
+          Une demande d argent ou d urgence doit etre signalee.
+        </li>
+        <li>
+          <i class="bi bi-person-lock"></i>
+          Refusez toute pression pour quitter le site trop rapidement.
+        </li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="reports-history">
+    <div class="section-title">
+      <span class="eyebrow">Suivi</span>
+      <h2>Mes signalements</h2>
+    </div>
+
+    <div class="report-list" *ngIf="myReports.length > 0; else emptyReports">
+      <article class="report-card" *ngFor="let report of myReports">
+        <span class="status-chip" [class.resolved]="report.status === 'resolved'">
+          {{ getStatusLabel(report.status) }}
+        </span>
+        <strong>{{ getReasonLabel(report.reason) }}</strong>
+        <p>{{ report.details }}</p>
+        <small>
+          {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          <span *ngIf="report.reportedProfile?.username">- {{ report.reportedProfile.username }}</span>
+        </small>
+      </article>
+    </div>
+
+    <ng-template #emptyReports>
+      <div class="empty-reports">
+        <i class="bi bi-shield-check"></i>
+        <strong>Aucun signalement pour le moment</strong>
+        <span>C'est parfait. Cette page reste disponible si une situation vous met mal a l'aise.</span>
+      </div>
+    </ng-template>
+  </section>
+
+  <app-heart-loader
+    [isLoading]="isLoading"
+    [darkMode]="isDarkMode"
+    loadingText="Veuillez patienter..."
+  ></app-heart-loader>
+</main>

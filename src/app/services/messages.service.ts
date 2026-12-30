@@ -38,6 +38,10 @@ export class MessageService {
     return this.http.put(`${this.apiUrl}/${id}`, data);
   }
 
+  markConversationAsRead(conversationId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/conversation/${conversationId}/read`, {});
+  }
+
   // Supprimer un message
   deleteMessage(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);

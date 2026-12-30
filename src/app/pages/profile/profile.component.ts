@@ -1,13 +1,47 @@
-import { Component } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { CompteFictifService } from '../../services/compte-fictif.service';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
-import { ChatStateService } from '../../services/chat-state.service';
-import { ConversationService } from '../../services/conversations.service';
+
+import { AuthService } from '../../services/auth.service';
+import { CompteFictifService } from '../../services/compte-fictif.service';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
+import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { environment } from '../../environments/environment';
+
+type ProfileFieldKey =
+  | 'age'
+  | 'ville'
+  | 'pays'
+  | 'sexe'
+  | 'interresser_par'
+  | 'situation_matrimoniale'
+  | 'scolarite'
+  | 'profession'
+  | 'langue'
+  | 'taille'
+  | 'forme_du_corps'
+  | 'fumeur'
+  | 'description'
+  | 'photo_profil';
+
+interface ProfileFact {
+  label: string;
+  value: string;
+  icon: string;
+}
+
+interface ProfilePhoto {
+  src: string;
+  alt: string;
+}
+
+interface ProfileFieldConfig {
+  label: string;
+  key: ProfileFieldKey;
+  icon: string;
+  suffix?: string;
+}
 
 @Component({
   selector: 'app-profile',
@@ -16,94 +50,293 @@ import { ClientService } from '../../services/client.service';
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
-export class ProfileComponent {
-
+export class ProfileComponent implements OnInit {
   compte_fictifs: any = null;
-  conversation: any;
-  clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
-  clientLog: Client | null = null;  // Les informations détaillées de l'client
-  clients: Client[] = [];  // Liste de tous les clientistrateurs
-  isDarkMode: boolean = false;
+  clientInfo: any = {};
+  clientLog: Client | null = null;
+  clients: Client[] = [];
+  isDarkMode = false;
   isLoading = false;
-  // Filtres
+
+  readonly essentialFields: ProfileFieldConfig[] = [
+    { label: 'Age', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
+    { label: 'Localisation', key: 'ville', icon: 'bi-geo-alt' },
+    { label: 'Recherche', key: 'interresser_par', icon: 'bi-search-heart' },
+    { label: 'Profession', key: 'profession', icon: 'bi-briefcase' },
+  ];
+
+  readonly personalFields: ProfileFieldConfig[] = [
+    { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
+    { label: 'Sexe', key: 'sexe', icon: 'bi-gender-ambiguous' },
+    { label: 'Scolarite', key: 'scolarite', icon: 'bi-mortarboard' },
+    { label: 'Langue', key: 'langue', icon: 'bi-translate' },
+  ];
+
+  readonly lifestyleFields: ProfileFieldConfig[] = [
+    { label: 'Taille', key: 'taille', icon: 'bi-rulers', suffix: ' cm' },
+    { label: 'Silhouette', key: 'forme_du_corps', icon: 'bi-person-standing' },
+    { label: 'Fumeur', key: 'fumeur', icon: 'bi-slash-circle' },
+    { label: 'Pays', key: 'pays', icon: 'bi-flag' },
+  ];
 
   constructor(
     private authService: AuthService,
     private compteFictifService: CompteFictifService,
-    private conversationService: ConversationService,
-    private chatStateService: ChatStateService,
     private clientService: ClientService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
 
-    ngOnInit(): void {
-      this.fetchCompte_fictifs();
+  ngOnInit(): void {
+    this.fetchCompte_fictifs();
+    this.loadCurrentClient();
+  }
 
-
-      this.isLoading = true; // Début du chargement
-      this.clientInfo = this.authService.getUserInfo();
-
-      this.clientService.getCurrentClient().subscribe({
-        next: (client: Client) => {
-          this.clientLog = client;
-          this.clients = client ? [client] : [];
-          this.isLoading = false; // Fin du chargement
-        },
-        error: (error) => {
-          console.error('Erreur lors de la récupération des clientistrateurs:', error);
-          this.isLoading = false; // Fin du chargement en cas d'erreur
-        }
-      });
-    }
-
-    private fetchCompte_fictifs(): void {
-      const id = this.route.snapshot.params['id'];
-      console.log('Début de fetchCompte_fictifs');
-      this.isLoading = true;
-      
-      this.compteFictifService.getCompte_fictif(id).subscribe({
-        next: (data) => {
-          console.log('Données reçues:', data);
-          this.compte_fictifs = data;
-          console.log('this.compte_fictifs', this.compte_fictifs);
-          this.isLoading = false;
-        },
-        error: (error) => {
-          console.error('Erreur lors de la récupération des compte_fictifs', error);
-          this.isLoading = false;
-        }
-      });
-    }
-  // navigateToChat(profilFictifId: number) {
-  //   this.isLoading = true;
-  //   this.router.navigate(['/dashboard/chat'], {
-  //     queryParams: { profilFictifId: profilFictifId }
-  //   }).then(() => {
-  //     this.isLoading = false;
-  //   });
-  // }
-
-  navigateToChat(profilFictifId: number): void {
+  private loadCurrentClient(): void {
     this.isLoading = true;
+    this.clientInfo = this.authService.getUserInfo();
 
-    this.conversationService.createConversation(this.clientLog!.id, profilFictifId).subscribe({
-      next: (conversation) => {
-        this.conversation = conversation;
-
-        // Stockez les IDs dans le service
-        this.chatStateService.setIds(profilFictifId, this.conversation.id);
-
-        // Navigation simple sans queryParams
-        this.router.navigate(['/dashboard/chat']);
-
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
+        this.clientLog = client;
+        this.clients = client ? [client] : [];
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération de la conversation:', error);
         this.isLoading = false;
-      },
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+
+        console.error('Erreur lors de la recuperation du client:', error);
+      }
     });
   }
 
+  private fetchCompte_fictifs(): void {
+    const id = this.route.snapshot.params['id'];
+    this.isLoading = true;
+
+    this.compteFictifService.getCompte_fictif(id).subscribe({
+      next: (data) => {
+        this.compte_fictifs = data;
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors de la recuperation du profil fictif', error);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  getProfileName(profile: any = this.compte_fictifs): string {
+    const civilName = [profile?.prenom, profile?.nom].filter(Boolean).join(' ').trim();
+    return this.cleanText(profile?.username) || civilName || 'Profil Magic';
+  }
+
+  getProfileMeta(profile: any = this.compte_fictifs): string {
+    const age = this.formatValue(profile?.age, ' ans');
+    const location = this.getLocation(profile);
+    const parts = [age, location].filter(value => value !== 'Non renseigne');
+    return parts.join(' - ') || 'Informations a completer';
+  }
+
+  getLocation(profile: any = this.compte_fictifs): string {
+    const location = [profile?.ville, profile?.pays]
+      .map(value => this.cleanText(value))
+      .filter(Boolean)
+      .join(', ');
+
+    return location || 'Non renseigne';
+  }
+
+  getMainPhoto(profile: any = this.compte_fictifs): string {
+    return this.resolvePhoto(profile?.photo_profil, profile);
+  }
+
+  getGalleryPhotos(profile: any = this.compte_fictifs): ProfilePhoto[] {
+    const photos = ['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4']
+      .map(key => this.cleanText(profile?.[key]))
+      .filter(Boolean)
+      .map(photo => this.resolvePhoto(photo, profile));
+
+    const uniquePhotos = photos.filter((photo, index, list) => list.indexOf(photo) === index);
+    const finalPhotos = uniquePhotos.length ? uniquePhotos : [this.getFallbackPhoto(profile)];
+
+    return finalPhotos.map((src, index) => ({
+      src,
+      alt: `${this.getProfileName(profile)} - photo ${index + 1}`,
+    }));
+  }
+
+  getEssentialFacts(profile: any = this.compte_fictifs): ProfileFact[] {
+    return this.essentialFields.map(field => ({
+      label: field.label,
+      value: field.key === 'ville' ? this.getLocation(profile) : this.formatValue(profile?.[field.key], field.suffix),
+      icon: field.icon,
+    }));
+  }
+
+  getPersonalFacts(profile: any = this.compte_fictifs): ProfileFact[] {
+    return this.personalFields.map(field => ({
+      label: field.label,
+      value: this.formatValue(profile?.[field.key], field.suffix),
+      icon: field.icon,
+    }));
+  }
+
+  getLifestyleFacts(profile: any = this.compte_fictifs): ProfileFact[] {
+    return this.lifestyleFields.map(field => ({
+      label: field.label,
+      value: this.formatValue(profile?.[field.key], field.suffix),
+      icon: field.icon,
+    }));
+  }
+
+  getProfileCompleteness(profile: any = this.compte_fictifs): number {
+    if (!profile) {
+      return 0;
+    }
+
+    const fields: ProfileFieldKey[] = [
+      'photo_profil',
+      'description',
+      'ville',
+      'pays',
+      'age',
+      'sexe',
+      'interresser_par',
+      'situation_matrimoniale',
+      'profession',
+      'langue',
+      'taille',
+      'forme_du_corps',
+    ];
+
+    const completed = fields.filter(field => this.hasValue(profile?.[field])).length;
+    return Math.round((completed / fields.length) * 100);
+  }
+
+  getProfileQualityLabel(profile: any = this.compte_fictifs): string {
+    const score = this.getProfileCompleteness(profile);
+
+    if (score >= 85) {
+      return 'Profil tres complet';
+    }
+
+    if (score >= 60) {
+      return 'Profil bien renseigne';
+    }
+
+    return 'Profil en cours de completion';
+  }
+
+  getDescription(profile: any = this.compte_fictifs): string {
+    return this.cleanText(profile?.description) || 'Ce profil n a pas encore ajoute de description detaillee.';
+  }
+
+  getLastUpdate(profile: any = this.compte_fictifs): string {
+    const rawDate = this.cleanText(profile?.updatedAt) || this.cleanText(profile?.createdAt);
+
+    if (!rawDate) {
+      return 'Non renseigne';
+    }
+
+    const date = new Date(rawDate);
+    if (Number.isNaN(date.getTime())) {
+      return 'Non renseigne';
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  }
+
+  getPhotoCount(profile: any = this.compte_fictifs): number {
+    return this.getGalleryPhotos(profile).length;
+  }
+
+  navigateToChat(profilFictifId: number): void {
+    if (!profilFictifId) {
+      return;
+    }
+
+    this.router.navigate(['/dashboard/chat'], {
+      queryParams: { profilFictifId }
+    });
+  }
+
+  navigateToSafety(profilFictifId: number): void {
+    this.router.navigate(['/dashboard/securite'], {
+      queryParams: { profileId: profilFictifId }
+    });
+  }
+
+  trackByLabel(index: number, item: ProfileFact): string {
+    return `${item.label}-${index}`;
+  }
+
+  trackByPhoto(index: number, photo: ProfilePhoto): string {
+    return `${photo.src}-${index}`;
+  }
+
+  private resolvePhoto(photo: unknown, profile: any): string {
+    const value = this.cleanText(photo);
+
+    if (!value) {
+      return this.getFallbackPhoto(profile);
+    }
+
+    if (/^(https?:|data:|blob:|\/)/i.test(value)) {
+      return value;
+    }
+
+    return `${environment.urlDocBackend}/${value.replace(/\\/g, '/')}`;
+  }
+
+  private getFallbackPhoto(profile: any): string {
+    const gender = this.cleanText(profile?.sexe || profile?.genre).toLowerCase();
+    return gender.includes('homme') ? '/img/homme.com.png' : '/img/femme.png';
+  }
+
+  private formatValue(value: unknown, suffix = ''): string {
+    if (!this.hasValue(value)) {
+      return 'Non renseigne';
+    }
+
+    if (typeof value === 'boolean') {
+      return value ? 'Oui' : 'Non';
+    }
+
+    const cleaned = this.cleanText(value);
+
+    if (!suffix) {
+      return cleaned;
+    }
+
+    const normalizedSuffix = suffix.trim().toLowerCase();
+    const alreadyHasSuffix = normalizedSuffix && cleaned.toLowerCase().includes(normalizedSuffix);
+    return alreadyHasSuffix ? cleaned : `${cleaned}${suffix}`;
+  }
+
+  private cleanText(value: unknown): string {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    const cleaned = String(value).trim();
+    const lowered = cleaned.toLowerCase();
+
+    if (!cleaned || lowered === 'null' || lowered === 'undefined') {
+      return '';
+    }
+
+    return cleaned;
+  }
+
+  private hasValue(value: unknown): boolean {
+    return this.cleanText(value) !== '';
+  }
 }

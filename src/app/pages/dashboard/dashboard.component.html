@@ -1,201 +1,218 @@
-<!-- <div class="index-page"> -->
+<main class="rm-dashboard">
+    <section class="dashboard-hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Espace membre</span>
+            <h1>Bonjour {{ getWelcomeName() }}.</h1>
+            <p>
+                Retrouvez des profils actifs, filtrez vos envies et lancez une conversation en quelques secondes.
+            </p>
 
-<br><br><br><br>
-
-
-<main class="main">
-    <div class="container1">
-
-        <aside class="sidebar mobile-top-bar">
-            <div class="sidebar-section">
-                <div class="coins-container">
-                    <i class="fas fa-coins"></i>
-                    <span class="coins">{{ clientLog?.jeton }} Coins</span>
-                </div>
-                <button style="color: white;" class="buy-button" routerLink="/dashboard/buy-coins">Acheter des
-                    jetons</button>
+            <div class="hero-actions">
+                <a routerLink="/dashboard/chat" class="primary-action">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    Messagerie
+                    <span class="message-badge" *ngIf="unreadTotal > 0">{{ getUnreadBadgeLabel() }}</span>
+                </a>
+                <a routerLink="/dashboard/profile-client" class="secondary-action">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    Mon profil
+                </a>
             </div>
-            <div class="sidebar-section">
-                <!-- ... existing HTML ... -->
-                <button (click)="resetFilters()" class="reset-filters-btn centered-button">Réinitialiser les
-                    filtres</button>
-                <!-- ... existing HTML ... -->
-                <br>
-                <input type="text" class="search-input" placeholder="Chercher une ville">
-                <div class="gender-select">
-                    <button class="gender-btn" style="color: black;"><i class="fas fa-female"></i> Femme</button>
-                    <button class="gender-btn" style="color: black;"><i class="fas fa-male"></i> Homme</button>
-                    <button class="gender-btn" style="color: black;"><i class="fas fa-transgender"></i> Trans</button>
+        </div>
 
-                </div>
-                <div class="age-range">
-                    <label for="age-slider">Âge: <span id="age-value">18 - 110</span></label>
-                    <input type="range" id="age-slider" class="age-slider" min="18" max="110" value="110" step="1">
-                </div>
-                <!-- <div class="location">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Berlin</span>
-                </div> -->
-                <button class="search-button" style="color: white;">CHERCHER</button>
+        <div class="member-panel">
+            <div class="member-card coins-card">
+                <span>Solde disponible</span>
+                <strong>{{ clientLog?.jeton || 0 }}</strong>
+                <small>jetons</small>
+                <a routerLink="/dashboard/buy-coins">Recharger</a>
             </div>
+
+            <div class="member-card">
+                <span>S&eacute;lection du jour</span>
+                <strong>{{ selectionCycle?.durationHours || 24 }}h</strong>
+                <small>renouvellement automatique</small>
+            </div>
+
+            <div class="member-card accent-card">
+                <span>Disponibilite</span>
+                <strong>En ligne</strong>
+                <small>conversation rapide</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-content">
+        <aside class="filter-panel" aria-label="Filtres de recherche">
+            <div class="filter-heading">
+                <span>Recherche</span>
+                <h2>Affinez vos rencontres</h2>
+            </div>
+
+            <label class="filter-field" for="city-search">
+                <span>Ville ou pays</span>
+                <div class="filter-input-shell">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <input id="city-search" type="text" [value]="locationTerm" (input)="onLocationTermChange($event)"
+                        placeholder="Paris, Lyon, Belgique..." />
+                </div>
+            </label>
+
+            <div class="filter-group">
+                <span>Je recherche</span>
+                <div class="segmented-control">
+                    <button type="button" [class.active]="selectedGender === 'Femme'" (click)="setGender('Femme')">
+                        <i class="bi bi-gender-female" aria-hidden="true"></i>
+                        Femme
+                    </button>
+                    <button type="button" [class.active]="selectedGender === 'Homme'" (click)="setGender('Homme')">
+                        <i class="bi bi-gender-male" aria-hidden="true"></i>
+                        Homme
+                    </button>
+                    <button type="button" [class.active]="selectedGender === 'Trans'" (click)="setGender('Trans')">
+                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        Trans
+                    </button>
+                </div>
+            </div>
+
+            <label class="filter-field" for="age-slider">
+                <span>&Acirc;ge maximum: {{ ageRange.max }} ans</span>
+                <input id="age-slider" class="range-input" type="range" min="18" max="110" step="1"
+                    [value]="ageRange.max" (input)="onAgeMaxChange($event)" />
+            </label>
+
+            <button type="button" class="reset-button" (click)="resetFilters()">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                R&eacute;initialiser
+            </button>
         </aside>
 
-
-
-        <main class="main-contents">
-
-            <!-- <div class="sidebar-section"> -->
-
-            <div class="gender-select mobile-only">
-                <button class="gender-btn" style="color: black;"><i class="fas fa-female"></i> Femmes</button>
-                <button class="gender-btn" style="color: black;"><i class="fas fa-male"></i> Hommes</button>
-                <button class="gender-btn" style="color: black;"><i class="fas fa-transgender"></i> Transgenre</button>
+        <section class="profiles-area" aria-label="Profils disponibles">
+            <div class="profiles-toolbar">
+                <div>
+                    <span class="eyebrow dark">D&eacute;couvrir</span>
+                    <h2>Profils compatibles</h2>
+                </div>
+                <span class="result-count">Cycle {{ selectionCycle?.durationHours || 24 }}h</span>
             </div>
-            <!-- <div class="location">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <span>Berlin</span>
-                            </div> -->
-            <!-- </div> -->
 
+            <div class="discovery-board" *ngIf="getLeadProfile() as leadProfile; else emptyProfiles">
+                <article class="profile-feature">
+                    <a class="feature-photo" [routerLink]="['/dashboard/profile', leadProfile.id]">
+                        <img [src]="getProfileImage(leadProfile)" alt="Photo de {{ leadProfile.username }}">
+                        <span class="feature-ribbon">S&eacute;lection du moment</span>
+                        <span class="online-badge">
+                            <span></span>
+                            En ligne
+                        </span>
+                    </a>
 
+                    <div class="feature-content">
+                        <span class="eyebrow dark">Rencontre propos&eacute;e</span>
+                        <div class="profile-title profile-title-large">
+                            <h3>{{ leadProfile.username }}</h3>
+                            <span>{{ leadProfile.age }} ans</span>
+                        </div>
 
-            <div class="profiles-containers profiles-mobile-grid">
-                @for(compte_fictif of getPaginatedComptes(); track compte_fictif) {
-                <div class="profile-cards">
-                    <div class="status-indicator">
-                        <span class="status-dot"></span>
-                        <span class="status-text">En ligne</span>
-                    </div>
-                    <div class="profile-image">
-                        <a [routerLink]="['/dashboard/profile', compte_fictif.id]">
-                            <img [src]="compte_fictif.photo_profil || (compte_fictif.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                                alt="Photo de profil">
-                        </a>
-                    </div>
-                    <div class="profile-info">
-                        <h3>{{compte_fictif.username}}</h3>
-                        <p class="age">{{compte_fictif.age}} ans</p>
-                        <p class="location">
-                            <i class="fa fa-map-marker-alt"></i> {{compte_fictif.ville}}
+                        <p class="profile-location">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            {{ getProfileLocation(leadProfile) }}
                         </p>
-                    </div>
-                    <div class="profile-action">
-                        <!-- <button class="action-btn" title="Aimer">
-                            <i class="fa fa-heart"></i>
-                        </button> -->
-                        <a [routerLink]="['/dashboard/profile', compte_fictif.id]" class="action-btn" title="Profil">
-                            <i class="fa fa-user"></i>
-                        </a>
 
-                        <a (click)="navigateToChat(compte_fictif.id)" class="action-btn" title="Messages">
-                            <i class="fa fa-envelope"></i>
-                        </a>
-                    </div>
-                </div>
-                }
-            </div>
-            <div class="pagination">
-                <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(-1)">«</button>
-                <ng-container *ngFor="let page of visiblePages">
-                    <button class="page-number" [class.active]="page === currentPage" (click)="goToPage(page)">
-                        {{ page }}
-                    </button>
-                </ng-container>
-                <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">»</button>
-            </div>
-        </main>
-
-
-        <div class="messages-wrapper">
-            <!-- Bouton flottant pour mobile -->
-            <button class="floating-messages-btn" routerLink="/dashboard/chat">
-                <i class="fas fa-envelope"></i>
-                <!-- <span class="message-badge">0 </span> -->
-            </button>
-
-
-
-            <!-- Sidebar des messages -->
-            <!-- <aside class="right-sidebar">
-                <div class="sidebar-header">
-                    <h3>Messages reçus</h3>
-                    <span class="message-count">3 nouveaux</span>
-
-
-                </div>
-
-                <div class="messages-container">
-                    <div class="message-notification unread">
-                        <div class="message-avatar">
-                            <img src="/img/services-3.jpg" alt="Photo de Marie">
-                            <span class="status-dot online"></span>
+                        <div class="feature-highlights">
+                            <span *ngIf="leadProfile.sexe">
+                                <i class="bi bi-heart" aria-hidden="true"></i>
+                                {{ leadProfile.sexe }}
+                            </span>
+                            <span *ngIf="leadProfile.situation_matrimoniale">
+                                <i class="bi bi-stars" aria-hidden="true"></i>
+                                {{ leadProfile.situation_matrimoniale }}
+                            </span>
+                            <span *ngIf="leadProfile.profession">
+                                <i class="bi bi-briefcase" aria-hidden="true"></i>
+                                {{ leadProfile.profession }}
+                            </span>
                         </div>
 
-                        <div class="message-content"
-                            (click)="openChat('Marie Dubois', 'En ligne', '/img/services-3.jpg')">
-                            <div class="message-header">
-                                <span class="sender-name">Marie Dubois</span>
-                                <span class="message-time">10:45</span>
+                        <div class="profile-actions feature-actions">
+                            <a [routerLink]="['/dashboard/profile', leadProfile.id]" class="ghost-action">
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                                Voir le profil
+                            </a>
+                            <button type="button" class="message-action" (click)="navigateToChat(leadProfile.id)">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                Message
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="encounter-lane" *ngIf="getSecondaryProfiles().length">
+                    <article class="encounter-card" *ngFor="let compte_fictif of getSecondaryProfiles()">
+                        <a class="encounter-photo" [routerLink]="['/dashboard/profile', compte_fictif.id]">
+                            <img [src]="getProfileImage(compte_fictif)" alt="Photo de {{ compte_fictif.username }}">
+                        </a>
+
+                        <div class="encounter-body">
+                            <div class="profile-title">
+                                <h3>{{ compte_fictif.username }}</h3>
+                                <span>{{ compte_fictif.age }} ans</span>
                             </div>
-                            <p class="message-preview">Bonjour ! J'ai bien reçu votre message concernant notre
-                                rendez-vous de demain. Je voulais confirmer que...</p>
+
+                            <p>
+                                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                {{ getProfileLocation(compte_fictif) }}
+                            </p>
+
+                            <div class="profile-tags">
+                                <span *ngIf="compte_fictif.sexe">{{ compte_fictif.sexe }}</span>
+                                <span *ngIf="compte_fictif.situation_matrimoniale">{{ compte_fictif.situation_matrimoniale }}</span>
+                            </div>
                         </div>
 
-                    </div>
-
-                </div>
-            </aside> -->
-        </div>
-
-
-    </div>
-
-
-    <div class="chat-modal-container" [ngClass]="{'minimized': isMinimized}" *ngIf="isModalOpen">
-        <div class="chat-modal">
-            <div class="chat-header" (click)="toggleMinimize($event)">
-                <div class="user-info">
-                    <img [src]="selectedChat?.avatarUrl" alt="Avatar de {{ selectedChat?.name }}" class="avatar">
-                    <div>
-                        <h4>{{ selectedChat?.name }}</h4>
-                        <span class="status">{{ selectedChat?.status }}</span>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <button class="minimize-btn" (click)="toggleMinimize($event)">
-                        <i class="fas" [ngClass]="isMinimized ? 'fa-window-restore' : 'fa-window-minimize'"></i>
-                    </button>
-                    <button class="close-btn" (click)="closeChat($event)">
-                        <i class="fas fa-times"></i>
-                    </button>
+                        <div class="encounter-actions">
+                            <a [routerLink]="['/dashboard/profile', compte_fictif.id]" class="icon-action"
+                                aria-label="Voir le profil">
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" class="icon-action message-icon"
+                                (click)="navigateToChat(compte_fictif.id)" aria-label="Envoyer un message">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </article>
                 </div>
             </div>
 
-            <div class="chat-body" *ngIf="!isMinimized">
-                <div *ngFor="let message of messages"
-                    [ngClass]="{'message-sent': message.sentByUser, 'message-received': !message.sentByUser}">
-                    <img *ngIf="!message.sentByUser" [src]="selectedChat?.avatarUrl" class="sender-avatar">
-                    <div class="message-content">
-                        <p class="message-text">{{ message.content }}</p>
-                        <span class="message-time">{{ message.timestamp }}</span>
-                    </div>
+            <ng-template #emptyProfiles>
+                <div class="empty-state">
+                    <i class="bi bi-search-heart" aria-hidden="true"></i>
+                    <h3>Aucun profil trouve</h3>
+                    <p>Essayez une autre ville, un autre &acirc;ge ou r&eacute;initialisez les filtres.</p>
+                    <button type="button" class="reset-button" (click)="resetFilters()">R&eacute;initialiser</button>
                 </div>
-            </div>
+            </ng-template>
 
-            <div class="chat-footer" *ngIf="!isMinimized">
-                <input type="text" #messageInput placeholder="Écrire un message..."
-                    (keyup.enter)="sendMessage(messageInput.value); messageInput.value = ''">
-                <button (click)="sendMessage(messageInput.value); messageInput.value = ''">
-                    <i class="fas fa-paper-plane"></i>
+            <nav class="pagination private-pager" aria-label="Changer de selection" *ngIf="hasMultiplePages()">
+                <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(-1)">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span>Pr&eacute;c&eacute;dente</span>
                 </button>
-            </div>
-        </div>
-    </div>
+                <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">
+                    <span>Autres profils</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+            </nav>
+        </section>
+    </section>
 
+    <button class="floating-messages-btn" routerLink="/dashboard/chat" aria-label="Ouvrir la messagerie">
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        <span class="message-badge" *ngIf="unreadTotal > 0">{{ getUnreadBadgeLabel() }}</span>
+    </button>
+
+
+<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter...">
+    </app-heart-loader>
 </main>
-<br><br>
-<!-- </div> -->
-
-<!-- your.component.html -->
-<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
-    loadingText="Veuillez patienter..."></app-heart-loader>

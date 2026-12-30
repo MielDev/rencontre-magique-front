@@ -1,0 +1,143 @@
+:host {
+  display: block;
+}
+
+.signup-page {
+  min-height: 100vh;
+  background: #fff7f2;
+  color: #35262c;
+}
+
+.signup-hero {
+  position: relative;
+  min-height: 100vh;
+  padding: 120px 0 64px;
+  overflow: hidden;
+}
+
+.signup-hero__media {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(43, 19, 28, 0.88) 0%, rgba(91, 35, 51, 0.62) 44%, rgba(255, 247, 242, 0.92) 100%),
+    url("/img/about01-optimized.jpg") center / cover no-repeat;
+}
+
+.signup-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 560px);
+  gap: 42px;
+  align-items: center;
+}
+
+.signup-copy {
+  max-width: 680px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #ffffff;
+  font-weight: 800;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  color: #ffd7cf;
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+h1 {
+  color: #ffffff;
+  font-size: clamp(2.8rem, 6vw, 5.8rem);
+  font-weight: 950;
+  line-height: 0.98;
+  margin: 0 0 22px;
+}
+
+.signup-copy > p {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.08rem;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.assurance-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+.assurance-grid article {
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.assurance-grid i {
+  color: #ffd7cf;
+  font-size: 1.35rem;
+}
+
+.assurance-grid strong {
+  display: block;
+  color: #ffffff;
+  font-weight: 900;
+  margin: 10px 0 5px;
+}
+
+.assurance-grid span {
+  display: block;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 1040px) {
+  .signup-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .signup-copy {
+    max-width: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .signup-hero {
+    padding: 96px 0 40px;
+  }
+
+  .signup-hero__media {
+    background:
+      linear-gradient(180deg, rgba(43, 19, 28, 0.9) 0%, rgba(91, 35, 51, 0.76) 48%, #fff7f2 100%),
+      url("/img/about01-optimized.jpg") center / cover no-repeat;
+  }
+
+  h1 {
+    font-size: 2.55rem;
+  }
+
+  .assurance-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,528 +1,394 @@
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-<br><br><br><br>
+<main class="profile-page" *ngIf="clientLog; else profileLoading">
+  <section class="profile-hero">
+    <div class="hero-cover">
+      <img [src]="getProfileImage()" alt="">
+      <span class="privacy-chip">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        Profil membre
+      </span>
+    </div>
 
-<body>
-    <div class="profile-container001" *ngIf="clientLog">
-        <div class="cover-photo"></div>
-        <br>
-        <div class="profile-header">
-            <div class="profile-photo" id="profilePhoto">
+    <div class="hero-content">
+      <div class="avatar-frame">
+        <img [src]="getProfileImage()" alt="Photo de {{ clientLog.username }}">
+      </div>
 
-                <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                    alt="Photo de profil">
-            </div>
+      <div class="identity-block">
+        <span class="eyebrow">Mon profil</span>
+        <h1>{{ clientLog.username }}</h1>
+        <p>
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          {{ getLocation() }}
+        </p>
+        <div class="identity-tags">
+          <span *ngIf="clientLog.age">{{ clientLog.age }} ans</span>
+          <span *ngIf="clientLog.sexe">{{ clientLog.sexe }}</span>
+          <span *ngIf="clientLog.interresser_par">Recherche {{ clientLog.interresser_par }}</span>
+        </div>
+      </div>
 
-            <div class="profile-info">
-                <h1 class="profile-name">{{ clientLog.username }} </h1>
-                <div class="profile-location">
-                    <i class="fas fa-map-marker-alt"></i> {{ clientLog.ville }} • {{ clientLog.pays }}
-                </div>
-                <h1 class="profile-name">{{ clientLog.nom }} {{ clientLog.prenom }}</h1>
-                <p class="privacy-notice">Votre nom et prénom ne seront pas visibles par les autres utilisateurs.</p>
+      <div class="hero-actions">
+        <button type="button" class="primary-action" (click)="modifierClientLog(clientLog.id)">
+          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+          Modifier
+        </button>
+        <a routerLink="/dashboard/buy-coins" class="secondary-action">
+          <i class="bi bi-gem" aria-hidden="true"></i>
+          Recharger
+        </a>
+      </div>
+    </div>
+  </section>
 
-            </div>
+  <section class="profile-layout">
+    <aside class="profile-sidebar">
+      <article class="side-card completion-card">
+        <div class="completion-ring" [style.--progress]="getCompletionPercent() + '%'">
+          <span>{{ getCompletionPercent() }}%</span>
+        </div>
+        <div>
+          <h2>Profil complet</h2>
+          <p>{{ getCompletionMessage() }}</p>
+        </div>
+      </article>
+
+      <article class="side-card wallet-card">
+        <span>Solde disponible</span>
+        <strong>{{ clientLog.jeton || 0 }}</strong>
+        <small>jetons</small>
+        <a routerLink="/dashboard/buy-coins">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+          Acheter des jetons
+        </a>
+      </article>
+
+      <article class="side-card privacy-card">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        <h2>Donn&eacute;es priv&eacute;es</h2>
+        <p>Votre nom civil, votre e-mail et votre date de naissance ne sont pas affich&eacute;s aux autres membres.</p>
+      </article>
+    </aside>
+
+    <section class="profile-main">
+      <article class="content-panel about-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow dark">Presentation</span>
+            <h2>&Agrave; propos de moi</h2>
+          </div>
+          <button type="button" class="icon-button" (click)="modifierClientLog(clientLog.id)"
+            aria-label="Modifier la presentation">
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+          </button>
         </div>
 
-        <div class="profile-card001">
+        <p class="about-text" *ngIf="clientLog.description; else noDescription">
+          {{ clientLog.description }}
+        </p>
+        <ng-template #noDescription>
+          <p class="about-text muted">Ajoutez une description courte, sinc&egrave;re et rassurante pour donner envie de vous &eacute;crire.</p>
+        </ng-template>
+      </article>
 
-            <!-- Galerie photos -->
-            <div class="gallery-section">
-                <div class="gallery-grid">
-                    <div class="gallery-item">
-                        <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div>
-                    <!-- <div class="gallery-item">
-                        <img [src]="clientLog.photo1 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div>
-                    <div class="gallery-item">
-                        <img [src]="clientLog.photo2 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div> 
-                    <div class="gallery-item">
-    <img [src]="clientLog.photo3 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-        alt="Photo de profil">
-    <div class="gallery-overlay">
-        <span class="overlay-icon">🔍</span>
-    </div>
+      <article class="content-panel gallery-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow dark">Photos</span>
+            <h2>Galerie personnelle</h2>
+          </div>
+          <button type="button" class="icon-button" (click)="modifierClientLog(clientLog.id)"
+            aria-label="Modifier les photos">
+            <i class="bi bi-camera" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="gallery-item" *ngFor="let photo of getGalleryImages(); let i = index"
+            [class.featured]="i === 0">
+            <img [src]="photo" alt="Photo {{ i + 1 }} de {{ clientLog.username }}">
+            <figcaption *ngIf="i === 0">Photo principale</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="content-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow dark">Public</span>
+            <h2>Ce que les autres comprennent</h2>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-tile" *ngFor="let field of publicInfoFields">
+            <i class="bi" [ngClass]="field.icon" aria-hidden="true"></i>
+            <span>{{ field.label }}</span>
+            <strong>{{ getDisplayValue(clientLog, field.key, field.suffix || '') }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="content-panel private-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow dark">Confidentiel</span>
+            <h2>Informations priv&eacute;es</h2>
+          </div>
+          <i class="bi bi-lock-fill private-lock" aria-hidden="true"></i>
+        </div>
+
+        <div class="info-grid private-grid">
+          <div class="info-tile" *ngFor="let field of privateInfoFields">
+            <i class="bi" [ngClass]="field.icon" aria-hidden="true"></i>
+            <span>{{ field.label }}</span>
+            <strong>{{ getDisplayValue(clientLog, field.key) }}</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+  </section>
+</main>
+
+<ng-template #profileLoading>
+  <main class="profile-page loading-page">
+    <section class="content-panel empty-profile">
+      <i class="bi bi-person-heart" aria-hidden="true"></i>
+      <h1>Profil en cours de chargement</h1>
+      <p>Nous pr&eacute;parons vos informations.</p>
+    </section>
+  </main>
+</ng-template>
+
+<div class="modal-overlay" *ngIf="isModalOpen && clientLog">
+  <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+    <header class="modal-header">
+      <div>
+        <span class="eyebrow dark">Edition</span>
+        <h2 id="profile-edit-title">Modifier mon profil</h2>
+      </div>
+      <button type="button" class="icon-button" (click)="closeModal()" aria-label="Fermer">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <form class="modal-body" [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
+      <section class="form-section">
+        <div class="section-title">
+          <i class="bi bi-camera" aria-hidden="true"></i>
+          <h3>Photos</h3>
+        </div>
+
+        <div class="upload-grid">
+          <label class="upload-box" for="photo_profil">
+            <span>Photo principale</span>
+            <input #photoProfilInput type="file" id="photo_profil" (change)="onFileSelected($event, 'photo_profil')"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+            <small *ngIf="getSelectedFileName('photo_profil')">{{ getSelectedFileName('photo_profil') }}</small>
+          </label>
+          <label class="upload-box" for="photo1">
+            <span>Photo 2</span>
+            <input #photo1Input type="file" id="photo1" (change)="onFileSelected($event, 'photo1')"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+            <small *ngIf="getSelectedFileName('photo1')">{{ getSelectedFileName('photo1') }}</small>
+          </label>
+          <label class="upload-box" for="photo2">
+            <span>Photo 3</span>
+            <input #photo2Input type="file" id="photo2" (change)="onFileSelected($event, 'photo2')"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+            <small *ngIf="getSelectedFileName('photo2')">{{ getSelectedFileName('photo2') }}</small>
+          </label>
+          <label class="upload-box" for="photo3">
+            <span>Photo 4</span>
+            <input #photo3Input type="file" id="photo3" (change)="onFileSelected($event, 'photo3')"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+            <small *ngIf="getSelectedFileName('photo3')">{{ getSelectedFileName('photo3') }}</small>
+          </label>
+          <label class="upload-box" for="photo4">
+            <span>Photo 5</span>
+            <input #photo4Input type="file" id="photo4" (change)="onFileSelected($event, 'photo4')"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif">
+            <small *ngIf="getSelectedFileName('photo4')">{{ getSelectedFileName('photo4') }}</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-title">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <h3>Identit&eacute;</h3>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Nom d'utilisateur</span>
+            <input type="text" formControlName="username">
+          </label>
+          <label>
+            <span>Nom</span>
+            <input type="text" formControlName="nom">
+          </label>
+          <label>
+            <span>Pr&eacute;nom</span>
+            <input type="text" formControlName="prenom">
+          </label>
+          <label>
+            <span>Sexe</span>
+            <select formControlName="sexe">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Homme">Homme</option>
+              <option value="Femme">Femme</option>
+              <option value="Trans">Trans</option>
+            </select>
+          </label>
+          <label>
+            <span>&Acirc;ge</span>
+            <select formControlName="age">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option *ngFor="let age of [].constructor(83); let i = index" [value]="i + 18">{{ i + 18 }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Date de naissance</span>
+            <input type="date" formControlName="date_anniversaire">
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-title">
+          <i class="bi bi-search-heart" aria-hidden="true"></i>
+          <h3>Rencontre</h3>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Je recherche</span>
+            <select formControlName="interresser_par">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Femmes">Femmes</option>
+              <option value="Hommes">Hommes</option>
+              <option value="Tous">Tous</option>
+            </select>
+          </label>
+          <label>
+            <span>Situation matrimoniale</span>
+            <select formControlName="situation_matrimoniale">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Celibataire">C&eacute;libataire</option>
+              <option value="Marie">Mari&eacute;</option>
+              <option value="C'est complique">C'est compliqu&eacute;</option>
+            </select>
+          </label>
+          <label>
+            <span>Ville</span>
+            <input type="text" formControlName="ville">
+          </label>
+          <label>
+            <span>Pays</span>
+            <input type="text" formControlName="pays">
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-title">
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          <h3>D&eacute;tails</h3>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Scolarit&eacute;</span>
+            <select formControlName="scolarite">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="En apprentissage">En apprentissage</option>
+              <option value="Lycee">Lyc&eacute;e</option>
+              <option value="College">Coll&egrave;ge</option>
+              <option value="Brevet">Brevet</option>
+              <option value="Faculte/Universite">Facult&eacute;/Universit&eacute;</option>
+              <option value="Diplome d'etude superieur">Dipl&ocirc;m&eacute; d'&eacute;tude sup&eacute;rieur</option>
+            </select>
+          </label>
+          <label>
+            <span>Profession</span>
+            <select formControlName="profession">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Recherche d'emploi">Recherche d'emploi</option>
+              <option value="Apprenti">Apprenti</option>
+              <option value="Employe">Employ&eacute;</option>
+              <option value="Fonctionnaire">Fonctionnaire</option>
+              <option value="Femme au foyer">Femme au foyer</option>
+              <option value="Retraite">Retrait&eacute;</option>
+              <option value="Independant">Ind&eacute;pendant</option>
+              <option value="Etudiant">&Eacute;tudiant</option>
+            </select>
+          </label>
+          <label>
+            <span>Langue</span>
+            <select formControlName="langue">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Francais">Fran&ccedil;ais</option>
+              <option value="Anglais">Anglais</option>
+              <option value="Espagnol">Espagnol</option>
+              <option value="Allemand">Allemand</option>
+              <option value="Italien">Italien</option>
+              <option value="Portugais">Portugais</option>
+              <option value="Neerlandais">N&eacute;erlandais</option>
+              <option value="Russe">Russe</option>
+              <option value="Chinois">Chinois</option>
+              <option value="Japonais">Japonais</option>
+              <option value="Arabe">Arabe</option>
+            </select>
+          </label>
+          <label>
+            <span>Taille</span>
+            <select formControlName="taille">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option *ngFor="let taille of [].constructor(141); let i = index" [value]="i + 90">{{ i + 90 }} cm</option>
+            </select>
+          </label>
+          <label>
+            <span>Forme du corps</span>
+            <select formControlName="forme_du_corps">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Normal">Normal</option>
+              <option value="Athletique">Athl&eacute;tique</option>
+              <option value="Musclee">Muscl&eacute;e</option>
+              <option value="Enrobe">Enrob&eacute;</option>
+              <option value="Fin">Fin</option>
+            </select>
+          </label>
+          <label>
+            <span>Fumeur</span>
+            <select formControlName="fumeur">
+              <option value="">Pas de r&eacute;ponse</option>
+              <option value="Non fumeur">Non fumeur</option>
+              <option value="Ancien fumeur">Ancien fumeur</option>
+              <option value="Fumeur occasionnel">Fumeur occasionnel</option>
+              <option value="Fumeur regulier">Fumeur r&eacute;gulier</option>
+            </select>
+          </label>
+          <label>
+            <span>Adresse e-mail</span>
+            <input type="email" formControlName="email">
+          </label>
+        </div>
+
+        <label class="full-field">
+          <span>Description</span>
+          <textarea formControlName="description" rows="5"></textarea>
+        </label>
+      </section>
+
+      <footer class="modal-footer">
+        <button type="button" class="secondary-action" (click)="closeModal()">Annuler</button>
+        <button type="submit" class="primary-action">
+          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          Enregistrer
+        </button>
+      </footer>
+    </form>
+  </section>
 </div>
-<div class="gallery-item">
-    <img [src]="clientLog.photo4 || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-        alt="Photo de profil">
-    <div class="gallery-overlay">
-        <span class="overlay-icon">🔍</span>
-    </div>
-</div> -->
 
-                </div>
-            </div>
-
-            <button class="edit-button" (click)="modifierClientLog(clientLog.id)">
-                <i class="fas fa-pencil-alt"></i> Modifier le profil
-            </button>
-            <h2 class="profile-section-title">À propos</h2>
-            <p class="about-text" *ngIf="clientLog.description; else noDescription">
-                {{ clientLog.description }}
-            </p>
-            <ng-template #noDescription>
-                <p class="about-text">Dites quelque chose sur vous</p>
-            </ng-template>
-        </div>
-
-
-
-        <div class="profile-card001">
-            <h2 class="profile-section-title">Informations personnelles</h2>
-            <div class="info-grid001">
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <div class="info-content001">
-
-                        <div>
-                            <div class="info-label">Je recherche</div>
-                            <div class="info-value">{{ clientLog.interresser_par }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon" ></i> -->
-                    </div>
-
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-heart"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Statut</div>
-                            <div class="info-value">{{ clientLog.situation_matrimoniale }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Scolarité</div>
-                            <div class="info-value">{{ clientLog.scolarite }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Profession</div>
-                            <div class="info-value">{{ clientLog.profession }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-language"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Langue</div>
-                            <div class="info-value">{{ clientLog.langue }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-ruler"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Taille</div>
-                            <div class="info-value">{{ clientLog.taille }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-shapes"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Forme du corps</div>
-                            <div class="info-value">{{ clientLog.forme_du_corps }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-smoking"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Fumeur</div>
-                            <div class="info-value">{{ clientLog.fumeur }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-flag"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Pays</div>
-                            <div class="info-value">{{ clientLog.pays }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-map-marker-alt"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Ville</div>
-                            <div class="info-value">{{ clientLog.ville }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-calendar"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Âge</div>
-                            <div class="info-value">{{ clientLog.age }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-venus-mars"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Sexe</div>
-                            <div class="info-value">{{ clientLog.sexe }}</div>
-                        </div>
-                        <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-
-        <div class="profile-card001">
-            <h2 class="profile-section-title">
-                Informations privées
-                <i class="fas fa-lock" style="font-size: 16px; color: #65676b;"></i>
-            </h2>
-            <p class="private-info">* Ces informations ne seront pas publiées</p>
-
-            <div class="info-grid001">
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-calendar"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Date de naissance</div>
-                            <br>
-                            <div class="info-value">{{ clientLog.date_anniversaire }}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="info-item001">
-                    <div class="info-icon">
-                        <i class="fas fa-envelope"></i>
-                    </div>
-                    <div class="info-content001">
-                        <div>
-                            <div class="info-label">Adresse e-mail</div>
-                            <br>
-                            <div class="info-value">{{ clientLog.email }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="coins-card">
-            <div class="coins-header">
-                <div class="coins-amount">
-                    <i class="fas fa-coins"></i> {{ clientLog.jeton }} Coins
-                </div>
-                <button class="recharge-button" [routerLink]="['/dashboard/buy-coins']">
-                    <i class="fas fa-plus-circle"></i> Recharger des pièces
-                </button>
-            </div>
-        </div>
-
-        <!-- <div class="promo-card">
-            <div class="promo-price">24.99 EUR</div>
-            <div class="promo-details">
-                <strong>Pack best-seller</strong><br>
-                1000 Coins<br>
-                <span style="color: var(--success-color)">+1000 Jetons Bonus</span>
-            </div>
-        </div> -->
-    </div>
-
-
-
-
-    <div class="modal-overlay" *ngIf="isModalOpen && clientLog">
-        <div class="modal">
-            <div class="modal-header">
-                <h3>Modifier le profil</h3>
-                <button class="close-button" (click)="closeModal()">×</button>
-            </div>
-            <div class="modal-body">
-                <form [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
-                    <div class="col-md-6 mb-3">
-                        <label for="photo_profil" class="form-label">Photo de profile </label>
-                        <input type="file" class="form-control" id="photo_profil" formControlName="photo_profil"
-                            (change)="onFileSelected($event, 'photo_profil')" accept="image/*" />
-
-                    </div>
-                    <!-- <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label for="photo1" class="form-label">Galerie de photo 1 </label>
-                            <input type="file" class="form-control" id="photo1" formControlName="photo1"
-                                (change)="onFileSelected($event, 'photo1')" accept="image/*" />
-
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="photo2" class="form-label">Galerie de photo 2 </label>
-                            <input type="file" class="form-control" id="photo2" formControlName="photo2"
-                                (change)="onFileSelected($event, 'photo2')" accept="image/*" />
-
-                        </div>
-                    </div>
-
-                    <div class="row">
-                       
-                        <div class="col-md-6 mb-3">
-                            <label for="photo3" class="form-label">Galerie de photo 3 </label>
-                            <input type="file" class="form-control" id="photo3" formControlName="photo3"
-                                (change)="onFileSelected($event, 'photo3')" accept="image/*" />
-                    
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="photo4" class="form-label">Galerie de photo 4 </label>
-                            <input type="file" class="form-control" id="photo4" formControlName="photo4"
-                                (change)="onFileSelected($event, 'photo4')" accept="image/*" />
-                        
-                        </div>
-                    </div> -->
-
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Nom d'utilisateur</label>
-                            <input type="text" id="username" class="form-control" formControlName="username">
-                        </div>
-                        <div class="form-group">
-                            <label>Nom</label>
-                            <input type="text" id="nom" class="form-control" formControlName="nom">
-                        </div>
-                        <div class="form-group">
-                            <label>Prénoms</label>
-                            <input type="text" id="prenom" class="form-control" formControlName="prenom">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Sexe</label>
-                            <select id="sexe" class="form-control" formControlName="sexe">
-                                <option value="Homme">Homme</option>
-                                <option value="Femme">Femme</option>
-                            </select>
-                        </div>
-                        <!-- <div class="form-group">
-                            <label>Prénom</label>
-                            <input type="text" id="prenom" class="form-control" formControlName="prenom">
-                        </div> -->
-                    </div>
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Je recherche</label>
-                            <select id="interresser_par" class="form-control" formControlName="interresser_par">
-                                <option value="">Pas de réponse</option>
-                                <option value="Femmes">Femmes</option>
-                                <option value="Hommes">Hommes</option>
-                                <option value="Tous">Tous</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Situation matrimoniale</label>
-                            <select id="situation_matrimoniale" class="form-control"
-                                formControlName="situation_matrimoniale">
-                                <option value="">Pas de réponse</option>
-                                <option value="Célibataire">Célibataire</option>
-                                <option value="Marié">Marié</option>
-                                <option value="C'est compliqué">C'est compliqué</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Scolarité</label>
-                            <select id="scolarite" class="form-control" formControlName="scolarite">
-                                <option value="">Pas de réponse</option>
-                                <option value="en_apprentissage">En apprentissage</option>
-                                <option value="Lycée">Lycée</option>
-                                <option value="Collège">Collège</option>
-                                <option value="Brevet">Brevet</option>
-                                <option value="Faculté/Université">Faculté/Université</option>
-                                <option value="Diplômé d'étude supérieur">Diplômé d'étude supérieur</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Profession</label>
-                            <select id="profession" class="form-control" formControlName="profession">
-                                <option value="">Pas de réponse</option>
-                                <option value="Recherche d'emploi">Recherche d'emploi</option>
-                                <option value="Apprenti">Apprenti</option>
-                                <option value="Employé">Employé</option>
-                                <option value="Fonctionnaire">Fonctionnaire</option>
-                                <option value="Femme au foyer">Femme au foyer</option>
-                                <option value="Retraité">Retraité</option>
-                                <option value="Indépendant">Indépendant</option>
-                                <option value="Étudiant">Étudiant</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Langue</label>
-                            <select id="langue" class="form-control" formControlName="langue">
-                                <option value="">Sélectionnez une langue</option>
-                                <option value="Français">Français</option>
-                                <option value="Anglais">Anglais</option>
-                                <option value="Espagnol">Espagnol</option>
-                                <option value="Allemand">Allemand</option>
-                                <option value="Italien">Italien</option>
-                                <option value="Portugais">Portugais</option>
-                                <option value="Néerlandais">Néerlandais</option>
-                                <option value="Russe">Russe</option>
-                                <option value="Chinois">Chinois</option>
-                                <option value="Japonais">Japonais</option>
-                                <option value="Arabe">Arabe</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Taille</label>
-                            <select id="taille" class="form-control" formControlName="taille">
-                                <option *ngFor="let taille of [].constructor(141); let i = index" [value]="i + 90">{{ i
-                                    + 90 }} cm</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Forme du corps</label>
-                            <select id="forme_du_corps" class="form-control" formControlName="forme_du_corps">
-                                <option value="">Pas de réponse</option>
-                                <option value="Normal">Normal</option>
-                                <option value="Athlétique">Athlétique</option>
-                                <option value="Musclée">Musclée</option>
-                                <option value="Enrobé">Enrobé</option>
-                                <option value="Fin">Fin</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Fumeur</label>
-
-                            <select class="form-control" id="fumeur" formControlName="fumeur">
-                                <option value="" disabled>Sélectionnez...</option>
-                                <option value="Pas de réponse">Pas de réponse</option>
-                                <option value="Non fumeur">Non fumeur</option>
-                                <option value="Ancien fumeur">Ancien fumeur</option>
-                                <option value="Fumeur occasionnel">Fumeur occasionnel</option>
-                                <option value="Fumeur régulier">Fumeur régulier</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group">
-                            <label class="form-label">Date de naissance</label>
-                            <input type="date" id="date_anniversaire" class="form-control"
-                                formControlName="date_anniversaire">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Adresse e-mail</label>
-                            <input type="email" id="email" class="form-control" formControlName="email">
-                        </div>
-
-                    </div>
-
-                    <div class="row">
-                        <div class="form-group">
-                            <label>Ville</label>
-                            <input type="text" id="ville" class="form-control" formControlName="ville">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Pays</label>
-                            <input type="text" id="pays" class="form-control" formControlName="pays">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Âge</label>
-                            <select id="age" class="form-control" formControlName="age">
-                                <option *ngFor="let age of [].constructor(83); let i = index" [value]="i + 18">{{ i + 18
-                                    }}</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea type="text" id="description" class="form-control" formControlName="description">
-                          </textarea>
-                    </div>
-
-
-                    <div class="modal-footer">
-                        <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                    </div>
-                </form>
-            </div>
-
-        </div>
-    </div>
-
-
-    <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
-        loadingText="Veuillez patienter..."></app-heart-loader>
-</body>
+<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter..."></app-heart-loader>

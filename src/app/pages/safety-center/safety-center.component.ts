@@ -1,0 +1,148 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { take } from 'rxjs';
+import Swal from 'sweetalert2';
+
+import { SafetyReportPayload, SafetyReportService } from '../../services/safety-report.service';
+import { AuthService } from '../../services/auth.service';
+import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+
+@Component({
+  selector: 'app-safety-center',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
+  templateUrl: './safety-center.component.html',
+  styleUrl: './safety-center.component.css'
+})
+export class SafetyCenterComponent implements OnInit {
+  isLoading = false;
+  isSubmitting = false;
+  isDarkMode = false;
+  myReports: any[] = [];
+
+  reasons = [
+    { value: 'harassment', label: 'Harcelement ou pression' },
+    { value: 'fake_profile', label: 'Profil suspect' },
+    { value: 'payment_request', label: 'Demande d argent' },
+    { value: 'inappropriate_content', label: 'Contenu inapproprie' },
+    { value: 'security_concern', label: 'Risque de securite' },
+    { value: 'other', label: 'Autre situation' },
+  ];
+
+  reportForm: SafetyReportPayload = {
+    reportedProfileId: null,
+    conversationId: null,
+    reason: 'security_concern',
+    details: '',
+  };
+
+  constructor(
+    private route: ActivatedRoute,
+    private safetyReportService: SafetyReportService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.route.queryParams.pipe(take(1)).subscribe(params => {
+      this.reportForm.reportedProfileId = this.toOptionalNumber(params['profileId']);
+      this.reportForm.conversationId = this.toOptionalNumber(params['conversationId']);
+    });
+
+    this.loadMyReports();
+  }
+
+  submitReport(): void {
+    const details = this.reportForm.details.trim();
+    const hasTarget = Boolean(this.reportForm.reportedProfileId || this.reportForm.conversationId);
+
+    if (!hasTarget) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Signalement cible',
+        text: 'Ouvrez cette page depuis un profil ou une conversation pour signaler un cas precis.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    if (details.length < 12) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Details manquants',
+        text: 'Expliquez brievement ce qui vous inquiete.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.safetyReportService.createReport({
+      ...this.reportForm,
+      details,
+    }).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.reportForm.details = '';
+        this.loadMyReports();
+        Swal.fire({
+          icon: 'success',
+          title: 'Signalement envoye',
+          text: 'La moderation peut maintenant analyser la situation.',
+          confirmButtonText: 'OK'
+        });
+      },
+      error: error => {
+        this.isSubmitting = false;
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Signalement impossible',
+          text: error.error?.message || 'Une erreur est survenue.',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  }
+
+  getReasonLabel(reason: string): string {
+    return this.reasons.find(item => item.value === reason)?.label || 'Signalement';
+  }
+
+  getStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      new: 'Nouveau',
+      reviewing: 'En cours',
+      resolved: 'Traite',
+      dismissed: 'Classe',
+    };
+
+    return labels[status] || status;
+  }
+
+  private loadMyReports(): void {
+    this.isLoading = true;
+    this.safetyReportService.getMyReports().subscribe({
+      next: reports => {
+        this.myReports = reports || [];
+        this.isLoading = false;
+      },
+      error: error => {
+        this.isLoading = false;
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+        console.error('Erreur lors du chargement des signalements:', error);
+      }
+    });
+  }
+
+  private toOptionalNumber(value: unknown): number | null {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  }
+}

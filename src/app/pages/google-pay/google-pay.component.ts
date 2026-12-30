@@ -164,9 +164,7 @@ export class GooglePayComponent implements OnInit {
       const paymentData = await this.paymentsClient.loadPaymentData(paymentDataRequest);
       this.processPayment(paymentData);
     } catch (err: any) {
-      if (err.statusCode === "CANCELED") {
-        console.log('L\'utilisateur a annulé le paiement');
-      } else {
+      if (err.statusCode !== "CANCELED") {
         this.error = 'Erreur lors du paiement';
         console.error(err);
       }
@@ -176,7 +174,6 @@ export class GooglePayComponent implements OnInit {
   private async processPayment(paymentData: any) {
     try {
       // Implémentez ici votre logique de traitement du paiement
-      console.log('Paiement réussi:', paymentData);
 
       // Exemple d'appel à votre API
       // await this.paymentService.processGooglePayPayment(paymentData);
@@ -189,8 +186,7 @@ export class GooglePayComponent implements OnInit {
     }
   }
 
-  private handlePaymentSuccess(paymentData: any) {
+  private handlePaymentSuccess(_paymentData: any) {
     // Implémentez votre logique post-paiement ici
-    console.log('Traitement du paiement réussi:', paymentData);
   }
 }

@@ -1,69 +1,123 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Renderer2, OnDestroy } from '@angular/core';
-import { MessageService } from '../../services/messages.service';
-import { ConversationService } from '../../services/conversations.service';
+import { Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Client } from '../../interfaces/client';
-import { AuthService } from '../../services/auth.service';
-import { ClientService } from '../../services/client.service';
-import { ActivatedRoute, RouterModule, Router } from '@angular/router';
-import { CompteFictifService } from '../../services/compte-fictif.service';
-import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
-import { OrderByPipe } from '../../pipes/order-by.pipe';
-import { take } from 'rxjs/internal/operators/take';
-import { Subscription } from 'rxjs';
-import { ChatStateService } from '../../services/chat-state.service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Subscription, take } from 'rxjs';
 import Swal from 'sweetalert2';
 
-interface Conversation {
-  id: number;
-  Messages: Array<{
-    createdAt: string;
-    contenu: string;
-    expediteur_type: string;  // Ajout de cette propriété
-    lu: boolean;
+import { environment } from '../../environments/environment';
+import { MessageService } from '../../services/messages.service';
+import { ConversationService } from '../../services/conversations.service';
+import { AuthService } from '../../services/auth.service';
+import { ClientService } from '../../services/client.service';
+import { ChatStateService } from '../../services/chat-state.service';
+import { CompteFictifService } from '../../services/compte-fictif.service';
+import { ChatRealtimeService, ChatRealtimeStatus, RealtimeMessageEvent, RealtimeTypingEvent } from '../../services/chat-realtime.service';
+import { Client } from '../../interfaces/client';
+import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
-    // ... autres propriétés des messages
-  }>;
-  lu: boolean;
-  // ... autres propriétés de la conversation
+interface ApiMessage {
+  id: number;
+  contenu: string;
+  expediteur_type: string;
+  expediteur_id?: number;
+  conversation_id: number;
+  lu?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+interface UiMessage {
+  id: number | string;
+  content: string;
+  type: 'sent' | 'received';
+  timestamp: string;
+  relativeDate: string;
+  isRead: boolean;
+  createdAt: string;
+  pending?: boolean;
+}
+
+interface MessageGroup {
+  date: string;
+  messages: UiMessage[];
+}
+
+interface ChatConversation {
+  id: number;
+  client_id?: number;
+  profil_fictif_id: number;
+  ProfilFictif?: any;
+  Client?: any;
+  Messages?: ApiMessage[];
+  messages?: UiMessage[];
+  messageGroups?: MessageGroup[];
+  lastMessage?: ApiMessage | UiMessage | string;
+  otherParty?: any;
+  isDraft?: boolean;
 }
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HeartLoaderComponent, OrderByPipe],
+  imports: [CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css']
 })
 export class ChatComponent implements OnInit, OnDestroy {
+  @ViewChild('scrollContainer') private scrollContainer?: ElementRef<HTMLDivElement>;
+  @ViewChild('messageTextarea') private messageTextarea?: ElementRef<HTMLTextAreaElement>;
 
-  @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
-
-  // Chat configuration
   showSidebar = true;
-  // isMobileView: boolean = window.innerWidth <= 768;
   isMobileView = false;
-  // Chat data
-  chats: any[] = [];
-  conversations!: any;
-  selectedChat: any = null; // Assurez-vous qu'il est initialisé à null
-  newMessage: string = '';
-  currentClientId!: number; // Ajout de la déclaration de currentClientId
-  clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
-  clientLog: Client | null = null;  // Les informations détaillées de l'client
-  clients: Client[] = [];  // Liste de tous les clientistrateurs
-  profilFictifId!: any;
-  menuVisible: boolean = false;
-  compte_fictifs: any = null;
-  unreadMessageCounts: { [conversationId: number]: number } = {};
-  isDarkMode: boolean = false;
   isLoading = false;
-  isInputEnabled: boolean = false;
-  conversation: any;
-  conversationId: any;
-  private lastMessageCount: { [conversationId: number]: number } = {};
-  private notificationSound: HTMLAudioElement;
+  isDarkMode = false;
+  menuVisible = false;
+
+  conversations: ChatConversation[] = [];
+  selectedChat: ChatConversation | null = null;
+  newMessage = '';
+  isEmojiPickerOpen = false;
+  conversationSearchTerm = '';
+  realtimeStatus: ChatRealtimeStatus = 'fallback';
+  readonly emojiOptions = [
+    '\u{1F600}',
+    '\u{1F60A}',
+    '\u{1F609}',
+    '\u{1F970}',
+    '\u{1F60D}',
+    '\u{1F618}',
+    '\u{1F602}',
+    '\u{1F914}',
+    '\u{1F44B}',
+    '\u{1F44D}',
+    '\u{1F44C}',
+    '\u{1F64F}',
+    '\u{1F525}',
+    '\u{1F339}',
+    '\u{1F49D}',
+    '\u2764\uFE0F',
+    '\u2728',
+    '\u{1F31F}'
+  ];
+
+  currentClientId = 0;
+  clientInfo: any = {};
+  clientLog: Client | null = null;
+  profilFictifId: number | null = null;
+  conversationId: number | null = null;
+
+  unreadMessageCounts: Record<number, number> = {};
+  typingConversationIds: Record<number, boolean> = {};
+  typingProfileIds: Record<number, boolean> = {};
+
+  private autoRefreshInterval?: ReturnType<typeof setInterval>;
+  private notificationSound = new Audio('assets/sounds/notif.wav');
+  private subscriptions = new Subscription();
+  private realtimeDisconnect?: () => void;
+  private readonly resizeHandler = () => this.checkScreenSize();
+  private readonly typingResetDelay = 5200;
+  private typingTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor(
     private messageService: MessageService,
@@ -71,90 +125,34 @@ export class ChatComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private clientService: ClientService,
     private route: ActivatedRoute,
-    private compteFictifService: CompteFictifService,
     private router: Router,
-    private cdr: ChangeDetectorRef,
-    private renderer: Renderer2,
-    private chatStateService: ChatStateService
-  ) {
-    // window.addEventListener('resize', () => {
-    //   this.isMobileView = window.innerWidth <= 768;
-    //   console.log(`Vue mobile mise à jour : ${this.isMobileView}`);
-    // });
-    this.notificationSound = new Audio('assets/sounds/notif.wav'); // Ajoutez un fichier son dans assets
+    private chatStateService: ChatStateService,
+    private compteFictifService: CompteFictifService,
+    private chatRealtimeService: ChatRealtimeService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
-  }
-
-
-  private checkScreenSize() {
-    const screenWidth = window.innerWidth;
-    this.isMobileView = screenWidth <= 768;
-    this.showSidebar = !this.isMobileView;
-  }
-
-  private onResize(): void {
+  ngOnInit(): void {
     this.checkScreenSize();
-  }
+    window.addEventListener('resize', this.resizeHandler);
+    this.clientInfo = this.authService.getUserInfo();
 
-  private subscriptions = new Subscription();
-  // profilFictifId: number | null = null;
-  // conversationId: number | null = null;
+    this.subscriptions.add(
+      this.route.queryParams.subscribe(params => {
+        const profileId = Number(params['profilFictifId']);
+        const conversationId = Number(params['conversationId']);
 
-  ngOnInit() {
-    // this.checkScreenSize();
-    console.log("isMobileView", this.isMobileView);
-    window.addEventListener('resize', this.onResize.bind(this));
-    this.updateCoins();
-    this.isLoading = true; // Démarrer le chargement
-    this.clientInfo = this.authService.getUserInfo();  // Récupère les infos de l'utilisateur connecté
-    console.log("Récupère les infos de l'utilisateur connecté", this.clientInfo);
-
-    // Récupère la liste de tous les clientistrateurs
-    this.clientService.getCurrentClient().subscribe({
-      next: (client: Client) => {
-        this.isLoading = false; // Fin du chargement
-        this.clients = client ? [client] : [];
-        console.log('Liste des clientistrateurs:', this.clients);
-
-        // Trouve l'clientistrateur connecté en comparant les IDs
-        this.clientLog = client;
-
-        if (this.clientLog) {
-          console.log('Client trouvé:', this.clientLog);
-          this.currentClientId = this.clientLog.id; // Assigner l'ID du client connecté
-          console.log('id du client', this.currentClientId)
-
-          console.log('Initialisation du composant Chat');
-          this.loadConversations();
-
-          // Ajout de l'intervalle pour actualiser les conversations et les messages
-          this.startAutoRefresh();
-        } else {
-          console.error('Clientistrateur non trouvé.');
-        }
-      },
-      error: (error) => {
-        this.isLoading = false; // Fin du chargement en cas d'erreur
-        console.error('Erreur lors de la récupération des clientistrateurs:', error);
-      }
-    });
-
-
-
-    this.route.queryParams.subscribe(params => {
-      this.profilFictifId = params['profilFictifId'];
-      const conversationId = params['conversationId'];
-      this.loadConversationById(conversationId);
-
-      console.log('id du profil fictif envoyé', this.profilFictifId)
-
-    });
+        this.profilFictifId = Number.isFinite(profileId) && profileId > 0 ? profileId : null;
+        this.conversationId = Number.isFinite(conversationId) && conversationId > 0 ? conversationId : null;
+        this.selectInitialConversation();
+      })
+    );
 
     this.subscriptions.add(
       this.chatStateService.getProfilFictifId().subscribe(id => {
         if (id) {
-          this.profilFictifId = id;
-          // Utilisez l'ID comme nécessaire
+          this.profilFictifId = Number(id);
+          this.selectInitialConversation();
         }
       })
     );
@@ -162,56 +160,448 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.chatStateService.getConversationId().subscribe(id => {
         if (id) {
-          this.conversationId = id;
-          // Utilisez l'ID comme nécessaire
+          this.conversationId = Number(id);
+          this.selectInitialConversation();
         }
       })
     );
 
-
+    this.loadCurrentClient();
   }
 
-  updateCoins() {
-    if (this.clientLog) { // Vérifie si clientLog est défini
-      this.clientService.getClientById(this.clientLog.id.toString()).subscribe({
-        next: (updatedClient: Client) => {
-          this.clientLog = updatedClient; // Met à jour clientLog avec les données les plus récentes
-          console.log('Client log mis à jour:', this.clientLog); // Affiche les informations mises à jour du client
-        },
-        error: (error) => {
-          console.error('Erreur lors de la mise à jour du client log:', error);
-        }
-      });
-    } else {
-      console.error('Aucun client log disponible pour afficher les coins.');
-    }
-  }
+  ngOnDestroy(): void {
+    window.removeEventListener('resize', this.resizeHandler);
 
-  private autoRefreshInterval: any;
-
-  private startAutoRefresh() {
-    this.autoRefreshInterval = setInterval(() => {
-      this.loadConversations();
-      if (this.selectedChat) {
-        this.loadMessagesForChat(this.selectedChat);
-      }
-    }, 30000); // 10 secondes
-  }
-
-  ngOnDestroy() {
-    window.removeEventListener('resize', this.onResize.bind(this));
-
-    // Nettoyer l'intervalle pour éviter les fuites de mémoire
     if (this.autoRefreshInterval) {
       clearInterval(this.autoRefreshInterval);
     }
 
-    // Nettoyez les souscriptions
+    this.realtimeDisconnect?.();
     this.subscriptions.unsubscribe();
-    // Optionnel : effacez les IDs du service
+    this.clearTypingTimeouts();
     this.chatStateService.clearIds();
+  }
 
+  private loadCurrentClient(): void {
+    this.isLoading = true;
+    this.clientService.getCurrentClient().subscribe({
+      next: (client: Client) => {
+        this.isLoading = false;
+        this.clientLog = client;
+        this.currentClientId = client.id;
+        this.loadConversations(true);
+        this.startAutoRefresh();
+        this.connectRealtime();
+      },
+      error: error => {
+        this.isLoading = false;
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+        console.error('Erreur lors de la recuperation du client:', error);
+      }
+    });
+  }
 
+  private connectRealtime(): void {
+    this.realtimeDisconnect?.();
+    this.realtimeDisconnect = this.chatRealtimeService.connect(
+      event => this.handleRealtimeMessage(event),
+      status => {
+        this.realtimeStatus = status;
+        this.cdr.detectChanges();
+      },
+      event => this.handleRealtimeTyping(event)
+    );
+  }
+
+  private handleRealtimeMessage(event: RealtimeMessageEvent): void {
+    if (Number(event.clientId) !== Number(this.currentClientId)) {
+      return;
+    }
+
+    const isOpenConversation = this.selectedChat?.id === Number(event.conversationId);
+    this.loadConversations(false);
+
+    if (isOpenConversation && this.selectedChat) {
+      this.loadMessagesForChat(this.selectedChat, false);
+    }
+
+    if (event.message?.expediteur_type !== 'client') {
+      this.playNotification();
+    }
+  }
+
+  private handleRealtimeTyping(event: RealtimeTypingEvent): void {
+    if (Number(event.clientId) !== Number(this.currentClientId) || event.senderType === 'client') {
+      return;
+    }
+
+    const conversationId = Number(event.conversationId);
+    const profilFictifId = Number(event.profilFictifId);
+
+    if (!conversationId && !profilFictifId) {
+      return;
+    }
+
+    this.setTypingState(conversationId, profilFictifId, Boolean(event.isTyping));
+
+    if (event.isTyping && this.isTypingForSelectedChat()) {
+      this.scrollToBottom();
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  private startAutoRefresh(): void {
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+    }
+
+    this.autoRefreshInterval = setInterval(() => {
+      this.loadConversations(false);
+      if (this.selectedChat?.id) {
+        this.loadMessagesForChat(this.selectedChat, false);
+      }
+    }, 12000);
+  }
+
+  private checkScreenSize(): void {
+    this.isMobileView = window.innerWidth <= 820;
+    if (!this.isMobileView) {
+      this.showSidebar = true;
+    }
+  }
+
+  updateCoins(): void {
+    if (!this.clientLog) {
+      return;
+    }
+
+    this.clientService.getCurrentClient().subscribe({
+      next: (updatedClient: Client) => {
+        this.clientLog = updatedClient;
+      },
+      error: error => {
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+        console.error('Erreur lors de la mise a jour des jetons:', error);
+      }
+    });
+  }
+
+  loadConversations(showLoader = false): void {
+    if (!this.currentClientId) {
+      return;
+    }
+
+    if (showLoader) {
+      this.isLoading = true;
+    }
+
+    this.conversationService.getAllConversationByClt(this.currentClientId).subscribe({
+      next: (conversations: ChatConversation[]) => {
+        this.isLoading = false;
+        this.unreadMessageCounts = {};
+        this.conversations = conversations
+          .map(conversation => this.normalizeConversation(conversation))
+          .sort((a, b) => this.getLastMessageDate(b).getTime() - this.getLastMessageDate(a).getTime());
+
+        this.selectInitialConversation();
+
+        if (this.selectedChat?.id) {
+          const refreshed = this.conversations.find(conversation => conversation.id === this.selectedChat?.id);
+          if (refreshed) {
+            this.selectedChat = {
+              ...refreshed,
+              messages: this.selectedChat.messages,
+              messageGroups: this.selectedChat.messageGroups
+            };
+          }
+        }
+      },
+      error: error => {
+        this.isLoading = false;
+        console.error('Erreur lors du chargement des conversations:', error);
+      }
+    });
+  }
+
+  loadMessagesForChat(chat: ChatConversation, showLoader = true): void {
+    if (!chat?.id) {
+      return;
+    }
+
+    if (showLoader) {
+      this.isLoading = true;
+    }
+
+    this.conversationService.getConversationAndMessagesById(chat.id).subscribe({
+      next: (response: ChatConversation) => {
+        this.isLoading = false;
+        const rawMessages = response.Messages || [];
+        const hasUnreadMessages = rawMessages.some(message =>
+          message.expediteur_type === 'moderateur' && !message.lu
+        );
+        const messages = rawMessages
+          .filter(message => Number(message.conversation_id) === Number(chat.id))
+          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+          .map(message => this.mapApiMessage(message));
+
+        const hydratedChat: ChatConversation = {
+          ...chat,
+          ...response,
+          messages,
+          messageGroups: this.buildMessageGroups(messages),
+          otherParty: response.ProfilFictif || response.Client
+        };
+
+        this.selectedChat = hydratedChat;
+        this.syncConversationPreview(hydratedChat);
+        if (hasUnreadMessages) {
+          this.markConversationAsRead(chat.id);
+        }
+        this.scrollToBottom();
+      },
+      error: error => {
+        this.isLoading = false;
+        console.error(`Erreur lors du chargement de la conversation ${chat.id}:`, error);
+      }
+    });
+  }
+
+  selectChat(chat: ChatConversation): void {
+    this.selectedChat = chat;
+    this.isEmojiPickerOpen = false;
+    this.conversationId = chat.id || null;
+    this.profilFictifId = chat.profil_fictif_id || null;
+
+    if (this.isMobileView) {
+      this.showSidebar = false;
+    }
+
+    if (chat.id) {
+      this.loadMessagesForChat(chat);
+    }
+  }
+
+  sendMessage(): void {
+    const content = this.newMessage.trim();
+    const profilId = this.selectedChat?.profil_fictif_id || this.profilFictifId;
+
+    if (!content) {
+      return;
+    }
+
+    if (!profilId || !this.currentClientId) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Conversation introuvable',
+        text: 'Selectionnez un profil avant d envoyer un message.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
+    const optimisticMessage: UiMessage = {
+      id: `pending-${Date.now()}`,
+      content,
+      type: 'sent',
+      timestamp: this.formatTime(new Date().toISOString()),
+      relativeDate: this.formatRelativeDate(new Date()),
+      isRead: false,
+      createdAt: new Date().toISOString(),
+      pending: true
+    };
+
+    this.newMessage = '';
+    this.isEmojiPickerOpen = false;
+    this.appendLocalMessage(optimisticMessage);
+
+    this.messageService.createMessage(
+      content,
+      'client',
+      this.currentClientId,
+      this.currentClientId,
+      profilId
+    ).subscribe({
+      next: () => {
+        this.loadConversations(false);
+        this.reloadSelectedConversationAfterSend(profilId);
+        this.updateCoins();
+      },
+      error: error => {
+        this.removePendingMessage(optimisticMessage.id);
+        this.newMessage = content;
+        this.showSendMessageError(error);
+      }
+    });
+  }
+
+  handleKeyPress(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.isEmojiPickerOpen) {
+      event.preventDefault();
+      this.isEmojiPickerOpen = false;
+      return;
+    }
+
+    if (event.key !== 'Enter' || event.shiftKey) {
+      return;
+    }
+
+    event.preventDefault();
+    this.sendMessage();
+  }
+
+  toggleEmojiPicker(): void {
+    this.isEmojiPickerOpen = !this.isEmojiPickerOpen;
+    setTimeout(() => this.messageTextarea?.nativeElement.focus(), 0);
+  }
+
+  insertEmoji(emoji: string): void {
+    const textarea = this.messageTextarea?.nativeElement;
+
+    if (!textarea) {
+      this.newMessage = `${this.newMessage}${emoji}`;
+      return;
+    }
+
+    const start = textarea.selectionStart ?? this.newMessage.length;
+    const end = textarea.selectionEnd ?? start;
+    this.newMessage = `${this.newMessage.slice(0, start)}${emoji}${this.newMessage.slice(end)}`;
+
+    setTimeout(() => {
+      const cursorPosition = start + emoji.length;
+      textarea.focus();
+      textarea.setSelectionRange(cursorPosition, cursorPosition);
+    }, 0);
+  }
+
+  refreshPage(): void {
+    this.loadConversations(true);
+    if (this.selectedChat?.id) {
+      this.loadMessagesForChat(this.selectedChat);
+    }
+  }
+
+  backToList(): void {
+    if (this.isMobileView) {
+      this.showSidebar = true;
+      this.selectedChat = null;
+      this.isEmojiPickerOpen = false;
+      this.conversationId = null;
+      this.profilFictifId = null;
+    }
+  }
+
+  toggleMenu(): void {
+    this.menuVisible = !this.menuVisible;
+  }
+
+  getFilteredConversations(): ChatConversation[] {
+    const term = this.conversationSearchTerm.trim().toLowerCase();
+    if (!term) {
+      return this.conversations;
+    }
+
+    return this.conversations.filter(conversation => {
+      const searchable = [
+        this.getConversationName(conversation),
+        this.getLastMessagePreview(conversation),
+        conversation.ProfilFictif?.ville,
+        conversation.ProfilFictif?.pays
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(term);
+    });
+  }
+
+  getConversationName(chat: ChatConversation | null): string {
+    const profile = chat?.ProfilFictif || chat?.otherParty || {};
+    return profile.username || [profile.prenom, profile.nom].filter(Boolean).join(' ') || 'Profil rencontre magique';
+  }
+
+  getConversationMeta(chat: ChatConversation | null): string {
+    const profile = chat?.ProfilFictif || chat?.otherParty || {};
+    const details = [profile.age ? `${profile.age} ans` : null, profile.ville, profile.pays].filter(Boolean);
+    return details.join(' - ') || 'Conversation privee';
+  }
+
+  getConversationPhoto(chat: ChatConversation | null): string {
+    const profile = chat?.ProfilFictif || chat?.otherParty || {};
+    return this.resolvePhoto(profile.photo_profil, profile.sexe || profile.genre);
+  }
+
+  getCurrentClientPhoto(): string {
+    return this.resolvePhoto(this.clientLog?.photo_profil, this.clientLog?.sexe);
+  }
+
+  getMessageAvatar(message: UiMessage): string {
+    return message.type === 'sent' ? this.getCurrentClientPhoto() : this.getConversationPhoto(this.selectedChat);
+  }
+
+  getLastMessagePreview(chat: ChatConversation): string {
+    if (this.isTypingForChat(chat)) {
+      return 'En train d ecrire...';
+    }
+
+    const lastMessage = this.getLastMessage(chat);
+    if (!lastMessage) {
+      return 'Envoyez le premier message';
+    }
+
+    const content = typeof lastMessage === 'string' ? lastMessage : lastMessage.contenu || lastMessage.content;
+    return content || 'Message';
+  }
+
+  getLastMessageTime(chat: ChatConversation): string {
+    const lastMessage = this.getLastMessage(chat);
+    const createdAt = typeof lastMessage === 'string' ? null : lastMessage?.createdAt;
+    return createdAt ? this.formatTime(createdAt) : '';
+  }
+
+  getUnreadCount(chat: ChatConversation): number {
+    return this.unreadMessageCounts[chat.id] || 0;
+  }
+
+  getUnreadTotal(): number {
+    return Object.values(this.unreadMessageCounts).reduce((total, count) => total + count, 0);
+  }
+
+  getRealtimeLabel(): string {
+    if (this.realtimeStatus === 'online') {
+      return 'Instantane';
+    }
+
+    if (this.realtimeStatus === 'connecting') {
+      return 'Connexion...';
+    }
+
+    return 'Secours actif';
+  }
+
+  getTokenLabel(): string {
+    const tokens = Number(this.clientLog?.jeton || 0);
+    return `${tokens} jeton${tokens > 1 ? 's' : ''}`;
+  }
+
+  isTypingForChat(chat: ChatConversation | null): boolean {
+    if (!chat) {
+      return false;
+    }
+
+    const conversationId = Number(chat.id);
+    const profilFictifId = Number(chat.profil_fictif_id);
+
+    return Boolean(
+      (conversationId && this.typingConversationIds[conversationId]) ||
+      (profilFictifId && this.typingProfileIds[profilFictifId])
+    );
+  }
+
+  isTypingForSelectedChat(): boolean {
+    return this.isTypingForChat(this.selectedChat);
   }
 
   formatRelativeDate(date: Date | string): string {
@@ -219,29 +609,20 @@ export class ChatComponent implements OnInit, OnDestroy {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
-    const beforeYesterday = new Date(today);
-    beforeYesterday.setDate(today.getDate() - 2);
 
-    // Réinitialiser les heures pour une comparaison précise des dates
     today.setHours(0, 0, 0, 0);
     yesterday.setHours(0, 0, 0, 0);
-    beforeYesterday.setHours(0, 0, 0, 0);
     inputDate.setHours(0, 0, 0, 0);
 
     if (inputDate.toDateString() === today.toDateString()) {
-      return 'Aujourd\'hui';
-    } else if (inputDate.toDateString() === yesterday.toDateString()) {
-      return 'Hier';
-    } else if (inputDate.toDateString() === beforeYesterday.toDateString()) {
-      return 'Avant-hier';
-    } else {
-      // Pour les dates plus anciennes, utiliser un format de date standard
-      return this.formatDate(inputDate);
+      return "Aujourd'hui";
     }
-  }
 
-  formatDate(date: Date): string {
-    return date.toLocaleDateString('fr-FR', {
+    if (inputDate.toDateString() === yesterday.toDateString()) {
+      return 'Hier';
+    }
+
+    return inputDate.toLocaleDateString('fr-FR', {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
@@ -250,366 +631,351 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   formatTime(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-
-  sendMessage() {
-    // Vérifier si le message n'est pas vide
-    if (!this.newMessage.trim()) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Message vide',
-        text: 'Veuillez saisir un message',
-        confirmButtonText: 'OK'
-      });
-      console.log('Envoi de message annulé : message vide');
-      return; // Sortir de la fonction si le message est vide
+    if (Number.isNaN(date.getTime())) {
+      return '';
     }
 
-    // Récupérer les paramètres de la requête, en prenant seulement la première émission
-    this.route.queryParams.pipe(
-      take(1) // Prend seulement la première émission pour éviter les souscriptions multiples
-    ).subscribe(params => {
-      // Récupérer l'ID du profil fictif à partir des paramètres ou de la conversation sélectionnée
-      const profilFictifId = params['profilFictifId'] || (this.selectedChat?.profil_fictif_id);
-
-      // Vérifier si l'ID du profil fictif est disponible
-      if (!profilFictifId) {
-        console.error('Aucun profil fictif trouvé pour créer la conversation');
-      } else {
-        // Continuer le traitement si l'ID du profil fictif est trouvé
-        // Initialiser selectedChat si ce n'est pas déjà fait
-        if (!this.selectedChat) {
-          this.selectedChat = {
-            profil_fictif_id: profilFictifId, // ID du profil fictif
-            messages: [], // Initialiser la liste des messages
-            lastMessage: '', // Dernier message envoyé
-            timestamp: '' // Horodatage du dernier message
-          };
-        } else {
-          // Si selectedChat existe déjà, vérifier si l'ID du profil fictif correspond
-          if (this.selectedChat.profil_fictif_id !== profilFictifId) {
-            console.error('L\'ID du profil fictif ne correspond pas à la conversation sélectionnée.');
-            return; // Sortir si l'ID ne correspond pas
-          }
-        }
-
-        // Vérifier si en mode mobile et activer le main tout en cachant le aside
-        if (this.isMobileView) {
-          this.showSidebar = false; // Cacher le aside
-          // this.activateMainChat(); // Activer le main
-        }
-
-        // Préparer le payload pour l'envoi du message
-        const payload = {
-          contenu: this.newMessage, // Contenu du message
-          expediteur_type: 'client', // Type d'expéditeur
-          expediteur_id: this.currentClientId, // ID de l'expéditeur
-          client_id: this.currentClientId, // ID du client
-          profil_fictif_id: profilFictifId // ID du profil fictif
-        };
-
-        // Appeler le service pour créer le message
-        this.messageService.createMessage(
-          payload.contenu,
-          payload.expediteur_type,
-          payload.expediteur_id,
-          payload.client_id,
-          payload.profil_fictif_id
-        ).subscribe({
-          next: (response) => {
-            console.log('Message envoyé avec succès', response);
-
-            // Mise à jour des messages dans la conversation sélectionnée
-            if (this.selectedChat?.messages) {
-              this.selectedChat.messages.push({
-                content: this.newMessage, // Ajouter le nouveau message
-                type: 'sent', // Indiquer que le message est envoyé
-                timestamp: this.formatTime(new Date().toISOString()) // Horodatage du message
-              });
-
-              // Mettre à jour le dernier message et son horodatage
-              this.selectedChat.lastMessage = this.newMessage;
-              this.selectedChat.timestamp = this.formatTime(new Date().toISOString());
-            }
-
-            // Nettoyage et mise à jour de l'interface
-            this.newMessage = ''; // Réinitialiser le champ de saisie
-            this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
-            this.loadConversations(); // Recharger la liste des conversations
-            this.loadMessagesForChat(this.selectedChat); // Charger les messages pour le chat sélectionné
-            this.updateCoins(); // Mettre à jour les informations du client
-          },
-          error: (error) => {
-            console.error('Erreur lors de l\'envoi du message :', error); // Gérer les erreurs d'envoi
-            Swal.fire({
-              icon: 'error',
-              title: 'Erreur d\'envoi',
-              text: error.error?.message || 'Une erreur est survenue lors de l\'envoi du message',
-              confirmButtonText: 'OK',
-              footer: '<a href="/dashboard/buy-coins">Acheter des coins</a>'
-            });
-          }
-        });
-      }
+    return date.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit'
     });
-  }
-
-
-  loadConversations() {
-    console.log(`Chargement des conversations pour le client ID: ${this.currentClientId}`);
-
-    this.conversationService.getAllConversationByClt(this.currentClientId)
-      .subscribe({
-        next: (conversations: Conversation[]) => {
-          console.log(`Conversations chargées : ${conversations.length}`);
-
-          // Calculer les badges pour chaque conversation
-          conversations.forEach(conv => {
-            // Calculer le nombre de messages non lus du modérateur
-            const unreadModeratorMessages = conv.Messages.filter(msg =>
-              msg.expediteur_type === 'moderateur' && !msg.lu
-            ).length;
-
-            // Mettre à jour le compteur pour cette conversation
-            this.unreadMessageCounts[conv.id] = unreadModeratorMessages;
-
-            const currentMessageCount = conv.Messages.length;
-            const previousMessageCount = this.lastMessageCount[conv.id] || 0;
-
-            if (previousMessageCount > 0 && currentMessageCount > previousMessageCount) {
-              const lastMessage = conv.Messages[0];
-              if (lastMessage.expediteur_type !== 'client') {
-                this.playNotification();
-              }
-            }
-
-            this.lastMessageCount[conv.id] = currentMessageCount;
-          });
-
-          this.conversations = conversations.map((conv: Conversation) => ({
-            ...conv,
-            lastMessage: conv.Messages[0]
-          }));
-
-          console.log("cv", this.conversations);
-          this.searchConversation();
-
-          if (this.selectedChat) {
-            this.loadMessagesForChat(this.selectedChat);
-          }
-        },
-        error: (error) => {
-          console.error('Erreur lors du chargement des conversations :', error);
-        }
-      });
-    this.scrollToBottom();
-
-  }
-
-
-
-
-
-
-
-  loadMessagesForChat(chat: any) {
-    this.scrollToBottom();
-    // this.isLoading = true; // Démarrer le chargement
-    console.log(`Chargement des messages pour la conversation ${chat.id}`);
-    this.conversationService.getConversationAndMessagesById(chat.id)
-      .subscribe({
-        next: (response: any) => {
-          this.isLoading = false; // Fin du chargement
-          const messages = response.Messages;
-          console.log("message de la conversation sélectionner", messages)
-          const otherParty = response.ProfilFictif || response.Client;
-
-          // Grouper les messages par date
-          const groupedMessages: { [key: string]: { id: number; content: string; type: string; timestamp: string; relativeDate: string; isRead: boolean; }[] } = {};
-
-          chat.messages = messages
-            .filter((msg: any) => msg.conversation_id === chat.id)
-            .map((msg: any) => {
-              const messageDate = new Date(msg.createdAt);
-              const relativeDateKey = this.formatRelativeDate(messageDate);
-
-              if (!groupedMessages[relativeDateKey]) {
-                groupedMessages[relativeDateKey] = [];
-              }
-
-              const formattedMessage = {
-                id: msg.id,
-                content: msg.contenu,
-                type: msg.expediteur_type === 'client' ? 'sent' : 'received',
-                timestamp: this.formatTime(msg.createdAt),
-                relativeDate: relativeDateKey,
-                isRead: msg.lu
-              };
-
-              groupedMessages[relativeDateKey].push(formattedMessage);
-
-              return formattedMessage;
-            });
-          this.scrollToBottom();
-
-          // Trier les messages par horodatage
-          chat.messages.sort((a: any, b: any) =>
-            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          );
-
-          // Transformer les messages groupés en format utilisable
-          chat.messageGroups = Object.entries(groupedMessages).map(([date, messages]) => ({
-            date,
-            messages
-          }));
-
-          // Mettre à jour le dernier message
-          if (chat.messages && chat.messages.length > 0) {
-            const lastMsg = chat.messages[chat.messages.length - 1];
-            chat.lastMessage = lastMsg.content;
-            chat.timestamp = lastMsg.relativeDate;
-          }
-          this.scrollToBottom();
-          // Attacher les informations de l'autre partie
-          chat.otherParty = otherParty;
-        },
-        error: (error) => {
-          this.isLoading = false; // Fin du chargement en cas d'erreur
-          console.error(`Erreur lors du chargement des messages pour la conversation ${chat.id}:`, error);
-        }
-      });
-    this.scrollToBottom();
-  }
-  selectChat(chat: any) {
-    this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
-    this.isLoading = true; // Indiquer que le chargement est en cours
-    console.log(`Conversation sélectionnée : ${chat.id}`); // Afficher l'ID de la conversation sélectionnée
-    this.selectedChat = chat; // Définir la conversation sélectionnée
-
-    // Si l'affichage est en mode mobile, masquer la barre latérale
-    console.log("coco", this.isMobileView)
-    this.checkScreenSize()
-    // if (this.isMobileView) {
-    //   this.isMobileView = true;  
-    //   this.scrollToBottom(); // Faire défiler vers le bas pour afficher le dernier message
-    // }
-
-    console.log('Contenu de la conversation sélectionnée:', this.selectedChat); // Afficher le contenu de la conversation sélectionnée
-
-    this.loadMessagesForChat(this.selectedChat); // Charger les messages pour la conversation sélectionnée
-    this.scrollToBottom(); // Faire défiler vers le bas après le chargement des messages
-
-    // Marquer les messages comme lus
-    // this.messageService.updateMessage(chat.id, { lu: true }).subscribe({
-    //   next: () => {
-    //     // Mettre à jour l'état des messages dans le composant
-    //     if (this.selectedChat.messages) {
-    //       this.selectedChat.messages = this.selectedChat.messages.map((message: any) => ({
-    //         ...message,
-    //         lu: true
-    //       }));
-    //     }
-    //   },
-    //   error: (error) => {
-    //     console.error('Erreur lors du marquage des messages comme lus:', error);
-    //   }
-    // });
-  }
-
-  searchConversation() {
-    for (let index = 0; index < this.conversations.length; index++) {
-      const element = this.conversations[index];
-      if (element.profil_fictif_id == this.profilFictifId) {
-        this.selectChat(element);
-        console.log("elemelmuy", element)
-      } else {
-
-      }
-
-    }
-  }
-
-
-  // Méthode pour charger une conversation par ID
-  loadConversationById(id: number): void {
-    this.conversationService.getConversationById(id).subscribe({
-      next: (data) => {
-        console.log('Conversation récupérée avec succès:', data);
-        this.conversation = data;
-        this.selectChat(this.conversation)
-        this.scrollToBottom();
-
-      },
-      error: (error) => {
-        console.error('Erreur lors de la récupération de la conversation:', error);
-      },
-    });
-  }
-
-
-  // Fonction pour gérer l'appui sur les touches
-  handleKeyPress(event: KeyboardEvent): void {
-    const textarea = event.target as HTMLTextAreaElement;
-
-    if (event.key === 'Enter') {
-      if (event.shiftKey) {
-        // Permettre les sauts de ligne avec Shift+Enter
-        return;
-      } else {
-        // Envoyer le message seulement s'il n'est pas vide
-        if (textarea.value.trim().length > 0) {
-          event.preventDefault();
-          this.sendMessage();
-        } else {
-          event.preventDefault(); // Empêcher les lignes vides
-        }
-      }
-    }
-  }
-
-  searchChats(event: Event) {
-    const searchTerm = (event.target as HTMLInputElement).value.toLowerCase();
-    console.log(`Recherche de conversations : ${searchTerm}`);
-    // Filtrer les conversations basées sur le terme de recherche
-    // Implémentation à ajuster selon vos besoins
-  }
-
-
-  backToList() {
-
-    console.log('Retour à la liste des conversations');
-    if (this.isMobileView) {
-      this.showSidebar = true;
-      this.selectedChat = null;
-    }
   }
 
   scrollToBottom(): void {
-    this.cdr.detectChanges(); // Forcer la détection des changements
     setTimeout(() => {
-      if (this.scrollContainer && this.scrollContainer.nativeElement) {
-        this.scrollContainer.nativeElement.scrollTop = this.scrollContainer.nativeElement.scrollHeight;
+      const container = this.scrollContainer?.nativeElement;
+      if (container) {
+        container.scrollTop = container.scrollHeight;
       }
-    }, 100);
-  }
-  refreshPage() {
-    // Logique pour rafraîchir la page ou les données
-    this.loadConversations(); // Exemple de méthode pour recharger les conversations
-  }
-  toggleMenu() {
-    this.menuVisible = !this.menuVisible;
+    }, 80);
   }
 
-  checkMobileView() {
-    this.isMobileView = window.innerWidth < 768; // Ajustez la largeur selon vos besoins
+  private normalizeConversation(conversation: ChatConversation): ChatConversation {
+    const messages = conversation.Messages || [];
+    const lastMessage = messages.length > 0
+      ? [...messages].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
+      : undefined;
+
+    this.unreadMessageCounts[conversation.id] = messages.filter(message =>
+      message.expediteur_type === 'moderateur' && !message.lu
+    ).length;
+
+    return {
+      ...conversation,
+      lastMessage
+    };
   }
 
-  // Ajouter cette nouvelle méthode
-  private playNotification(): void {
-    this.notificationSound.play().catch(error => {
-      console.error('Erreur lors de la lecture du son:', error);
+  private selectInitialConversation(): void {
+    if (!this.conversations.length && !this.profilFictifId) {
+      return;
+    }
+
+    if (this.conversationId) {
+      const conversation = this.conversations.find(item => Number(item.id) === Number(this.conversationId));
+      if (conversation && this.selectedChat?.id !== conversation.id) {
+        this.selectChat(conversation);
+        return;
+      }
+    }
+
+    if (this.profilFictifId) {
+      const conversation = this.conversations.find(item => Number(item.profil_fictif_id) === Number(this.profilFictifId));
+      if (conversation && this.selectedChat?.id !== conversation.id) {
+        this.selectChat(conversation);
+        return;
+      }
+
+      if (!this.selectedChat && this.profilFictifId) {
+        this.loadDraftProfile(this.profilFictifId);
+      }
+    }
+  }
+
+  private loadDraftProfile(profileId: number): void {
+    this.compteFictifService.getCompte_fictif(profileId).pipe(take(1)).subscribe({
+      next: profile => {
+        if (this.selectedChat || !profile) {
+          return;
+        }
+
+        this.selectedChat = {
+          id: 0,
+          profil_fictif_id: profileId,
+          ProfilFictif: profile,
+          Messages: [],
+          messages: [],
+          messageGroups: [],
+          isDraft: true
+        };
+
+        if (this.isMobileView) {
+          this.showSidebar = false;
+        }
+      },
+      error: error => {
+        console.error('Erreur lors du chargement du profil:', error);
+      }
     });
   }
 
+  private mapApiMessage(message: ApiMessage): UiMessage {
+    return {
+      id: message.id,
+      content: message.contenu,
+      type: message.expediteur_type === 'client' ? 'sent' : 'received',
+      timestamp: this.formatTime(message.createdAt),
+      relativeDate: this.formatRelativeDate(message.createdAt),
+      isRead: Boolean(message.lu),
+      createdAt: message.createdAt
+    };
+  }
+
+  private buildMessageGroups(messages: UiMessage[]): MessageGroup[] {
+    const groups = new Map<string, UiMessage[]>();
+
+    for (const message of messages) {
+      const existing = groups.get(message.relativeDate) || [];
+      existing.push(message);
+      groups.set(message.relativeDate, existing);
+    }
+
+    return Array.from(groups.entries()).map(([date, groupMessages]) => ({
+      date,
+      messages: groupMessages
+    }));
+  }
+
+  private appendLocalMessage(message: UiMessage): void {
+    if (!this.selectedChat) {
+      this.selectedChat = {
+        id: 0,
+        profil_fictif_id: Number(this.profilFictifId),
+        messages: [],
+        messageGroups: [],
+        Messages: [],
+        isDraft: true
+      };
+    }
+
+    const messages = [...(this.selectedChat.messages || []), message];
+    this.selectedChat.messages = messages;
+    this.selectedChat.messageGroups = this.buildMessageGroups(messages);
+    this.selectedChat.lastMessage = message;
+    this.scrollToBottom();
+  }
+
+  private removePendingMessage(id: string | number): void {
+    if (!this.selectedChat?.messages) {
+      return;
+    }
+
+    const messages = this.selectedChat.messages.filter(message => message.id !== id);
+    this.selectedChat.messages = messages;
+    this.selectedChat.messageGroups = this.buildMessageGroups(messages);
+  }
+
+  private showSendMessageError(error: any): void {
+    const errorMessage = this.getSendErrorMessage(error);
+
+    if (this.isInsufficientTokensError(errorMessage)) {
+      this.showInsufficientTokensAlert();
+      return;
+    }
+
+    Swal.fire({
+      icon: 'error',
+      title: 'Message non envoyé',
+      text: errorMessage || 'Une erreur est survenue pendant l’envoi du message.',
+      confirmButtonText: 'OK',
+      confirmButtonColor: '#c23a55',
+      background: '#fffaf8',
+      color: '#35262c',
+    });
+  }
+
+  private showInsufficientTokensAlert(): void {
+    const tokens = Number(this.clientLog?.jeton || 0);
+    const tokenLabel = `${tokens} jeton${tokens > 1 ? 's' : ''}`;
+
+    Swal.fire({
+      icon: 'warning',
+      title: 'Solde de jetons insuffisant',
+      html: `
+        <div style="display:grid;gap:14px;text-align:left;">
+          <p style="margin:0;color:#5f4a54;line-height:1.6;">
+            Votre message est conservé, mais il ne peut pas encore être envoyé avec votre solde actuel.
+          </p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:8px;background:#fff0ec;border:1px solid rgba(199,81,93,.18);">
+            <span style="color:#7d3a46;font-weight:850;">Solde disponible</span>
+            <strong style="color:#c23a55;font-size:1.1rem;">${tokenLabel}</strong>
+          </div>
+          <p style="margin:0;color:#7d3a46;line-height:1.55;">
+            Rechargez vos jetons pour continuer la conversation sans perdre votre texte.
+          </p>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Acheter des jetons',
+      cancelButtonText: 'Plus tard',
+      confirmButtonColor: '#c23a55',
+      cancelButtonColor: '#756673',
+      background: '#fffaf8',
+      color: '#35262c',
+      reverseButtons: true,
+      focusConfirm: false,
+    }).then(result => {
+      if (result.isConfirmed) {
+        this.router.navigate(['/dashboard/buy-coins']);
+      } else {
+        setTimeout(() => this.messageTextarea?.nativeElement.focus(), 0);
+      }
+    });
+  }
+
+  private getSendErrorMessage(error: any): string {
+    return error?.error?.error ||
+      error?.error?.message ||
+      error?.message ||
+      'Une erreur est survenue pendant l’envoi du message.';
+  }
+
+  private isInsufficientTokensError(message: string): boolean {
+    const normalizedMessage = message.toLowerCase();
+    const mentionsBalance = ['jeton', 'pièce', 'piece', 'coin', 'solde'].some(keyword => normalizedMessage.includes(keyword));
+    const mentionsLimit = ['assez', 'insuffisant', 'epuise', 'épuisé', 'terminé'].some(keyword => normalizedMessage.includes(keyword));
+
+    return mentionsBalance && mentionsLimit;
+  }
+
+  private reloadSelectedConversationAfterSend(profileId: number): void {
+    if (this.selectedChat?.id) {
+      this.loadMessagesForChat(this.selectedChat, false);
+      return;
+    }
+
+    this.conversationService.getAllConversationByClt(this.currentClientId).pipe(take(1)).subscribe({
+      next: conversations => {
+        const conversation = (conversations || []).find((item: ChatConversation) => Number(item.profil_fictif_id) === Number(profileId));
+        if (conversation) {
+          this.conversations = conversations.map((item: ChatConversation) => this.normalizeConversation(item));
+          this.selectChat(conversation);
+        }
+      }
+    });
+  }
+
+  private markConversationAsRead(conversationId: number): void {
+    this.clearUnreadForConversation(conversationId);
+
+    this.messageService.markConversationAsRead(conversationId).pipe(take(1)).subscribe({
+      error: error => {
+        console.error('Erreur lors du marquage des messages comme lus:', error);
+      }
+    });
+  }
+
+  private clearUnreadForConversation(conversationId: number): void {
+    this.unreadMessageCounts[conversationId] = 0;
+
+    const conversation = this.conversations.find(item => Number(item.id) === Number(conversationId));
+    if (conversation?.Messages?.length) {
+      conversation.Messages = conversation.Messages.map(message => (
+        message.expediteur_type === 'moderateur'
+          ? { ...message, lu: true }
+          : message
+      ));
+    }
+  }
+
+  private setTypingState(conversationId: number, profilFictifId: number, isTyping: boolean): void {
+    const keys: string[] = [];
+
+    if (conversationId) {
+      this.typingConversationIds[conversationId] = isTyping;
+      keys.push(`conversation-${conversationId}`);
+    }
+
+    if (profilFictifId) {
+      this.typingProfileIds[profilFictifId] = isTyping;
+      keys.push(`profile-${profilFictifId}`);
+    }
+
+    for (const key of keys) {
+      const existingTimeout = this.typingTimeouts.get(key);
+      if (existingTimeout) {
+        clearTimeout(existingTimeout);
+        this.typingTimeouts.delete(key);
+      }
+
+      if (isTyping) {
+        this.typingTimeouts.set(key, setTimeout(() => {
+          if (key.startsWith('conversation-')) {
+            this.typingConversationIds[conversationId] = false;
+          }
+
+          if (key.startsWith('profile-')) {
+            this.typingProfileIds[profilFictifId] = false;
+          }
+
+          this.typingTimeouts.delete(key);
+          this.cdr.detectChanges();
+        }, this.typingResetDelay));
+      }
+    }
+  }
+
+  private clearTypingTimeouts(): void {
+    this.typingTimeouts.forEach(timeout => clearTimeout(timeout));
+    this.typingTimeouts.clear();
+  }
+
+  private syncConversationPreview(chat: ChatConversation): void {
+    const index = this.conversations.findIndex(conversation => conversation.id === chat.id);
+    if (index === -1) {
+      return;
+    }
+
+    const lastMessage = chat.messages?.length ? chat.messages[chat.messages.length - 1] : undefined;
+    this.conversations[index] = {
+      ...this.conversations[index],
+      lastMessage: lastMessage || this.conversations[index].lastMessage,
+      ProfilFictif: chat.ProfilFictif || this.conversations[index].ProfilFictif
+    };
+  }
+
+  private getLastMessage(chat: ChatConversation): any {
+    if (chat.lastMessage) {
+      return chat.lastMessage;
+    }
+
+    if (chat.Messages?.length) {
+      return [...chat.Messages].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    }
+
+    return null;
+  }
+
+  private getLastMessageDate(chat: ChatConversation): Date {
+    const lastMessage = this.getLastMessage(chat);
+    const createdAt = typeof lastMessage === 'string' ? null : lastMessage?.createdAt;
+    return createdAt ? new Date(createdAt) : new Date(chat.id || 0);
+  }
+
+  private resolvePhoto(photo: string | null | undefined, gender: string | null | undefined): string {
+    const fallback = gender === 'Homme' ? '/img/homme.com.png' : '/img/femme.png';
+    if (!photo) {
+      return fallback;
+    }
+
+    if (/^(https?:|data:|blob:|\/)/i.test(photo)) {
+      return photo;
+    }
+
+    return `${environment.urlDocBackend}/${photo.replace(/\\/g, '/')}`;
+  }
+
+  private playNotification(): void {
+    this.notificationSound.play().catch(() => undefined);
+  }
 }

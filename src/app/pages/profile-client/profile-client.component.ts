@@ -1,13 +1,20 @@
-import { Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
-import { ClientService } from '../../services/client.service';
-import { AuthService } from '../../services/auth.service';
-import { Client } from '../../interfaces/client';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { FormGroup, FormBuilder } from '@angular/forms';
-import Swal from 'sweetalert2';
+import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
+import Swal from 'sweetalert2';
+
+import { AuthService } from '../../services/auth.service';
+import { ClientService } from '../../services/client.service';
+import { Client } from '../../interfaces/client';
+import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+
+type ClientFieldConfig = {
+  label: string;
+  key: keyof Client;
+  icon: string;
+  suffix?: string;
+};
 
 @Component({
   selector: 'app-profile-client',
@@ -15,26 +22,47 @@ import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
   imports: [RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
   templateUrl: './profile-client.component.html',
   styleUrl: './profile-client.component.css',
-  encapsulation: ViewEncapsulation.ShadowDom // Par défaut, pour encapsuler les styles
-
 })
-export class ProfileClientComponent {
-
-  clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
-  clientLog: Client | null = null;  // Les informations détaillées de l'client
-  clients: Client[] = [];  // Liste de tous les clientistrateurs
+export class ProfileClientComponent implements OnInit {
+  clientInfo: any = {};
+  clientLog: Client | null = null;
+  clients: Client[] = [];
   isModalOpen = false;
   profileForm: FormGroup;
   currentCompte_ClientId: number | null = null;
-  selectedImage: string | null = null;
-  isDarkMode: boolean = false;
+  isDarkMode = false;
   isLoading = false;
-  selectedFiles: { [key: string]: File | null } = {};
-  @ViewChild('photoProfilInput') photoProfilInput!: ElementRef;
-  @ViewChild('photo1Input') photo1Input!: ElementRef;
-  @ViewChild('photo2Input') photo2Input!: ElementRef;
-  @ViewChild('photo3Input') photo3Input!: ElementRef;
-  @ViewChild('photo4Input') photo4Input!: ElementRef;
+  selectedFiles: Record<string, File | null> = {};
+
+  private readonly fileControlNames = ['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4'];
+
+  readonly publicInfoFields: ClientFieldConfig[] = [
+    { label: 'Je recherche', key: 'interresser_par', icon: 'bi-search-heart' },
+    { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
+    { label: 'Profession', key: 'profession', icon: 'bi-briefcase' },
+    { label: 'Scolarite', key: 'scolarite', icon: 'bi-mortarboard' },
+    { label: 'Langue', key: 'langue', icon: 'bi-translate' },
+    { label: 'Taille', key: 'taille', icon: 'bi-rulers', suffix: ' cm' },
+    { label: 'Silhouette', key: 'forme_du_corps', icon: 'bi-person-standing' },
+    { label: 'Fumeur', key: 'fumeur', icon: 'bi-slash-circle' },
+    { label: 'Pays', key: 'pays', icon: 'bi-flag' },
+    { label: 'Ville', key: 'ville', icon: 'bi-geo-alt' },
+    { label: 'Age', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
+    { label: 'Sexe', key: 'sexe', icon: 'bi-gender-ambiguous' },
+  ];
+
+  readonly privateInfoFields: ClientFieldConfig[] = [
+    { label: 'Nom civil', key: 'nom', icon: 'bi-person-vcard' },
+    { label: 'Prenom civil', key: 'prenom', icon: 'bi-person-vcard' },
+    { label: 'Date de naissance', key: 'date_anniversaire', icon: 'bi-calendar-date' },
+    { label: 'Adresse e-mail', key: 'email', icon: 'bi-envelope' },
+  ];
+
+  @ViewChild('photoProfilInput') photoProfilInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('photo1Input') photo1Input!: ElementRef<HTMLInputElement>;
+  @ViewChild('photo2Input') photo2Input!: ElementRef<HTMLInputElement>;
+  @ViewChild('photo3Input') photo3Input!: ElementRef<HTMLInputElement>;
+  @ViewChild('photo4Input') photo4Input!: ElementRef<HTMLInputElement>;
 
   constructor(
     private authService: AuthService,
@@ -60,215 +88,282 @@ export class ProfileClientComponent {
       pays: [''],
       age: [''],
       date_anniversaire: [''],
-      description: [['']],
-      photo_profil: [null], // Initialisé à null pour le fichier
+      description: [''],
+      photo_profil: [null],
       photo1: [null],
       photo2: [null],
       photo3: [null],
-      photo4: [null]
-
+      photo4: [null],
     });
   }
 
-  ngOnInit() {
-    this.isLoading = true; // Début du chargement
+  ngOnInit(): void {
+    this.loadCurrentClient();
+  }
+
+  loadCurrentClient(): void {
+    this.isLoading = true;
     this.clientInfo = this.authService.getUserInfo();
 
     this.clientService.getCurrentClient().subscribe({
       next: (client: Client) => {
         this.clientLog = client;
         this.clients = client ? [client] : [];
-        this.isLoading = false; // Fin du chargement
+        this.isLoading = false;
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des clientistrateurs:', error);
-        this.isLoading = false; // Fin du chargement en cas d'erreur
-      }
+        this.isLoading = false;
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+
+        console.error('Erreur lors de la recuperation du client:', error);
+      },
     });
   }
 
-  // Méthode pour gérer la sélection de fichiers
-  onFileSelected(event: any, controlName: string) {
+  getProfileImage(client: Client | null = this.clientLog): string {
+    if (!client) {
+      return '/img/femme.png';
+    }
+
+    return client.photo_profil || (client.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png');
+  }
+
+  getDisplayValue(client: Client | null, key: keyof Client, suffix = ''): string {
+    const value = client?.[key];
+
+    if (value === null || value === undefined || value === '') {
+      return 'Non renseigne';
+    }
+
+    return `${value}${suffix}`;
+  }
+
+  getLocation(client: Client | null = this.clientLog): string {
+    const location = [client?.ville, client?.pays].filter(Boolean).join(', ');
+    return location || 'Localisation non renseignee';
+  }
+
+  getGalleryImages(client: Client | null = this.clientLog): string[] {
+    if (!client) {
+      return [];
+    }
+
+    const fallback = this.getProfileImage(client);
+    return [client.photo_profil, client.photo1, client.photo2, client.photo3, client.photo4]
+      .filter((photo): photo is string => !!photo)
+      .slice(0, 5)
+      .concat(fallback)
+      .filter((photo, index, photos) => photos.indexOf(photo) === index)
+      .slice(0, 5);
+  }
+
+  getCompletionPercent(client: Client | null = this.clientLog): number {
+    if (!client) {
+      return 0;
+    }
+
+    const fields: Array<keyof Client> = [
+      'photo_profil',
+      'description',
+      'ville',
+      'pays',
+      'age',
+      'sexe',
+      'interresser_par',
+      'situation_matrimoniale',
+      'profession',
+      'langue',
+      'taille',
+      'forme_du_corps',
+    ];
+
+    const completedFields = fields.filter(field => {
+      const value = client[field];
+      return value !== null && value !== undefined && value !== '';
+    }).length;
+
+    return Math.round((completedFields / fields.length) * 100);
+  }
+
+  getCompletionMessage(): string {
+    const percent = this.getCompletionPercent();
+
+    if (percent >= 85) {
+      return 'Profil solide pour recevoir de meilleures propositions.';
+    }
+
+    if (percent >= 55) {
+      return 'Encore quelques details et votre profil sera plus rassurant.';
+    }
+
+    return 'Ajoutez une photo et une description pour inspirer confiance.';
+  }
+
+  getSelectedFileName(controlName: string): string {
+    return this.selectedFiles[controlName]?.name || '';
+  }
+
+  onFileSelected(event: Event, controlName: string): void {
     const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
 
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
-
-      // Validation du fichier
-      if (file.size > MAX_FILE_SIZE) {
-        this.showError('La taille du fichier dépasse 5Mo');
-        this.resetFileInput(controlName);
-        return;
-      }
-
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        this.showError('Type de fichier non autorisé');
-        this.resetFileInput(controlName);
-        return;
-      }
-
-      // Mise à jour du formulaire sans utiliser setValue/patchValue
-      const control = this.profileForm.get(controlName);
-      if (control) {
-        control.setValue(file);
-      }
+    if (!file) {
+      this.selectedFiles[controlName] = null;
+      return;
     }
+
+    const maxFileSize = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+
+    if (file.size > maxFileSize) {
+      this.showError('La taille du fichier depasse 5Mo');
+      this.resetFileInput(controlName);
+      return;
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+      this.showError('Type de fichier non autorise. Utilisez JPG, PNG, WEBP ou GIF.');
+      this.resetFileInput(controlName);
+      return;
+    }
+
+    this.selectedFiles[controlName] = file;
   }
 
+  resetFileInput(controlName: string): void {
+    const inputMap: Record<string, ElementRef<HTMLInputElement> | undefined> = {
+      photo_profil: this.photoProfilInput,
+      photo1: this.photo1Input,
+      photo2: this.photo2Input,
+      photo3: this.photo3Input,
+      photo4: this.photo4Input,
+    };
 
-  resetFileInput(controlName: string) {
-    // Réinitialisation de l'input via la référence ViewChild
-    switch (controlName) {
-      case 'photo_profil':
-        if (this.photoProfilInput) {
-          this.photoProfilInput.nativeElement.value = '';
-        }
-        break;
-      case 'photo1':
-        if (this.photo1Input) {
-          this.photo1Input.nativeElement.value = '';
-        }
-        break;
-      case 'photo2':
-        if (this.photo2Input) {
-          this.photo2Input.nativeElement.value = '';
-        }
-        break;
-      case 'photo3':
-        if (this.photo3Input) {
-          this.photo3Input.nativeElement.value = '';
-        }
-        break;
-      case 'photo4':
-        if (this.photo4Input) {
-          this.photo4Input.nativeElement.value = '';
-        }
-        break;
+    const inputRef = inputMap[controlName];
+    if (inputRef) {
+      inputRef.nativeElement.value = '';
     }
 
-    // Réinitialisation de la valeur du formulaire
-    const control = this.profileForm.get(controlName);
-    if (control) {
-      control.setValue(null);
-    }
+    this.selectedFiles[controlName] = null;
+    this.profileForm.get(controlName)?.setValue(null);
   }
 
-  showError(message: string) {
+  showError(message: string): void {
     Swal.fire('Erreur', message, 'error');
   }
 
-
-  modifierClientLog(compte_clientId: number): void {
-    this.currentCompte_ClientId = compte_clientId;
+  modifierClientLog(compteClientId: number): void {
+    this.currentCompte_ClientId = compteClientId;
     this.isModalOpen = true;
-    const compte_client = this.clients.find(a => a.id === compte_clientId);
-    if (compte_client) {
-      this.profileForm.patchValue({
-        username: compte_client.username,
-        nom: compte_client.nom,
-        prenom: compte_client.prenom,
-        age: compte_client.age,
-        sexe: compte_client.sexe,
-        email: compte_client.email,
-        password: compte_client.password,
-        interresser_par: compte_client.interresser_par,
-        situation_matrimoniale: compte_client.situation_matrimoniale,
-        scolarite: compte_client.scolarite,
-        profession: compte_client.profession,
-        langue: compte_client.langue,
-        taille: compte_client.taille,
-        forme_du_corps: compte_client.forme_du_corps,
-        fumeur: compte_client.fumeur,
-        ville: compte_client.ville,
-        pays: compte_client.pays,
-        photo_profil: compte_client.photo_profil,
-        photo1: compte_client.photo1,
-        photo2: compte_client.photo2,
-        photo3: compte_client.photo3,
-        photo4: compte_client.photo4,
-        date_anniversaire: compte_client.date_anniversaire,
-        description: compte_client.description
-      });
+    this.selectedFiles = {};
+
+    const compteClient = this.clients.find(client => client.id === compteClientId);
+    if (!compteClient) {
+      return;
     }
+
+    this.profileForm.patchValue({
+      username: compteClient.username,
+      nom: compteClient.nom,
+      prenom: compteClient.prenom,
+      age: compteClient.age,
+      sexe: compteClient.sexe,
+      email: compteClient.email,
+      password: '',
+      interresser_par: compteClient.interresser_par,
+      situation_matrimoniale: compteClient.situation_matrimoniale,
+      scolarite: compteClient.scolarite,
+      profession: compteClient.profession,
+      langue: compteClient.langue,
+      taille: compteClient.taille,
+      forme_du_corps: compteClient.forme_du_corps,
+      fumeur: compteClient.fumeur,
+      ville: compteClient.ville,
+      pays: compteClient.pays,
+      photo_profil: null,
+      photo1: null,
+      photo2: null,
+      photo3: null,
+      photo4: null,
+      date_anniversaire: compteClient.date_anniversaire,
+      description: compteClient.description,
+    });
   }
 
-
-  // Modifiez la méthode enregistrerCompte_client :
-  enregistrerCompte_client(clientId: number, imageKey?: string): void {
+  enregistrerCompte_client(clientId: number): void {
     if (this.profileForm.invalid) {
       Swal.fire('Erreur', 'Veuillez remplir correctement tous les champs requis.', 'error');
       return;
     }
 
     this.isLoading = true;
-    if (!this.currentCompte_ClientId) {
-      Swal.fire('Erreur', 'ID du compte client non trouvé.', 'error');
+    if (!this.currentCompte_ClientId || this.currentCompte_ClientId !== clientId) {
+      this.isLoading = false;
+      Swal.fire('Erreur', 'ID du compte client non trouve.', 'error');
       return;
     }
 
     const formData = new FormData();
     const formValues = this.profileForm.value;
 
-    // Ajout des champs au FormData
     Object.keys(formValues).forEach(key => {
-      if (key === 'password' && !formValues[key]) {
+      if (this.fileControlNames.includes(key)) {
         return;
       }
 
-      // Gestion spéciale pour tous les champs de type File
-      if (imageKey && key === imageKey) {
-        if (formValues[key] instanceof File) {
-          formData.append(key, formValues[key]);
-        }
-      } else if (formValues[key] !== null && formValues[key] !== undefined) {
-        // Pour les autres champs
-        if (typeof formValues[key] === 'boolean') {
-          formData.append(key, formValues[key].toString());
-        } else {
-          formData.append(key, formValues[key]);
-        }
+      const value = formValues[key];
+      if (key === 'password' && !value) {
+        return;
+      }
+
+      if (value !== null && value !== undefined) {
+        formData.append(key, typeof value === 'boolean' ? value.toString() : value);
       }
     });
 
-    // Ajout de l'ID dans le FormData
+    this.fileControlNames.forEach(controlName => {
+      const file = this.selectedFiles[controlName];
+      if (file instanceof File) {
+        formData.append(controlName, file);
+      }
+    });
+
     formData.append('id', this.currentCompte_ClientId.toString());
 
-    // Appel au service avec gestion d'erreur améliorée
     this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
-      next: (response) => {
-        this.isLoading = false; // Fin du chargement
+      next: (updatedClient: Client) => {
+        this.clientLog = updatedClient;
+        this.clients = updatedClient ? [updatedClient] : [];
+        this.selectedFiles = {};
+        this.isLoading = false;
+
         Swal.fire({
-          title: 'Succès',
-          text: 'Profil mis à jour avec succès',
+          title: 'Succes',
+          text: 'Profil mis a jour avec succes',
           icon: 'success',
-          confirmButtonText: 'OK'
+          confirmButtonText: 'OK',
         }).then(() => {
           this.isModalOpen = false;
-          this.ngOnInit(); // Rafraîchir les données
+          this.loadCurrentClient();
         });
       },
       error: (error) => {
-        this.isLoading = false; // Fin du chargement en cas d'erreur
-        console.error('Erreur lors de la mise à jour:', error);
+        this.isLoading = false;
+        console.error('Erreur lors de la mise a jour:', error);
         Swal.fire({
           title: 'Erreur',
-          text: 'Une erreur est survenue lors de la mise à jour du profil',
+          text: 'Une erreur est survenue lors de la mise a jour du profil',
           icon: 'error',
-          confirmButtonText: 'OK'
+          confirmButtonText: 'OK',
         });
-      }
+      },
     });
   }
 
-
-  closeModal() {
+  closeModal(): void {
     this.isModalOpen = false;
-  }
-
-  saveChanges() {
-    console.log('Profil mis à jour :', this.clientLog);
-    this.closeModal();
+    this.selectedFiles = {};
   }
 }

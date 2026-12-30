@@ -1,0 +1,20 @@
+<aside class="pwa-install" *ngIf="isVisible" role="dialog" aria-live="polite" aria-label="Installer Rencontre Magique">
+  <div class="pwa-install__icon" aria-hidden="true">
+    <img src="/icons/icon-192.png" alt="">
+  </div>
+
+  <div class="pwa-install__content">
+    <strong>Installer Rencontre Magique</strong>
+    <p *ngIf="!isIosInstall">Ajoutez le site comme application sur votre téléphone, tablette ou ordinateur.</p>
+    <p *ngIf="isIosInstall">Sur iPhone ou iPad, touchez Partager, puis “Sur l’écran d’accueil”.</p>
+  </div>
+
+  <div class="pwa-install__actions">
+    <button type="button" class="pwa-install__primary" (click)="installApp()" [disabled]="installInProgress">
+      {{ isIosInstall ? 'Voir comment' : (installInProgress ? 'Ouverture...' : 'Installer') }}
+    </button>
+    <button type="button" class="pwa-install__ghost" (click)="dismiss()" aria-label="Fermer la proposition d’installation">
+      Plus tard
+    </button>
+  </div>
+</aside>

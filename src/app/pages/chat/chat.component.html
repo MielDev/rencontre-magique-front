@@ -1,163 +1,215 @@
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-
-<br><br><br><br>
-<!-- <div class="top-banner"> -->
-<div class="main-container">
-  <!-- Sidebar -->
-  <aside class="sidebar" [ngClass]="{ 'mobile': isMobileView,'hidden': isMobileView && !showSidebar }"
-    *ngIf="clientLog">
-    <div class="sidebar-header">
-      <div class="profile-section">
-        <div class="profile-img">
-          <img [src]="clientLog.photo_profil || (clientLog.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-            alt="Photo de profil" width="90" height="90">
+<main class="chat-page">
+  <section class="chat-shell" *ngIf="clientLog">
+    <aside class="conversation-panel" [class.mobile-hidden]="isMobileView && selectedChat && !showSidebar">
+      <header class="panel-header">
+        <div class="viewer">
+          <img class="viewer-avatar" [src]="getCurrentClientPhoto()" alt="Photo de profil">
+          <div class="viewer-copy">
+            <span class="eyebrow">Messages</span>
+            <h1>Conversations</h1>
+          </div>
         </div>
-      </div>
-      <div class="header-icons d-flex align-items-center">
-        <button class="btn btn-link text-dark me-3">
-          <i class="bi bi-arrow-clockwise" (click)="refreshPage()"></i>
-        </button>
 
-        <div class="dropdown">
-          <button class="btn btn-link text-dark dropdown-toggle" type="button" id="dropdownMenuButton"
-            data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-three-dots-vertical"></i>
+        <div class="header-actions">
+          <button type="button" class="icon-button" (click)="refreshPage()" title="Rafraichir">
+            <i class="bi bi-arrow-clockwise"></i>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-            <li><button class="dropdown-item" routerLink="/dashboard/profile-client" routerLinkActive="active">Mon
-                Profil</button></li>
-            <li><button class="dropdown-item" routerLink="/dashboard/buy-coins" routerLinkActive="active">Acheter des
-                Coins</button></li>
-          </ul>
+          <button type="button" class="icon-button" routerLink="/dashboard/profile-client" title="Mon profil">
+            <i class="bi bi-person"></i>
+          </button>
         </div>
-      </div>
+      </header>
 
-    </div>
+      <div class="conversation-tools">
+        <label class="search-field">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [(ngModel)]="conversationSearchTerm"
+            placeholder="Rechercher une conversation"
+            autocomplete="off"
+          >
+        </label>
 
-    <div class="search-container">
-      <div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" placeholder="Rechercher ou démarrer une nouvelle discussion" (input)="searchChats($event)">
-      </div>
-    </div>
-
-    <div class="chats-list">
-      <div
-        class="chat-item"
-        *ngFor="let chat of conversations | orderBy: 'lastMessage.createdAt':'desc'"
-        [class.active]="selectedChat?.id === chat.id"
-        (click)="selectChat(chat)"
-      >
-        <div class="profile-img">
-          <img
-            [src]="chat.ProfilFictif?.photo_profil || (chat.ProfilFictif?.genre === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-            alt="Photo de profil"
-            width="90"
-            height="90"
-          />
-        </div>
-        <div class="chat-content">
-          <div class="chat-header">
-            <span class="chat-name">{{ chat.ProfilFictif?.username || 'Nom indisponible' }}</span>
-            <span class="chat-time" *ngIf="chat.Messages?.length > 0; else noMessageTime">
-              {{ chat.Messages[0].createdAt | date: 'HH:mm' }}
-            </span>
-          </div>
-          <div class="chat-message" *ngIf="chat.Messages?.length > 0; else noMessageContent">
-            {{ chat.Messages[0].contenu.length > 60
-              ? (chat.Messages[0].contenu | slice: 0: 60) + '...'
-              : chat.Messages[0].contenu }}
-          </div>
-          <span class="unread-badge" *ngIf="unreadMessageCounts[chat.id] > 0">
-            {{ unreadMessageCounts[chat.id] }}
+        <div class="status-row">
+          <span class="status-pill" [class.online]="realtimeStatus === 'online'">
+            <i class="bi bi-lightning-charge"></i>
+            {{ getRealtimeLabel() }}
+          </span>
+          <span class="status-pill muted" *ngIf="getUnreadTotal() > 0">
+            {{ getUnreadTotal() }} non lu{{ getUnreadTotal() > 1 ? 's' : '' }}
           </span>
         </div>
       </div>
-    </div>
-    
-    <ng-template #noMessageTime>
-      <span class="chat-time">00 : 00</span>
-    </ng-template>
-    
-    <ng-template #noMessageContent>
-      <div class="chat-message">Envoyez lui un message</div>
-    </ng-template>
-    
-  </aside>
-  <!-- Main Chat -->
 
-  <main class="main-chat" *ngIf="selectedChat || !isMobileView ">
-    
-    <div class="chat-header">
-      <div class="chat-header-info">
-        <span class="back-button" *ngIf="isMobileView" (click)="backToList()">
-          <i class="bi bi-arrow-left"></i>
-        </span>
-        <!-- On n'affiche l'image et le statut que si un chat est sélectionné -->
-        <ng-container *ngIf="selectedChat">
-          <div class="profile-img">
-            <img
-              [src]="selectedChat?.ProfilFictif.photo_profil || (selectedChat?.profilFictifId === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-              alt="Photo de profil" width="90" height="90">
-          </div>
-          <div> 
-            <div class="chat-name">{{selectedChat?.ProfilFictif.username}} </div>
-            <div class="chat-status">
-              <i class="bi bi-circle-fill online-indicator"></i> en ligne
-            </div>
-          </div>
-          <!-- Colonne de droite avec les jetons -->
-          <div class="coins-container" style=" margin-left: 40px;">
-            <div class="d-flex align-items-center">
-              <i class="fas fa-coins me-2"></i>
-              <span class="coins text-danger me-2">{{ clientLog?.jeton }} Coins</span>
-              <button class="btn btn-secondary btn-sm" routerLink="/dashboard/buy-coins">Acheter</button>
-            </div>
-          </div>
-        </ng-container>
-      </div>
-      <!-- <div class="chat-header-actions">
-        <i class="bi bi-search"></i>
-        <i class="bi bi-paperclip"></i>
-        <i class="bi bi-three-dots-vertical"></i>
-      </div> -->
-      </div>
+      <div class="conversation-list" *ngIf="getFilteredConversations().length > 0; else noConversation">
+        <button
+          type="button"
+          class="conversation-card"
+          *ngFor="let chat of getFilteredConversations()"
+          [class.active]="selectedChat?.id === chat.id"
+          [class.typing]="isTypingForChat(chat)"
+          (click)="selectChat(chat)"
+        >
+          <img class="conversation-avatar" [src]="getConversationPhoto(chat)" alt="Photo du profil">
+          <span class="presence-dot"></span>
 
-      <div class="messages-container" #scrollContainer>
-        <!-- Utilisation des groupes de messages avec séparateurs de date -->
-        <ng-container *ngFor="let group of selectedChat?.messageGroups">
-          <div class="date-separator">{{ group.date }}</div>
-          <div *ngFor="let message of group.messages" class="message" [ngClass]="message.type">
-            <div class="message-content">
-              {{message.content}}
-            </div>
-            <span class="message-time">
-              <i class="bi bi-check2-all" *ngIf="message.type === 'sent' || message.type === 'received'"></i>
-              {{message.timestamp}}
+          <span class="conversation-summary">
+            <span class="conversation-topline">
+              <strong>{{ getConversationName(chat) }}</strong>
+              <small>{{ getLastMessageTime(chat) }}</small>
             </span>
-          </div>
-        </ng-container>
+            <span class="conversation-meta">{{ getConversationMeta(chat) }}</span>
+            <span class="conversation-preview" [class.typing-preview]="isTypingForChat(chat)">
+              {{ getLastMessagePreview(chat) }}
+            </span>
+          </span>
+
+          <span class="unread-badge" *ngIf="getUnreadCount(chat) > 0">{{ getUnreadCount(chat) }}</span>
+        </button>
       </div>
-      <!-- {{ scrollToBottom() }} -->
 
-      <!-- <ng-container *ngIf="selectedChat"> -->
-
-      <div class="input-area">
-        <div class="input-container">
-          <textarea class="message-input" placeholder="Tapez un message" [(ngModel)]="newMessage"
-            (keypress)="handleKeyPress($event)" rows="3"></textarea>
-          <!-- <i class="bi bi-paperclip"></i> -->
+      <ng-template #noConversation>
+        <div class="empty-list">
+          <i class="bi bi-chat-heart"></i>
+          <strong>Aucune conversation</strong>
+          <span>Les echanges demarrent depuis les profils que vous selectionnez.</span>
         </div>
-        <!-- <i class="bi bi-mic" *ngIf="!newMessage"></i> -->
-        <i class="bi bi-send" *ngIf="newMessage" (click)="sendMessage()"></i>
-      </div>
-      <!-- </ng-container> -->
-    </main>
+      </ng-template>
+    </aside>
 
+    <section class="message-panel" [class.mobile-hidden]="isMobileView && (!selectedChat || showSidebar)">
+      <ng-container *ngIf="selectedChat; else emptyChat">
+        <header class="message-header">
+          <button type="button" class="icon-button back-button" *ngIf="isMobileView" (click)="backToList()" title="Retour">
+            <i class="bi bi-arrow-left"></i>
+          </button>
 
-</div>
-<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
-  loadingText="Veuillez patienter..."></app-heart-loader>
+          <img class="message-avatar" [src]="getConversationPhoto(selectedChat)" alt="Photo du profil">
 
-<!-- </div> -->
+          <div class="message-title">
+            <span class="eyebrow">Espace prive</span>
+            <h2>{{ getConversationName(selectedChat) }}</h2>
+            <p>{{ getConversationMeta(selectedChat) }}</p>
+          </div>
+
+          <div class="message-actions">
+            <span class="coin-pill">
+              <i class="bi bi-coin"></i>
+              {{ getTokenLabel() }}
+            </span>
+            <a
+              class="report-link"
+              routerLink="/dashboard/securite"
+              [queryParams]="{ profileId: selectedChat.profil_fictif_id, conversationId: selectedChat.id || null }"
+              title="Signaler"
+            >
+              <i class="bi bi-shield-exclamation"></i>
+              Signaler
+            </a>
+            <button type="button" class="buy-button" routerLink="/dashboard/buy-coins">
+              <i class="bi bi-plus-lg"></i>
+              Acheter
+            </button>
+          </div>
+        </header>
+
+        <div class="messages-container" #scrollContainer>
+          <div class="conversation-start">
+            <img [src]="getConversationPhoto(selectedChat)" alt="">
+            <strong>{{ getConversationName(selectedChat) }}</strong>
+            <span>{{ selectedChat.isDraft ? 'Nouvelle conversation' : 'Conversation protegee' }}</span>
+          </div>
+
+          <ng-container *ngFor="let group of selectedChat.messageGroups">
+            <div class="date-separator"><span>{{ group.date }}</span></div>
+
+            <div class="message-row" *ngFor="let message of group.messages" [class.sent]="message.type === 'sent'">
+              <img
+                class="message-row-avatar"
+                [src]="getMessageAvatar(message)"
+                [alt]="message.type === 'sent' ? 'Votre photo' : 'Photo du profil'"
+              >
+              <div class="message-bubble" [class.pending]="message.pending">
+                <p>{{ message.content }}</p>
+                <span class="message-time">
+                  {{ message.timestamp }}
+                  <i class="bi bi-check2-all" *ngIf="message.type === 'sent'"></i>
+                </span>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="message-row typing-row" *ngIf="isTypingForSelectedChat()">
+            <img
+              class="message-row-avatar"
+              [src]="getConversationPhoto(selectedChat)"
+              alt="Photo du profil"
+            >
+            <div class="typing-bubble" role="status" aria-live="polite">
+              <span>{{ getConversationName(selectedChat) }} est en train d'ecrire</span>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+        </div>
+
+        <footer class="composer">
+          <div class="composer-field">
+            <textarea
+              #messageTextarea
+              [(ngModel)]="newMessage"
+              (keydown)="handleKeyPress($event)"
+              rows="1"
+              placeholder="Ecrivez un message sincere..."
+            ></textarea>
+          </div>
+
+          <div class="composer-actions">
+            <button
+              type="button"
+              class="emoji-button"
+              (click)="toggleEmojiPicker()"
+              [attr.aria-expanded]="isEmojiPickerOpen"
+              title="Emojis et stickers"
+            >
+              <i class="bi bi-emoji-smile"></i>
+            </button>
+
+            <button type="button" class="send-button" (click)="sendMessage()" [disabled]="!newMessage.trim()" title="Envoyer">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+
+          <div class="emoji-picker" *ngIf="isEmojiPickerOpen" aria-label="Choisir un emoji">
+            <button
+              type="button"
+              *ngFor="let emoji of emojiOptions"
+              (click)="insertEmoji(emoji)"
+              [attr.aria-label]="'Ajouter ' + emoji"
+            >
+              {{ emoji }}
+            </button>
+          </div>
+        </footer>
+      </ng-container>
+
+      <ng-template #emptyChat>
+        <div class="empty-chat">
+          <div class="empty-chat-mark">
+            <i class="bi bi-chat-square-heart"></i>
+          </div>
+          <h2>Choisissez une conversation</h2>
+          <p>Vos discussions importantes restent ici, avec une lecture claire et rapide.</p>
+        </div>
+      </ng-template>
+    </section>
+  </section>
+
+  <app-heart-loader
+    [isLoading]="isLoading"
+    [darkMode]="isDarkMode"
+    loadingText="Veuillez patienter..."
+  ></app-heart-loader>
+</main>

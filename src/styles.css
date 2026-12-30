@@ -1,1 +1,29 @@
-/* You can add global styles to this file, and also import other style files */
+/* ── Styles globaux Rencontre Magique ────────────────────────────────── */
+
+/* View Transitions API — transition douce entre les routes Angular */
+@keyframes fade-in  { from { opacity: 0; } }
+@keyframes fade-out { to   { opacity: 0; } }
+@keyframes slide-from-right { from { transform: translateX(18px); opacity: 0; } }
+@keyframes slide-to-left    { to   { transform: translateX(-18px); opacity: 0; } }
+
+::view-transition-old(root) {
+  animation: 220ms ease both fade-out, 220ms ease both slide-to-left;
+}
+
+::view-transition-new(root) {
+  animation: 260ms ease both fade-in, 260ms ease both slide-from-right;
+}
+
+/* Réduire les animations si l'utilisateur le préfère */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Reset minimal */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Scroll fluide global */
+html { scroll-behavior: smooth; }

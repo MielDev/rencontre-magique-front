@@ -1,270 +1,158 @@
-<br><br><br><br><br>
-<div class="container" *ngIf="compte_fictifs">
+<main class="profile-detail-page" *ngIf="compte_fictifs as profile; else emptyState">
+  <section class="profile-hero" aria-label="Fiche profil">
+    <div class="hero-photo-panel">
+      <div class="hero-photo-frame">
+        <img [src]="getMainPhoto(profile)" [alt]="'Photo principale de ' + getProfileName(profile)">
+        <span class="status-pill">
+          <span class="status-dot"></span>
+          En ligne
+        </span>
+      </div>
 
-
-    <h2>Profil de {{ compte_fictifs.username }}</h2>
-
-    <!-- HTML -->
-
-    <div class="profiles-container">
-        <div class="profile">
-            <div class="profile-header">
-                <!-- Photo de profil -->
-                <div class="profile-image" id="profileImage">
-                    <div class="profile-photo" id="profilePhoto">
-                        <img [src]="compte_fictifs.photo_profil || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                    </div>
-                </div>
-        
-                <!-- Informations principales -->
-                <div class="profile-main-info">
-                    <div class="name-status-container">
-                        <h2 class="profile-name">
-                            {{ compte_fictifs.username }}
-                        </h2>
-                        <div class="online-status">
-                            <span class="status-dot"></span>
-                            <span class="status-text">En ligne</span>
-                        </div>
-                    </div>
-        
-                    <div class="profile-location">
-                        <span class="age">{{ compte_fictifs.age }} ans</span>
-                        <span class="separator">•</span>
-                        <span class="city">{{ compte_fictifs.ville }}</span>
-                    </div>
-        
-                    <!-- Nouveau bouton de message -->
-                    <button class="message-btn " (click)="navigateToChat(compte_fictifs.id)">
-                        <i class="fas fa-envelope" style="color: #800020;"></i>
-                        Écrire un message
-                    </button>
-                </div>
-            </div>
-        
-            <!-- Galerie photos -->
-            <div class="gallery-section">
-                <div class="gallery-grid">
-                    <div class="gallery-item">
-                        <img [src]="compte_fictifs.photo_profil || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div>
-                    <!-- <div class="gallery-item">
-                        <img [src]="compte_fictifs.photo1 || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div>
-                    <div class="gallery-item">
-                        <img [src]="compte_fictifs.photo2 || (compte_fictifs.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png')"
-                            alt="Photo de profil">
-                        <div class="gallery-overlay">
-                            <span class="overlay-icon">🔍</span>
-                        </div>
-                    </div> -->
-                  
-                   
-                </div>
-            </div>
-        
-            <div class="profile-body">
-                <div class="about-section">
-                    <h3 class="section-title">À propos de {{ compte_fictifs.username }}</h3>
-                    <p class="description">
-                        {{ compte_fictifs.description || 'Aucune description fournie.' }}
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <style>
-            .message-btn {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                margin-top: 10px;
-                padding: 8px 16px;
-                background-color: #fff0f3;
-                color: rgb(0, 0, 0);
-                border: none;
-                border-radius: 20px;
-                cursor: pointer;
-                transition: background-color 0.2s;
-            }
-        
-            .message-btn:hover {
-                background-color: #ff879f;
-            }
-        
-            .message-btn i {
-                font-size: 16px;
-            }
-        </style>
+      <div class="mini-gallery" aria-label="Galerie photos">
+        <button
+          class="gallery-thumb"
+          type="button"
+          *ngFor="let photo of getGalleryPhotos(profile); trackBy: trackByPhoto"
+          [attr.aria-label]="photo.alt"
+        >
+          <img [src]="photo.src" [alt]="photo.alt">
+        </button>
+      </div>
     </div>
 
+    <div class="hero-content">
+      <p class="eyebrow">Profil rencontre</p>
+      <h1>{{ getProfileName(profile) }}</h1>
+      <p class="profile-meta">{{ getProfileMeta(profile) }}</p>
 
-    <div class="profile-card001">
-        <h2 class="profile-section-title">Informations personnelles sur {{ compte_fictifs.username }}</h2>
-        <div class="info-grid001">
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-search"></i>
-                </div>
-                <div class="info-content001">
-    
-                    <div>
-                        <div class="info-label">Je recherche</div>
-                        <div class="info-value">{{ compte_fictifs.interresser_par }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon" ></i> -->
-                </div>
-    
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-heart"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Statut</div>
-                        <div class="info-value">{{ compte_fictifs.situation_matrimoniale }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-    
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-graduation-cap"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Scolarité</div>
-                        <div class="info-value">{{ compte_fictifs.scolarite }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-briefcase"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Profession</div>
-                        <div class="info-value">{{ compte_fictifs.profession }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-    
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-language"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Langue</div>
-                        <div class="info-value">{{ compte_fictifs.langue }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-ruler"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Taille</div>
-                        <div class="info-value">{{ compte_fictifs.taille }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-shapes"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Forme du corps</div>
-                        <div class="info-value">{{ compte_fictifs.forme_du_corps }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-smoking"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Fumeur</div>
-                        <div class="info-value">{{ compte_fictifs.fumeur }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-flag"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Pays</div>
-                        <div class="info-value">{{ compte_fictifs.pays }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-map-marker-alt"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Ville</div>
-                        <div class="info-value">{{ compte_fictifs.ville }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-calendar"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Âge</div>
-                        <div class="info-value">{{ compte_fictifs.age }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-            <div class="info-item001">
-                <div class="info-icon">
-                    <i class="fas fa-venus-mars"></i>
-                </div>
-                <div class="info-content001">
-                    <div>
-                        <div class="info-label">Sexe</div>
-                        <div class="info-value">{{ compte_fictifs.sexe }}</div>
-                    </div>
-                    <!-- <i class="fas fa-pencil-alt edit-icon"></i> -->
-                </div>
-            </div>
-        </div>
+      <div class="quick-facts">
+        <article class="quick-fact" *ngFor="let fact of getEssentialFacts(profile); trackBy: trackByLabel">
+          <i class="bi" [ngClass]="fact.icon"></i>
+          <div>
+            <span>{{ fact.label }}</span>
+            <strong>{{ fact.value }}</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="profile-actions" aria-label="Actions du profil">
+        <button class="action-btn action-btn-primary" type="button" (click)="navigateToChat(profile.id)">
+          <i class="bi bi-chat-heart"></i>
+          Ecrire un message
+        </button>
+        <button class="action-btn action-btn-secondary" type="button" (click)="navigateToSafety(profile.id)">
+          <i class="bi bi-shield-exclamation"></i>
+          Signaler
+        </button>
+      </div>
     </div>
+  </section>
 
+  <section class="profile-grid" aria-label="Informations du profil">
+    <article class="profile-panel about-panel">
+      <div class="panel-heading">
+        <i class="bi bi-person-heart"></i>
+        <div>
+          <p>A propos</p>
+          <h2>{{ getProfileName(profile) }}</h2>
+        </div>
+      </div>
+      <p class="about-text">{{ getDescription(profile) }}</p>
+    </article>
 
+    <article class="profile-panel confidence-panel">
+      <div class="panel-heading">
+        <i class="bi bi-stars"></i>
+        <div>
+          <p>Qualite du profil</p>
+          <h2>{{ getProfileQualityLabel(profile) }}</h2>
+        </div>
+      </div>
 
-</div>
-<br> <br>
-<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode"
-    loadingText="Veuillez patienter..."></app-heart-loader>
+      <div class="completion-line" aria-hidden="true">
+        <span [style.width.%]="getProfileCompleteness(profile)"></span>
+      </div>
+
+      <div class="confidence-stats">
+        <div>
+          <strong>{{ getProfileCompleteness(profile) }}%</strong>
+          <span>complete</span>
+        </div>
+        <div>
+          <strong>{{ getPhotoCount(profile) }}</strong>
+          <span>photo(s)</span>
+        </div>
+        <div>
+          <strong>{{ getLastUpdate(profile) }}</strong>
+          <span>mise a jour</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile-panel info-panel">
+      <div class="panel-heading">
+        <i class="bi bi-card-list"></i>
+        <div>
+          <p>Details</p>
+          <h2>Informations personnelles</h2>
+        </div>
+      </div>
+
+      <div class="facts-grid">
+        <div class="fact-row" *ngFor="let fact of getPersonalFacts(profile); trackBy: trackByLabel">
+          <i class="bi" [ngClass]="fact.icon"></i>
+          <span>{{ fact.label }}</span>
+          <strong>{{ fact.value }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile-panel info-panel">
+      <div class="panel-heading">
+        <i class="bi bi-gem"></i>
+        <div>
+          <p>Style de vie</p>
+          <h2>Habitudes et preferences</h2>
+        </div>
+      </div>
+
+      <div class="facts-grid">
+        <div class="fact-row" *ngFor="let fact of getLifestyleFacts(profile); trackBy: trackByLabel">
+          <i class="bi" [ngClass]="fact.icon"></i>
+          <span>{{ fact.label }}</span>
+          <strong>{{ fact.value }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile-panel safety-panel">
+      <div class="panel-heading">
+        <i class="bi bi-lock"></i>
+        <div>
+          <p>Echange securise</p>
+          <h2>Conversation dans la messagerie</h2>
+        </div>
+      </div>
+      <p>Demarrez la discussion depuis la messagerie pour garder l'historique, le suivi et les signalements au meme endroit.</p>
+      <button class="inline-action" type="button" (click)="navigateToChat(profile.id)">
+        <i class="bi bi-send"></i>
+        Contacter maintenant
+      </button>
+    </article>
+  </section>
+</main>
+
+<ng-template #emptyState>
+  <section class="profile-empty" *ngIf="!isLoading">
+    <i class="bi bi-person-x"></i>
+    <h2>Profil introuvable</h2>
+    <p>Le profil demande n'est pas disponible pour le moment.</p>
+  </section>
+</ng-template>
+
+<app-heart-loader
+  [isLoading]="isLoading"
+  [darkMode]="isDarkMode"
+  loadingText="Veuillez patienter..."
+></app-heart-loader>

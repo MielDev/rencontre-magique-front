@@ -1,27 +1,34 @@
 import Swal from 'sweetalert2';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { jwtDecode } from 'jwt-decode';
 import { HeartLoaderComponent } from "../heart-loader/heart-loader.component";
+
+type LoginMode = 'login' | 'forgot' | 'reset';
 
 @Component({
   selector: 'app-connexion',
   standalone: true,
-  imports: [CommonModule, RouterModule , ReactiveFormsModule, HeartLoaderComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, HeartLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connexion.component.html',
   styleUrl: './connexion.component.css'
 })
-export class ConnexionComponent {
+export class ConnexionComponent implements OnInit {
 
   loginForm: FormGroup;
+  forgotPasswordForm: FormGroup;
+  resetPasswordForm: FormGroup;
   passwordVisible: boolean = false;
+  newPasswordVisible: boolean = false;
+  confirmPasswordVisible: boolean = false;
   isDarkMode: boolean = false;
   isLoading = false;
+  mode: LoginMode = 'login';
+  private resetToken: string | null = null;
   private Toast = Swal.mixin({
     toast: true,
     position: 'top-end',
@@ -45,74 +52,215 @@ export class ConnexionComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
       rememberMe: [false]
     });
+
+    this.forgotPasswordForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+    });
+
+    this.resetPasswordForm = this.fb.group({
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', Validators.required],
+    }, {
+      validators: this.passwordMatchValidator,
+    });
   }
-  // Dans votre composant TypeScript
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const token = params.get('resetToken');
+      if (token) {
+        this.resetToken = token;
+        this.mode = 'reset';
+        this.resetPasswordForm.reset();
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   togglePasswordVisibility() {
     this.passwordVisible = !this.passwordVisible;
+    this.cdr.markForCheck();
+  }
+
+  toggleNewPasswordVisibility() {
+    this.newPasswordVisible = !this.newPasswordVisible;
+    this.cdr.markForCheck();
+  }
+
+  toggleConfirmPasswordVisibility() {
+    this.confirmPasswordVisible = !this.confirmPasswordVisible;
+    this.cdr.markForCheck();
+  }
+
+  showForgotPassword(): void {
+    this.mode = 'forgot';
+    const currentEmail = this.loginForm.get('email')?.value;
+    if (currentEmail) {
+      this.forgotPasswordForm.patchValue({ email: currentEmail });
+    }
+    this.cdr.markForCheck();
+  }
+
+  showLogin(): void {
+    this.mode = 'login';
+    this.resetToken = null;
+    this.router.navigate(['/connexion'], { replaceUrl: true });
+    this.cdr.markForCheck();
   }
 
   onSubmit() {
-    
-    console.log('Formulaire soumis :', this.loginForm.value);
-
-    if (this.loginForm.valid) {
-      // this.isLoading = true;
-      this.authService.loginClient(this.loginForm.value).subscribe({
-        next: (response) => {
-          this.isLoading = false;
-          if (response && response.token) {
-            const tokenString = typeof response.token === 'string' ? response.token : response.token.token;
-
-            if (this.loginForm.get('rememberMe')?.value) {
-              localStorage.setItem('token', tokenString);
-            } else {
-              sessionStorage.setItem('token', tokenString);
-            }
-
-            try {
-              const decodedToken: any = jwtDecode(tokenString);
-              if (decodedToken.role) {
-                this.isLoading = false;
-                switch (decodedToken.role) {
-                  case 'client':
-                    this.router.navigate(['/dashboard']);
-                    break;
-                  
-                  default:
-                    this.router.navigate(['/error']);
-                    break;
-                }
-                this.statut('success', 'Connexion réussie !');
-              } else {
-                this.isLoading = false;
-                this.statut('error', 'Rôle de l\'utilisateur non défini.');
-              }
-            } catch (error) {
-              this.isLoading = false;
-              console.error('Email ou mot de passe incorrect', error);
-              this.statut('error', 'Email ou mot de passe incorrect.');
-            }
-          } else {
-            this.isLoading = false;
-            this.statut('error', 'Token manquant dans la réponse.');
-          }
-        },
-        error: () => {
-          this.isLoading = false;
-          this.statut('error', 'Une erreur est survenue lors de la connexion.');
-        }
-      });
-    } else {
-      this.isLoading = false;
+    if (!this.loginForm.valid) {
+      this.loginForm.markAllAsTouched();
+      this.setLoading(false);
       this.statut('warning', 'Veuillez remplir tous les champs.');
+      return;
+    }
+
+    this.setLoading(true);
+    const { email, password, rememberMe } = this.loginForm.value;
+
+    this.authService.loginClient({ email, password }).subscribe({
+      next: (response) => {
+        this.setLoading(false);
+
+        const tokenString = typeof response?.token === 'string' ? response.token : response?.token?.token;
+
+        if (!tokenString) {
+          this.statut('error', 'Token manquant dans la reponse.');
+          return;
+        }
+
+        if (rememberMe) {
+          localStorage.setItem('token', tokenString);
+        } else {
+          sessionStorage.setItem('token', tokenString);
+        }
+
+        try {
+          const decodedToken: any = jwtDecode(tokenString);
+
+          if (!decodedToken.role) {
+            this.statut('error', 'Role de l\'utilisateur non defini.');
+            return;
+          }
+
+          switch (decodedToken.role) {
+            case 'client':
+              this.router.navigate(['/dashboard']);
+              break;
+
+            default:
+              this.router.navigate(['/error']);
+              break;
+          }
+
+          this.statut('success', 'Connexion reussie !');
+        } catch (error) {
+          console.error('Email ou mot de passe incorrect', error);
+          this.statut('error', 'Email ou mot de passe incorrect.');
+        }
+      },
+      error: (error) => {
+        this.setLoading(false);
+        this.statut('error', this.getLoginErrorMessage(error));
+      }
+    });
+  }
+
+  private getLoginErrorMessage(error: any): string {
+    const backendMessage = error?.backendError?.message || error?.backendError?.error || error?.message;
+
+    switch (backendMessage) {
+      case 'COUNTRY_BLOCKED':
+        return 'Votre pays n’est pas autorisé à accéder à cette plateforme.';
+      case 'COUNTRY_UNKNOWN_BLOCKED':
+        return 'Votre pays n’a pas pu être vérifié. L’accès est bloqué.';
+      case 'IP_BLOCKED':
+        return 'Cette connexion a ete bloquee pour des raisons de securite.';
+      default:
+        return 'Une erreur est survenue lors de la connexion.';
     }
   }
 
+  onForgotPassword(): void {
+    if (!this.forgotPasswordForm.valid) {
+      this.forgotPasswordForm.markAllAsTouched();
+      this.statut('warning', 'Veuillez saisir une adresse email valide.');
+      return;
+    }
+
+    this.setLoading(true);
+    const { email } = this.forgotPasswordForm.value;
+
+    this.authService.requestClientPasswordReset(email).subscribe({
+      next: () => {
+        this.setLoading(false);
+        this.statut('info', 'Si cette adresse existe, un lien de reinitialisation sera envoye.');
+        this.mode = 'login';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.setLoading(false);
+        this.statut('error', 'Impossible de traiter la demande pour le moment.');
+      }
+    });
+  }
+
+  onResetPassword(): void {
+    if (!this.resetToken) {
+      this.statut('error', 'Lien de reinitialisation invalide.');
+      return;
+    }
+
+    if (!this.resetPasswordForm.valid) {
+      this.resetPasswordForm.markAllAsTouched();
+      this.statut('warning', 'Veuillez saisir un nouveau mot de passe valide.');
+      return;
+    }
+
+    this.setLoading(true);
+    const { password } = this.resetPasswordForm.value;
+
+    this.authService.resetClientPassword(this.resetToken, password).subscribe({
+      next: () => {
+        this.setLoading(false);
+        this.statut('success', 'Mot de passe mis a jour. Vous pouvez vous connecter.');
+        this.resetPasswordForm.reset();
+        this.showLogin();
+      },
+      error: () => {
+        this.setLoading(false);
+        this.statut('error', 'Lien invalide ou expire. Demandez un nouveau lien.');
+      }
+    });
+  }
+
+  passwordsDoNotMatch(): boolean {
+    return !!this.resetPasswordForm.hasError('passwordMismatch')
+      && !!this.resetPasswordForm.get('confirmPassword')?.touched;
+  }
+
+  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password')?.value;
+    const confirmPassword = control.get('confirmPassword')?.value;
+
+    if (!password || !confirmPassword) {
+      return null;
+    }
+
+    return password === confirmPassword ? null : { passwordMismatch: true };
+  }
+
+  private setLoading(isLoading: boolean): void {
+    this.isLoading = isLoading;
+    this.cdr.markForCheck();
+  }
 }

@@ -27,10 +27,6 @@ export class CoinbasePayService {
 
   createCharge(chargeData: CoinbaseCharge) {
     return this.http.post(this.apiUrl, chargeData).subscribe({
-      next: (response) => {
-        // Handle the response here
-        console.log('Charge created successfully:', response);
-      },
       error: (error) => {
         // Handle the error here
         console.error('Error creating charge:', error);
@@ -40,11 +36,6 @@ export class CoinbasePayService {
 
   getChargeStatus(chargeId: string) {
     return this.http.get(`${this.apiUrl}/${chargeId}`).subscribe({
-      next: (response) => {
-        // Handle the response here
-        console.log('Charge status retrieved successfully:', response);
-        return response; // If you need to return the response, handle it accordingly
-      },
       error: (error) => {
         // Handle the error here
         console.error('Error retrieving charge status:', error);

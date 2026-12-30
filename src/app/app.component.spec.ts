@@ -20,10 +20,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('rencontre_magique');
   });
 
-  it('should render title', () => {
+  it('should render the application shell', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, rencontre_magique');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

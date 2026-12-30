@@ -14,68 +14,79 @@ import { ClientService } from '../../../services/client.service';
 })
 export class HeaderDashComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = false;
-  clientInfo: any = {};  // Contient les infos de l'clientistrateur connecté
-  clientLog: Client | null = null;  // Les informations détaillées de l'client
-  clients: Client[] = [];  // Liste de tous les clientistrateurs
+  clientInfo: any = {};
+  clientLog: Client | null = null;
+  clients: Client[] = [];
   isLoading = false;
   private intervalId: any;
 
-  constructor(private authService: AuthService,
+  constructor(
+    private authService: AuthService,
     private clientService: ClientService,
     private router: Router
-  ) { }
+  ) {}
 
   ngOnInit() {
-    this.isLoading = true; // Début du chargement
+    this.isLoading = true;
     this.clientInfo = this.authService.getUserInfo();
 
     this.clientService.getCurrentClient().subscribe({
       next: (client: Client) => {
         this.clientLog = client;
         this.clients = client ? [client] : [];
-        this.isLoading = false; // Fin du chargement
+        this.isLoading = false;
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des clientistrateurs:', error);
-        this.isLoading = false; // Fin du chargement en cas d'erreur
+        this.isLoading = false;
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+
+        console.error('Erreur lors de la recuperation du client connecte:', error);
       }
     });
 
-    this.updateCoins();
-    this.intervalId = setInterval(() => this.updateCoins(), 5000); // Actualise toutes les 10 secondes
+    this.intervalId = setInterval(() => this.updateCoins(), 5000);
   }
 
   ngOnDestroy() {
-    clearInterval(this.intervalId); // Nettoie l'intervalle lors de la destruction du composant
-  }
-
-  updateCoins() {
-    if (this.clientLog) { // Vérifie si clientLog est défini
-      this.clientService.getClientById(this.clientLog.id.toString()).subscribe({
-        next: (updatedClient: Client) => {
-          this.clientLog = updatedClient; // Met à jour clientLog avec les données les plus récentes
-          console.log('Client log mis à jour:', this.clientLog); // Affiche les informations mises à jour du client
-        },
-        error: (error) => {
-          console.error('Erreur lors de la mise à jour du client log:', error);
-        }
-      });
-    } else {
-      console.error('Aucun client log disponible pour afficher les coins.');
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
     }
   }
 
-  onLogout(): void {
-    // Retire le token du local storage et du session storage
-    localStorage.removeItem('token');  // Retire le token du local storage
-    sessionStorage.removeItem('token'); // {{ edit_1 }} Retire le token du session storage
+  updateCoins() {
+    if (!this.clientLog) {
+      return;
+    }
 
-    // Redirige vers la racine
-    this.router.navigate(['/']);  // Assurez-vous d'importer Router dans le constructeur
+    this.clientService.getCurrentClient().subscribe({
+      next: (updatedClient: Client) => {
+        this.clientLog = updatedClient;
+        this.clients = updatedClient ? [updatedClient] : [];
+      },
+      error: (error) => {
+        if (this.authService.handleInvalidSession(error)) {
+          return;
+        }
+
+        console.error('Erreur lors de la mise a jour du client connecte:', error);
+      }
+    });
+  }
+
+  onLogout(): void {
+    this.closeMobileMenu();
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+    this.router.navigate(['/']);
   }
 
   toggleMobileMenu() {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
+  closeMobileMenu(): void {
+    this.isMobileMenuOpen = false;
+  }
 }

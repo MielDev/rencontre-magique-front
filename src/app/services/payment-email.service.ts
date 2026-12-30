@@ -1,41 +1,49 @@
-// payment-email.service.ts
 import { Injectable } from '@angular/core';
-import emailjs from '@emailjs/browser';
+
 import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PaymentEmailService {
-  constructor() {
-    // Initialiser EmailJS avec votre User ID
-    emailjs.init(environment.emailjs.userId);
-  }
-
-  async sendPaymentConfirmationEmails(paymentData: any, selectedPack: any) {
+  async sendPaymentConfirmationEmails(paymentData: any, selectedPack: any): Promise<boolean> {
     try {
       const customerEmailParams = this.prepareCustomerEmailParams(paymentData, selectedPack);
       const adminEmailParams = this.prepareAdminEmailParams(paymentData, selectedPack);
 
-      // Envoi du reçu au client
-      await emailjs.send(
-        environment.emailjs.serviceId,
-        environment.emailjs.customerTemplateId,
-        customerEmailParams
-      );
+      await this.sendEmail(environment.emailjs.customerTemplateId, customerEmailParams);
+      await this.sendEmail(environment.emailjs.adminTemplateId, adminEmailParams);
 
-      // Envoi de la copie à l'administrateur
-      await emailjs.send(
-        environment.emailjs.serviceId,
-        environment.emailjs.adminTemplateId,
-        adminEmailParams
-      );
-
-      console.log('Emails de confirmation envoyés avec succès');
       return true;
     } catch (error) {
-      console.error('Erreur lors de l\'envoi des emails:', error);
+      console.error('Erreur lors de l envoi des emails:', error);
       throw error;
+    }
+  }
+
+  private async sendEmail(templateId: string, templateParams: any): Promise<void> {
+    const { userId, serviceId } = environment.emailjs;
+
+    if (!userId || !serviceId || !templateId) {
+      console.warn('Configuration EmailJS incomplete, email non envoye.');
+      return;
+    }
+
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        user_id: userId,
+        service_id: serviceId,
+        template_id: templateId,
+        template_params: templateParams
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`EmailJS a retourne le statut ${response.status}`);
     }
   }
 
@@ -55,7 +63,7 @@ export class PaymentEmailService {
       billing_address: this.formatAddress(paymentData.payer.address),
       shipping_address: this.formatAddress(purchaseUnit.shipping.address),
       payment_status: paymentData.status,
-      merchant_name: "RENCONTRE MAGIQUE"
+      merchant_name: 'RENCONTRE MAGIQUE'
     };
   }
 
@@ -80,7 +88,9 @@ export class PaymentEmailService {
   }
 
   private formatAddress(address: any): string {
-    if (!address) return 'Non fournie';
+    if (!address) {
+      return 'Non fournie';
+    }
 
     const parts = [];
     if (address.address_line_1) parts.push(address.address_line_1);
@@ -91,4 +101,3 @@ export class PaymentEmailService {
     return parts.join(', ');
   }
 }
-

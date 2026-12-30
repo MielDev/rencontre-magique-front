@@ -27,6 +27,11 @@
               },
               {
                 "glob": "**/*",
+                "input": "src/assets/vendor",
+                "output": "/assets/vendor"
+              },
+              {
+                "glob": "**/*",
                 "input": "src/assets/sounds",
                 "output": "/assets/sounds"
               }
@@ -113,7 +118,8 @@
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing"
+              "zone.js/testing",
+              "src/test-setup.ts"
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
