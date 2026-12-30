@@ -8,28 +8,48 @@
         <nav id="navmenu" class="navmenu" aria-label="Navigation principale">
             <ul>
                 <li>
-                    <a routerLink="/" fragment="hero" (click)="closeMobileNav()">Accueil</a>
+                    <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">Accueil</a>
                 </li>
                 <li>
-                    <a routerLink="/" fragment="about" (click)="closeMobileNav()">Approche</a>
+                    <a routerLink="/comment-ca-marche" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">Comment ça marche</a>
                 </li>
                 <li>
-                    <a routerLink="/" fragment="featured-services" (click)="closeMobileNav()">Experience</a>
+                    <a routerLink="/offres" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">Offres</a>
                 </li>
                 <li>
-                    <a routerLink="/" fragment="contact" (click)="closeMobileNav()">Contact</a>
+                    <a routerLink="/a-propos" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">À propos</a>
+                </li>
+                <li>
+                    <a routerLink="/faq" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">FAQ</a>
+                </li>
+                <li>
+                    <a routerLink="/contact" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                        (click)="closeMobileNav()">Contact</a>
                 </li>
                 <li class="nav-separator" aria-hidden="true"></li>
+                @if (isLoggedIn) {
+                <li>
+                    <a class="nav-cta" routerLink="/dashboard" (click)="closeMobileNav()">Mon espace</a>
+                </li>
+                } @else {
                 <li>
                     <a class="nav-link-muted" routerLink="/connexion" (click)="closeMobileNav()">Connexion</a>
                 </li>
                 <li>
-                    <a class="nav-cta" routerLink="/" fragment="inscription" (click)="closeMobileNav()">Creer un
-                        profil</a>
+                    <a class="nav-cta" routerLink="/inscription" (click)="closeMobileNav()">Créer un profil</a>
                 </li>
+                }
             </ul>
 
-            <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Ouvrir le menu"></button>
+            <button type="button" class="mobile-nav-toggle d-xl-none bi" [class.bi-list]="!mobileNavOpen"
+                [class.bi-x]="mobileNavOpen" [attr.aria-expanded]="mobileNavOpen"
+                [attr.aria-label]="mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+                (click)="toggleMobileNav()"></button>
         </nav>
     </div>
 </header>

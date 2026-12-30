@@ -1,3 +1,4 @@
+import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -19,7 +20,7 @@ type ClientFieldConfig = {
 @Component({
   selector: 'app-profile-client',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
   templateUrl: './profile-client.component.html',
   styleUrl: './profile-client.component.css',
 })
@@ -40,20 +41,20 @@ export class ProfileClientComponent implements OnInit {
     { label: 'Je recherche', key: 'interresser_par', icon: 'bi-search-heart' },
     { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
     { label: 'Profession', key: 'profession', icon: 'bi-briefcase' },
-    { label: 'Scolarite', key: 'scolarite', icon: 'bi-mortarboard' },
+    { label: 'Scolarité', key: 'scolarite', icon: 'bi-mortarboard' },
     { label: 'Langue', key: 'langue', icon: 'bi-translate' },
     { label: 'Taille', key: 'taille', icon: 'bi-rulers', suffix: ' cm' },
     { label: 'Silhouette', key: 'forme_du_corps', icon: 'bi-person-standing' },
     { label: 'Fumeur', key: 'fumeur', icon: 'bi-slash-circle' },
     { label: 'Pays', key: 'pays', icon: 'bi-flag' },
     { label: 'Ville', key: 'ville', icon: 'bi-geo-alt' },
-    { label: 'Age', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
+    { label: 'Âge', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
     { label: 'Sexe', key: 'sexe', icon: 'bi-gender-ambiguous' },
   ];
 
   readonly privateInfoFields: ClientFieldConfig[] = [
     { label: 'Nom civil', key: 'nom', icon: 'bi-person-vcard' },
-    { label: 'Prenom civil', key: 'prenom', icon: 'bi-person-vcard' },
+    { label: 'Prénom civil', key: 'prenom', icon: 'bi-person-vcard' },
     { label: 'Date de naissance', key: 'date_anniversaire', icon: 'bi-calendar-date' },
     { label: 'Adresse e-mail', key: 'email', icon: 'bi-envelope' },
   ];
@@ -134,7 +135,7 @@ export class ProfileClientComponent implements OnInit {
     const value = client?.[key];
 
     if (value === null || value === undefined || value === '') {
-      return 'Non renseigne';
+      return 'Non renseigné';
     }
 
     return `${value}${suffix}`;
@@ -142,7 +143,7 @@ export class ProfileClientComponent implements OnInit {
 
   getLocation(client: Client | null = this.clientLog): string {
     const location = [client?.ville, client?.pays].filter(Boolean).join(', ');
-    return location || 'Localisation non renseignee';
+    return location || 'Localisation non renseignée';
   }
 
   getGalleryImages(client: Client | null = this.clientLog): string[] {
@@ -191,14 +192,14 @@ export class ProfileClientComponent implements OnInit {
     const percent = this.getCompletionPercent();
 
     if (percent >= 85) {
-      return 'Profil solide pour recevoir de meilleures propositions.';
+      return 'Votre profil est complet.';
     }
 
     if (percent >= 55) {
-      return 'Encore quelques details et votre profil sera plus rassurant.';
+      return 'Encore quelques détails et votre profil sera complet.';
     }
 
-    return 'Ajoutez une photo et une description pour inspirer confiance.';
+    return 'Ajoutez une photo et une description pour vous présenter.';
   }
 
   getSelectedFileName(controlName: string): string {
@@ -218,13 +219,13 @@ export class ProfileClientComponent implements OnInit {
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 
     if (file.size > maxFileSize) {
-      this.showError('La taille du fichier depasse 5Mo');
+      this.showError('La taille du fichier dépasse 5 Mo');
       this.resetFileInput(controlName);
       return;
     }
 
     if (!allowedTypes.includes(file.type)) {
-      this.showError('Type de fichier non autorise. Utilisez JPG, PNG, WEBP ou GIF.');
+      this.showError('Type de fichier non autorisé. Utilisez JPG, PNG, WEBP ou GIF.');
       this.resetFileInput(controlName);
       return;
     }
@@ -301,7 +302,7 @@ export class ProfileClientComponent implements OnInit {
     this.isLoading = true;
     if (!this.currentCompte_ClientId || this.currentCompte_ClientId !== clientId) {
       this.isLoading = false;
-      Swal.fire('Erreur', 'ID du compte client non trouve.', 'error');
+      Swal.fire('Erreur', 'ID du compte client non trouvé.', 'error');
       return;
     }
 
@@ -340,8 +341,8 @@ export class ProfileClientComponent implements OnInit {
         this.isLoading = false;
 
         Swal.fire({
-          title: 'Succes',
-          text: 'Profil mis a jour avec succes',
+          title: 'Succès',
+          text: 'Profil mis à jour avec succès',
           icon: 'success',
           confirmButtonText: 'OK',
         }).then(() => {
@@ -354,7 +355,7 @@ export class ProfileClientComponent implements OnInit {
         console.error('Erreur lors de la mise a jour:', error);
         Swal.fire({
           title: 'Erreur',
-          text: 'Une erreur est survenue lors de la mise a jour du profil',
+          text: 'Une erreur est survenue lors de la mise à jour du profil',
           icon: 'error',
           confirmButtonText: 'OK',
         });

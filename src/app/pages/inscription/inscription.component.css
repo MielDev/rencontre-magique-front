@@ -18,9 +18,7 @@
 .signup-hero__media {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(47, 17, 27, 0.88) 0%, rgba(72, 28, 43, 0.62) 44%, rgba(245, 239, 231, 0.92) 100%),
-    url("/img/about01-optimized.jpg") center / cover no-repeat;
+  background: linear-gradient(140deg, var(--el-nuit), var(--el-bordeaux) 62%, var(--el-prune));
 }
 
 .signup-shell {
@@ -125,12 +123,6 @@ h1 {
 @media (max-width: 700px) {
   .signup-hero {
     padding: 96px 0 40px;
-  }
-
-  .signup-hero__media {
-    background:
-      linear-gradient(180deg, rgba(47, 17, 27, 0.9) 0%, rgba(72, 28, 43, 0.76) 48%, var(--el-ivoire) 100%),
-      url("/img/about01-optimized.jpg") center / cover no-repeat;
   }
 
   h1 {

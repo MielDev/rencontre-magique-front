@@ -751,3 +751,19 @@
     padding: 14px;
   }
 }
+
+/* Annule l'espacement general des sections du theme d'origine. */
+.profile-hero {
+  padding: 0;
+}
+
+.profile-layout,
+.profile-main {
+  background-color: transparent;
+  padding: 0;
+}
+
+.profile-modal,
+.profile-modal .section-title {
+  padding: 0;
+}

@@ -68,16 +68,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   clients: Client[] = [];
   unreadTotal = 0;
 
-  selectedChat: {
-    name: string;
-    status: string;
-    avatarUrl: string
-  } | null = null;
-
-  isModalOpen: boolean = false;
-  isMinimized: boolean = false;
-  isFilterVisible: boolean = false;
-  isMobileFilterVisible: boolean = false;
+  isFilterVisible = false;
+  readonly genders = ['Femme', 'Homme', 'Trans'];
   selectionCycle: {
     cycleStartsAt: string | null;
     expiresAt: string | null;
@@ -86,21 +78,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private shuffledComptes: CompteFictif[] = [];
   private unreadRefreshInterval?: ReturnType<typeof setInterval>;
   private realtimeDisconnect?: () => void;
-
-  messages = [
-    {
-      sender: 'Marie',
-      content: 'Bonjour, comment ca va ?',
-      timestamp: '10:45',
-      sentByUser: false
-    },
-    {
-      sender: 'Vous',
-      content: 'Ca va tres bien, merci !',
-      timestamp: '10:46',
-      sentByUser: true
-    }
-  ];
 
   constructor(
     private authService: AuthService,
@@ -143,37 +120,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     this.realtimeDisconnect?.();
-  }
-
-  openChat(name: string, status: string, avatarUrl: string) {
-    this.selectedChat = { name, status, avatarUrl };
-    this.isModalOpen = true;
-    this.isMinimized = false;
-  }
-
-  closeChat(event?: Event) {
-    if (event) event.stopPropagation();
-    this.selectedChat = null;
-    this.isModalOpen = false;
-    this.isMinimized = false;
-  }
-
-  toggleMinimize(event?: Event) {
-    if (event) event.stopPropagation();
-    this.isMinimized = !this.isMinimized;
-  }
-
-  sendMessage(content: string) {
-    if (content.trim()) {
-      this.isLoading = true;
-      this.messages.push({
-        sender: 'Vous',
-        content,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        sentByUser: true
-      });
-      this.isLoading = false;
-    }
   }
 
   private fetchCompte_fictifs(): void {
@@ -260,18 +206,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.shuffledComptes.slice(startIndex, endIndex);
   }
 
-  getFeaturedProfiles(): CompteFictif[] {
-    return this.filteredComptes.slice(0, 3);
-  }
-
-  getLeadProfile(): CompteFictif | null {
-    return this.getPaginatedComptes()[0] || null;
-  }
-
-  getSecondaryProfiles(): CompteFictif[] {
-    return this.getPaginatedComptes().slice(1);
-  }
-
   hasMultiplePages(): boolean {
     return this.filteredComptes.length > this.itemsPerPage;
   }
@@ -280,16 +214,39 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.clientLog?.username || this.clientInfo?.username || 'vous';
   }
 
-  getUnreadBadgeLabel(): string {
-    return this.unreadTotal > 99 ? '99+' : String(this.unreadTotal);
+  getUnreadLabel(): string {
+    const count = this.unreadTotal > 99 ? '99+' : this.unreadTotal;
+    return this.unreadTotal > 1 ? `${count} messages non lus` : '1 message non lu';
+  }
+
+  hasActiveFilters(): boolean {
+    return !!this.locationTerm.trim() || !!this.selectedGender || this.ageRange.max < 110;
+  }
+
+  trackById(_: number, compte: CompteFictif): number {
+    return compte.id;
+  }
+
+  /** Remplace une photo introuvable par l'image neutre. */
+  useDefaultPhoto(event: Event, compte: CompteFictif): void {
+    const image = event.target as HTMLImageElement;
+    const fallback = this.getDefaultPhoto(compte);
+
+    if (!image.src.endsWith(fallback)) {
+      image.src = fallback;
+    }
+  }
+
+  private getDefaultPhoto(compte: CompteFictif): string {
+    return compte.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png';
   }
 
   getProfileImage(compte: CompteFictif): string {
-    return compte.photo_profil || (compte.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png');
+    return compte.photo_profil || this.getDefaultPhoto(compte);
   }
 
   getProfileLocation(compte: CompteFictif): string {
-    return [compte.ville, compte.pays].filter(Boolean).join(', ') || 'Lieu discret';
+    return [compte.ville, compte.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
   }
 
   setGender(gender: string): void {
@@ -317,12 +274,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  onLogout(): void {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
-    this.router.navigate(['/']);
-  }
-
   resetFilters(): void {
     this.locationTerm = '';
     this.selectedGender = '';
@@ -332,10 +283,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   toggleFilter() {
     this.isFilterVisible = !this.isFilterVisible;
-  }
-
-  toggleMobileFilter(): void {
-    this.isMobileFilterVisible = !this.isMobileFilterVisible;
   }
 
   private loadUnreadTotal(): void {

@@ -7,6 +7,7 @@ import { PaymentPack } from '../interfaces/payment-pack';
 interface PaymentPacksResponse {
   success: boolean;
   packs: PaymentPack[];
+  messageCost?: number | null;
 }
 
 interface CreatePayPalOrderResponse {

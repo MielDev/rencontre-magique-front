@@ -23,11 +23,11 @@ export class SafetyCenterComponent implements OnInit {
   myReports: any[] = [];
 
   reasons = [
-    { value: 'harassment', label: 'Harcelement ou pression' },
+    { value: 'harassment', label: 'Harcèlement ou pression' },
     { value: 'fake_profile', label: 'Profil suspect' },
-    { value: 'payment_request', label: 'Demande d argent' },
-    { value: 'inappropriate_content', label: 'Contenu inapproprie' },
-    { value: 'security_concern', label: 'Risque de securite' },
+    { value: 'payment_request', label: "Demande d'argent" },
+    { value: 'inappropriate_content', label: 'Contenu inapproprié' },
+    { value: 'security_concern', label: 'Risque de sécurité' },
     { value: 'other', label: 'Autre situation' },
   ];
 
@@ -60,8 +60,8 @@ export class SafetyCenterComponent implements OnInit {
     if (!hasTarget) {
       Swal.fire({
         icon: 'info',
-        title: 'Signalement cible',
-        text: 'Ouvrez cette page depuis un profil ou une conversation pour signaler un cas precis.',
+        title: 'Signalement ciblé',
+        text: 'Ouvrez cette page depuis un profil ou une conversation pour signaler un cas précis.',
         confirmButtonText: 'OK'
       });
       return;
@@ -70,8 +70,8 @@ export class SafetyCenterComponent implements OnInit {
     if (details.length < 12) {
       Swal.fire({
         icon: 'warning',
-        title: 'Details manquants',
-        text: 'Expliquez brievement ce qui vous inquiete.',
+        title: 'Détails manquants',
+        text: 'Expliquez brièvement ce qui vous inquiète.',
         confirmButtonText: 'OK'
       });
       return;
@@ -88,8 +88,8 @@ export class SafetyCenterComponent implements OnInit {
         this.loadMyReports();
         Swal.fire({
           icon: 'success',
-          title: 'Signalement envoye',
-          text: 'La moderation peut maintenant analyser la situation.',
+          title: 'Signalement envoyé',
+          text: 'La modération peut maintenant analyser la situation.',
           confirmButtonText: 'OK'
         });
       },
@@ -117,8 +117,8 @@ export class SafetyCenterComponent implements OnInit {
     const labels: Record<string, string> = {
       new: 'Nouveau',
       reviewing: 'En cours',
-      resolved: 'Traite',
-      dismissed: 'Classe',
+      resolved: 'Traité',
+      dismissed: 'Classé',
     };
 
     return labels[status] || status;

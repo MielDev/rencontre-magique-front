@@ -1,7 +1,7 @@
 <main class="profile-page" *ngIf="clientLog; else profileLoading">
   <section class="profile-hero">
     <div class="hero-cover">
-      <img [src]="getProfileImage()" alt="">
+      <img appPhotoFallback [src]="getProfileImage()" alt="">
       <span class="privacy-chip">
         <i class="bi bi-shield-check" aria-hidden="true"></i>
         Profil membre
@@ -10,7 +10,7 @@
 
     <div class="hero-content">
       <div class="avatar-frame">
-        <img [src]="getProfileImage()" alt="Photo de {{ clientLog.username }}">
+        <img appPhotoFallback [src]="getProfileImage()" alt="Photo de {{ clientLog.username }}">
       </div>
 
       <div class="identity-block">
@@ -73,11 +73,11 @@
       <article class="content-panel about-panel">
         <div class="panel-heading">
           <div>
-            <span class="eyebrow dark">Presentation</span>
+            <span class="eyebrow dark">Présentation</span>
             <h2>&Agrave; propos de moi</h2>
           </div>
           <button type="button" class="icon-button" (click)="modifierClientLog(clientLog.id)"
-            aria-label="Modifier la presentation">
+            aria-label="Modifier la présentation">
             <i class="bi bi-pencil" aria-hidden="true"></i>
           </button>
         </div>
@@ -105,7 +105,7 @@
         <div class="gallery-grid">
           <figure class="gallery-item" *ngFor="let photo of getGalleryImages(); let i = index"
             [class.featured]="i === 0">
-            <img [src]="photo" alt="Photo {{ i + 1 }} de {{ clientLog.username }}">
+            <img appPhotoFallback [src]="photo" alt="Photo {{ i + 1 }} de {{ clientLog.username }}">
             <figcaption *ngIf="i === 0">Photo principale</figcaption>
           </figure>
         </div>
@@ -163,7 +163,7 @@
   <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
     <header class="modal-header">
       <div>
-        <span class="eyebrow dark">Edition</span>
+        <span class="eyebrow dark">Édition</span>
         <h2 id="profile-edit-title">Modifier mon profil</h2>
       </div>
       <button type="button" class="icon-button" (click)="closeModal()" aria-label="Fermer">

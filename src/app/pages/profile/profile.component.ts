@@ -1,3 +1,4 @@
+import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -46,7 +47,7 @@ interface ProfileFieldConfig {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, CommonModule, HeartLoaderComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -59,7 +60,7 @@ export class ProfileComponent implements OnInit {
   isLoading = false;
 
   readonly essentialFields: ProfileFieldConfig[] = [
-    { label: 'Age', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
+    { label: 'Âge', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
     { label: 'Localisation', key: 'ville', icon: 'bi-geo-alt' },
     { label: 'Recherche', key: 'interresser_par', icon: 'bi-search-heart' },
     { label: 'Profession', key: 'profession', icon: 'bi-briefcase' },
@@ -68,7 +69,7 @@ export class ProfileComponent implements OnInit {
   readonly personalFields: ProfileFieldConfig[] = [
     { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
     { label: 'Sexe', key: 'sexe', icon: 'bi-gender-ambiguous' },
-    { label: 'Scolarite', key: 'scolarite', icon: 'bi-mortarboard' },
+    { label: 'Scolarité', key: 'scolarite', icon: 'bi-mortarboard' },
     { label: 'Langue', key: 'langue', icon: 'bi-translate' },
   ];
 
@@ -131,14 +132,14 @@ export class ProfileComponent implements OnInit {
 
   getProfileName(profile: any = this.compte_fictifs): string {
     const civilName = [profile?.prenom, profile?.nom].filter(Boolean).join(' ').trim();
-    return this.cleanText(profile?.username) || civilName || 'Profil Magic';
+    return this.cleanText(profile?.username) || civilName || 'Profil EasyLova';
   }
 
   getProfileMeta(profile: any = this.compte_fictifs): string {
     const age = this.formatValue(profile?.age, ' ans');
     const location = this.getLocation(profile);
-    const parts = [age, location].filter(value => value !== 'Non renseigne');
-    return parts.join(' - ') || 'Informations a completer';
+    const parts = [age, location].filter(value => value !== 'Non renseigné');
+    return parts.join(' - ') || 'Informations à compléter';
   }
 
   getLocation(profile: any = this.compte_fictifs): string {
@@ -147,7 +148,7 @@ export class ProfileComponent implements OnInit {
       .filter(Boolean)
       .join(', ');
 
-    return location || 'Non renseigne';
+    return location || 'Non renseigné';
   }
 
   getMainPhoto(profile: any = this.compte_fictifs): string {
@@ -221,30 +222,30 @@ export class ProfileComponent implements OnInit {
     const score = this.getProfileCompleteness(profile);
 
     if (score >= 85) {
-      return 'Profil tres complet';
+      return 'Profil très complet';
     }
 
     if (score >= 60) {
-      return 'Profil bien renseigne';
+      return 'Profil bien renseigné';
     }
 
-    return 'Profil en cours de completion';
+    return 'Profil en cours de complétion';
   }
 
   getDescription(profile: any = this.compte_fictifs): string {
-    return this.cleanText(profile?.description) || 'Ce profil n a pas encore ajoute de description detaillee.';
+    return this.cleanText(profile?.description) || "Ce profil n'a pas encore de description.";
   }
 
   getLastUpdate(profile: any = this.compte_fictifs): string {
     const rawDate = this.cleanText(profile?.updatedAt) || this.cleanText(profile?.createdAt);
 
     if (!rawDate) {
-      return 'Non renseigne';
+      return 'Non renseigné';
     }
 
     const date = new Date(rawDate);
     if (Number.isNaN(date.getTime())) {
-      return 'Non renseigne';
+      return 'Non renseigné';
     }
 
     return new Intl.DateTimeFormat('fr-FR', {
@@ -303,7 +304,7 @@ export class ProfileComponent implements OnInit {
 
   private formatValue(value: unknown, suffix = ''): string {
     if (!this.hasValue(value)) {
-      return 'Non renseigne';
+      return 'Non renseigné';
     }
 
     if (typeof value === 'boolean') {

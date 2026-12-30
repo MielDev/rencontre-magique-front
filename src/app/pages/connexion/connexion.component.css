@@ -26,10 +26,11 @@
 }
 
 .login-visual {
-  align-content: space-between;
+  align-content: end;
   background:
-    linear-gradient(135deg, rgba(47, 17, 27, 0.9), rgba(72, 28, 43, 0.42)),
-    url("/img/about01-optimized.jpg") center / cover no-repeat;
+    linear-gradient(180deg, rgba(47, 17, 27, 0.05) 30%, rgba(47, 17, 27, 0.88) 78%),
+    url("/brand/couple.webp") 54% 20% / cover no-repeat;
+  gap: 22px;
   border-radius: 8px;
   box-shadow: 0 24px 60px rgba(72, 28, 43, 0.16);
   display: grid;
@@ -59,7 +60,7 @@
 
 .login-visual h1 {
   color: #ffffff;
-  font-size: clamp(2.2rem, 5vw, 4.7rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1;

@@ -1,24 +1,35 @@
-import { Component } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive,],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnDestroy {
+  private readonly document = inject(DOCUMENT);
+
+  readonly isLoggedIn = inject(AuthService).isLoggedIn();
+  mobileNavOpen = false;
+
+  toggleMobileNav(): void {
+    this.setMobileNav(!this.mobileNavOpen);
+  }
+
   closeMobileNav(): void {
-    if (typeof document === 'undefined') {
-      return;
-    }
+    this.setMobileNav(false);
+  }
 
-    const body = document.querySelector('body');
-    const toggle = document.querySelector('.mobile-nav-toggle');
+  ngOnDestroy(): void {
+    this.closeMobileNav();
+  }
 
-    body?.classList.remove('mobile-nav-active');
-    toggle?.classList.add('bi-list');
-    toggle?.classList.remove('bi-x');
+  private setMobileNav(open: boolean): void {
+    this.mobileNavOpen = open;
+    this.document.body.classList.toggle('mobile-nav-active', open);
   }
 }

@@ -3,16 +3,15 @@
         <div class="login-shell">
             <div class="login-visual" aria-label="EasyLova">
                 <div class="visual-content">
-                    <span class="eyebrow">Espace membre</span>
-                    <h1>Reprendre une conversation en toute confiance.</h1>
+                    <h1>Reprenez votre conversation</h1>
                     <p>
-                        Connectez-vous pour retrouver votre profil, vos echanges et votre tableau de bord personnel.
+                        Connectez-vous pour retrouver votre profil, vos échanges et votre tableau de bord personnel.
                     </p>
                 </div>
 
                 <div class="visual-note">
                     <i class="bi bi-shield-check" aria-hidden="true"></i>
-                    <span>Acces securise et reserve au proprietaire du compte.</span>
+                    <span>Accès sécurisé et réservé au propriétaire du compte.</span>
                 </div>
             </div>
 
@@ -21,7 +20,7 @@
                     <div class="card-heading">
                         <span class="eyebrow dark">Connexion</span>
                         <h2 id="login-title">Bienvenue</h2>
-                        <p>Entrez vos identifiants pour acceder a votre espace EasyLova.</p>
+                        <p>Entrez vos identifiants pour accéder à votre espace EasyLova.</p>
                     </div>
 
                     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
@@ -63,11 +62,11 @@
                         <div class="form-options">
                             <label class="remember-option" for="remember-me">
                                 <input type="checkbox" id="remember-me" formControlName="rememberMe" />
-                                <span>Rester connecte</span>
+                                <span>Rester connecté</span>
                             </label>
 
                             <button type="button" class="link-button" (click)="showForgotPassword()">
-                                Mot de passe oublie ?
+                                Mot de passe oublié ?
                             </button>
                         </div>
 
@@ -79,16 +78,16 @@
 
                     <div class="register-strip">
                         <span>Pas encore membre ?</span>
-                        <a routerLink="/" fragment="inscription">Creer un profil</a>
+                        <a routerLink="/inscription">Créer un profil</a>
                     </div>
                 </ng-container>
 
                 <ng-container *ngIf="mode === 'forgot'">
                     <div class="card-heading">
-                        <span class="eyebrow dark">Recuperation</span>
-                        <h2 id="login-title">Mot de passe oublie</h2>
+                        <span class="eyebrow dark">Récupération</span>
+                        <h2 id="login-title">Mot de passe oublié</h2>
                         <p>
-                            Indiquez votre adresse email. Si un compte existe, un lien de reinitialisation sera envoye.
+                            Indiquez votre adresse email. Si un compte existe, un lien de réinitialisation sera envoyé.
                         </p>
                     </div>
 
@@ -117,7 +116,7 @@
                     </form>
 
                     <div class="register-strip">
-                        <button type="button" class="link-button" (click)="showLogin()">Retour a la connexion</button>
+                        <button type="button" class="link-button" (click)="showLogin()">Retour à la connexion</button>
                     </div>
                 </ng-container>
 
@@ -125,7 +124,7 @@
                     <div class="card-heading">
                         <span class="eyebrow dark">Nouveau mot de passe</span>
                         <h2 id="login-title">Choisir un mot de passe</h2>
-                        <p>Votre lien est valide pour une duree limitee. Choisissez un mot de passe difficile a deviner.</p>
+                        <p>Votre lien est valide pour une durée limitée. Choisissez un mot de passe difficile à deviner.</p>
                     </div>
 
                     <form [formGroup]="resetPasswordForm" (ngSubmit)="onResetPassword()" novalidate>
@@ -134,7 +133,7 @@
                             <div class="input-shell">
                                 <i class="bi bi-lock" aria-hidden="true"></i>
                                 <input id="new-password" formControlName="password" autocomplete="new-password"
-                                    placeholder="Au moins 6 caracteres"
+                                    placeholder="Au moins 6 caractères"
                                     [type]="newPasswordVisible ? 'text' : 'password'" />
                                 <button type="button" class="password-toggle" (click)="toggleNewPasswordVisibility()"
                                     [attr.aria-label]="newPasswordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
@@ -148,7 +147,7 @@
                             </p>
                             <p class="field-error"
                                 *ngIf="resetPasswordForm.get('password')?.hasError('minlength') && (resetPasswordForm.get('password')?.touched || resetPasswordForm.get('password')?.dirty)">
-                                Le mot de passe doit contenir au moins 6 caracteres.
+                                Le mot de passe doit contenir au moins 6 caractères.
                             </p>
                         </div>
 
@@ -175,13 +174,13 @@
                         </div>
 
                         <button type="submit" class="login-submit" [disabled]="resetPasswordForm.invalid || isLoading">
-                            <span>{{ isLoading ? 'Mise a jour...' : 'Mettre a jour' }}</span>
+                            <span>{{ isLoading ? 'Mise à jour...' : 'Mettre à jour' }}</span>
                             <i class="bi bi-check2-circle" aria-hidden="true"></i>
                         </button>
                     </form>
 
                     <div class="register-strip">
-                        <button type="button" class="link-button" (click)="showLogin()">Retour a la connexion</button>
+                        <button type="button" class="link-button" (click)="showLogin()">Retour à la connexion</button>
                     </div>
                 </ng-container>
             </div>

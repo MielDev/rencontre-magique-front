@@ -98,6 +98,10 @@
   transform: translateY(-1px);
 }
 
+.navmenu a.is-active {
+  color: var(--el-champagne-vif);
+}
+
 .nav-link-muted {
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
@@ -209,6 +213,12 @@
     background: var(--el-ivoire);
     color: var(--el-bordeaux);
     transform: none;
+  }
+
+  :host-context(.mobile-nav-active) .navmenu a.is-active {
+    background: var(--el-ivoire);
+    border-color: var(--el-champagne);
+    color: var(--el-bordeaux);
   }
 
   :host-context(.mobile-nav-active) .nav-cta,

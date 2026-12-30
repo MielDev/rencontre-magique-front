@@ -1,0 +1,64 @@
+<main class="public-page">
+  <header class="page-hero">
+    <div class="shell">
+      <span class="eyebrow">Nos offres</span>
+      <h1>Des jetons, sans abonnement</h1>
+      <p>Vous achetez un pack une seule fois. Rien n'est renouvelé automatiquement.</p>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="shell">
+      <h2>Choisissez votre pack</h2>
+      <p class="lead">
+        @if (messageCost) {
+          Envoyer un message coûte <strong>{{ messageCost }} jetons</strong>. Lire vos messages est gratuit.
+        } @else {
+          Les jetons servent à envoyer des messages. Lire vos messages est gratuit.
+        }
+      </p>
+
+      <ul class="cards packs">
+        @for (pack of packs; track pack.id) {
+          <li class="card-item pack" [class.featured]="pack.featured">
+            <h3>{{ pack.name }}</h3>
+            <p class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</p>
+            <p class="coins">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</p>
+            @if (messagesFor(pack); as count) {
+              <p class="messages">soit {{ count }} messages</p>
+            }
+            <button type="button" class="button" [class.outline]="!pack.featured" (click)="choose(pack)"
+              [attr.aria-label]="'Choisir ' + pack.name">
+              Choisir ce pack
+            </button>
+          </li>
+        }
+      </ul>
+      @if (!isLoggedIn) {
+        <p class="note">
+          Il faut un compte pour acheter des jetons.
+          <a class="text-link" routerLink="/connexion">Me connecter</a>
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="block light">
+    <div class="shell">
+      <h2>Avant de payer</h2>
+      <ul class="cards two">
+        <li class="card-item">
+          <h3>Paiement</h3>
+          <p>Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire. Les jetons sont ajoutés à votre solde une fois le paiement confirmé.</p>
+        </li>
+        <li class="card-item">
+          <h3>Remboursement</h3>
+          <p>
+            Les achats de jetons sont en principe définitifs, et les demandes sont étudiées au cas par cas.
+            Les règles complètes figurent dans les <a class="inline-link" routerLink="/terms">conditions générales</a>.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>

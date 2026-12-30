@@ -1,0 +1,38 @@
+<main class="public-page">
+  <header class="page-hero">
+    <div class="shell">
+      <span class="eyebrow">FAQ</span>
+      <h1>Questions fréquentes</h1>
+      <p>Compte, jetons, paiement et sécurité.</p>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="shell narrow">
+      @for (group of groups; track group.title) {
+        <div class="group">
+          <h2>{{ group.title }}</h2>
+          @for (item of group.items; track item.question) {
+            <details>
+              <summary>
+                <span>{{ item.question }}</span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+              </summary>
+              <div class="answer">
+                <p>{{ item.answer }}</p>
+                @if (item.link; as link) {
+                  <a class="text-link" [routerLink]="link.path">{{ link.label }}</a>
+                }
+              </div>
+            </details>
+          }
+        </div>
+      }
+
+      <p class="more">
+        Vous n'avez pas trouvé votre réponse ?
+        <a class="text-link" routerLink="/contact">Écrivez-nous</a>
+      </p>
+    </div>
+  </section>
+</main>

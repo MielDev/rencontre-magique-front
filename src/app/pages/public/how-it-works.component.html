@@ -1,0 +1,71 @@
+<main class="public-page">
+  <header class="page-hero">
+    <div class="shell">
+      <span class="eyebrow">Comment ça marche</span>
+      <h1>De l'inscription au premier message</h1>
+      <p>Créer un compte est gratuit. Vous payez seulement si vous achetez des jetons pour envoyer des messages.</p>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="shell narrow">
+      <ol class="journey">
+        <li>
+          <h2>Créez votre compte</h2>
+          <p>
+            Indiquez un pseudo, une adresse e-mail, votre âge et ce que vous recherchez.
+            L'inscription est réservée aux personnes de 18 ans et plus.
+          </p>
+        </li>
+        <li>
+          <h2>Complétez votre profil</h2>
+          <p>Ajoutez une photo et quelques informations depuis votre espace. Vous pouvez les modifier quand vous voulez.</p>
+        </li>
+        <li>
+          <h2>Parcourez les profils</h2>
+          <p>Filtrez par ville ou pays, par genre et par âge, puis ouvrez un profil pour en savoir plus.</p>
+        </li>
+        <li>
+          <h2>Envoyez un message</h2>
+          <p>
+            Chaque message envoyé utilise des jetons. Votre solde reste affiché dans votre espace,
+            et lire vos messages ne coûte rien.
+            <a class="text-link" routerLink="/offres">Voir les tarifs</a>
+          </p>
+        </li>
+      </ol>
+
+      <div class="actions">
+        @if (isLoggedIn) {
+          <a class="button" routerLink="/dashboard">Aller à mon espace</a>
+        } @else {
+          <a class="button" routerLink="/inscription">Créer mon profil</a>
+        }
+        <a class="button outline" routerLink="/faq">Lire la FAQ</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block light">
+    <div class="shell">
+      <h2>Quelques réflexes utiles</h2>
+      <ul class="cards">
+        <li class="card-item">
+          <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+          <h3>Gardez vos données pour vous</h3>
+          <p>Ne transmettez jamais vos informations bancaires, un mot de passe ou un code de vérification.</p>
+        </li>
+        <li class="card-item">
+          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          <h3>Refusez toute demande d'argent</h3>
+          <p>Une demande d'argent ou une urgence soudaine doit être signalée, quelle que soit la raison donnée.</p>
+        </li>
+        <li class="card-item">
+          <i class="bi bi-flag" aria-hidden="true"></i>
+          <h3>Signalez ce qui vous gêne</h3>
+          <p>Le signalement est accessible depuis un profil, une conversation ou la page Sécurité de votre espace.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>

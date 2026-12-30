@@ -1,0 +1,57 @@
+.group + .group {
+  margin-top: 48px;
+}
+
+details {
+  border-bottom: 1px solid var(--el-bord);
+}
+
+summary {
+  align-items: center;
+  color: var(--el-encre);
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  gap: 16px;
+  justify-content: space-between;
+  line-height: 1.4;
+  list-style: none;
+  padding: 18px 0;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover {
+  color: var(--el-prune);
+}
+
+summary i {
+  color: var(--el-or);
+  flex: 0 0 auto;
+  transition: transform 160ms ease;
+}
+
+details[open] summary i {
+  transform: rotate(180deg);
+}
+
+.answer {
+  padding: 0 40px 20px 0;
+}
+
+.answer .text-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.more {
+  margin-top: 40px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  summary i {
+    transition: none;
+  }
+}

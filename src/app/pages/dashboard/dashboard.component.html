@@ -1,218 +1,84 @@
-<main class="rm-dashboard">
-    <section class="dashboard-hero">
-        <div class="hero-copy">
-            <span class="eyebrow">Espace membre</span>
-            <h1>Bonjour {{ getWelcomeName() }}.</h1>
-            <p>
-                Retrouvez des profils actifs, filtrez vos envies et lancez une conversation en quelques secondes.
-            </p>
+<main class="discover">
+  <div class="shell">
+    <header class="top">
+      <div>
+        <h1>Bonjour {{ getWelcomeName() }}</h1>
+        <p>Votre sélection de profils change toutes les {{ selectionCycle?.durationHours || 24 }} heures.</p>
+      </div>
 
-            <div class="hero-actions">
-                <a routerLink="/dashboard/chat" class="primary-action">
-                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
-                    Messagerie
-                    <span class="message-badge" *ngIf="unreadTotal > 0">{{ getUnreadBadgeLabel() }}</span>
-                </a>
-                <a routerLink="/dashboard/profile-client" class="secondary-action">
-                    <i class="bi bi-person-circle" aria-hidden="true"></i>
-                    Mon profil
-                </a>
-            </div>
-        </div>
+      <div class="shortcuts">
+        <a routerLink="/dashboard/chat">
+          <i class="bi bi-chat-dots" aria-hidden="true"></i>
+          {{ unreadTotal > 0 ? getUnreadLabel() : 'Mes messages' }}
+        </a>
+        <a routerLink="/dashboard/buy-coins">
+          <i class="bi bi-coin" aria-hidden="true"></i>
+          Acheter des jetons
+        </a>
+      </div>
+    </header>
 
-        <div class="member-panel">
-            <div class="member-card coins-card">
-                <span>Solde disponible</span>
-                <strong>{{ clientLog?.jeton || 0 }}</strong>
-                <small>jetons</small>
-                <a routerLink="/dashboard/buy-coins">Recharger</a>
-            </div>
-
-            <div class="member-card">
-                <span>S&eacute;lection du jour</span>
-                <strong>{{ selectionCycle?.durationHours || 24 }}h</strong>
-                <small>renouvellement automatique</small>
-            </div>
-
-            <div class="member-card accent-card">
-                <span>Disponibilite</span>
-                <strong>En ligne</strong>
-                <small>conversation rapide</small>
-            </div>
-        </div>
-    </section>
-
-    <section class="dashboard-content">
-        <aside class="filter-panel" aria-label="Filtres de recherche">
-            <div class="filter-heading">
-                <span>Recherche</span>
-                <h2>Affinez vos rencontres</h2>
-            </div>
-
-            <label class="filter-field" for="city-search">
-                <span>Ville ou pays</span>
-                <div class="filter-input-shell">
-                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                    <input id="city-search" type="text" [value]="locationTerm" (input)="onLocationTermChange($event)"
-                        placeholder="Paris, Lyon, Belgique..." />
-                </div>
-            </label>
-
-            <div class="filter-group">
-                <span>Je recherche</span>
-                <div class="segmented-control">
-                    <button type="button" [class.active]="selectedGender === 'Femme'" (click)="setGender('Femme')">
-                        <i class="bi bi-gender-female" aria-hidden="true"></i>
-                        Femme
-                    </button>
-                    <button type="button" [class.active]="selectedGender === 'Homme'" (click)="setGender('Homme')">
-                        <i class="bi bi-gender-male" aria-hidden="true"></i>
-                        Homme
-                    </button>
-                    <button type="button" [class.active]="selectedGender === 'Trans'" (click)="setGender('Trans')">
-                        <i class="bi bi-stars" aria-hidden="true"></i>
-                        Trans
-                    </button>
-                </div>
-            </div>
-
-            <label class="filter-field" for="age-slider">
-                <span>&Acirc;ge maximum: {{ ageRange.max }} ans</span>
-                <input id="age-slider" class="range-input" type="range" min="18" max="110" step="1"
-                    [value]="ageRange.max" (input)="onAgeMaxChange($event)" />
-            </label>
-
-            <button type="button" class="reset-button" (click)="resetFilters()">
-                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-                R&eacute;initialiser
-            </button>
-        </aside>
-
-        <section class="profiles-area" aria-label="Profils disponibles">
-            <div class="profiles-toolbar">
-                <div>
-                    <span class="eyebrow dark">D&eacute;couvrir</span>
-                    <h2>Profils compatibles</h2>
-                </div>
-                <span class="result-count">Cycle {{ selectionCycle?.durationHours || 24 }}h</span>
-            </div>
-
-            <div class="discovery-board" *ngIf="getLeadProfile() as leadProfile; else emptyProfiles">
-                <article class="profile-feature">
-                    <a class="feature-photo" [routerLink]="['/dashboard/profile', leadProfile.id]">
-                        <img [src]="getProfileImage(leadProfile)" alt="Photo de {{ leadProfile.username }}">
-                        <span class="feature-ribbon">S&eacute;lection du moment</span>
-                        <span class="online-badge">
-                            <span></span>
-                            En ligne
-                        </span>
-                    </a>
-
-                    <div class="feature-content">
-                        <span class="eyebrow dark">Rencontre propos&eacute;e</span>
-                        <div class="profile-title profile-title-large">
-                            <h3>{{ leadProfile.username }}</h3>
-                            <span>{{ leadProfile.age }} ans</span>
-                        </div>
-
-                        <p class="profile-location">
-                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                            {{ getProfileLocation(leadProfile) }}
-                        </p>
-
-                        <div class="feature-highlights">
-                            <span *ngIf="leadProfile.sexe">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                                {{ leadProfile.sexe }}
-                            </span>
-                            <span *ngIf="leadProfile.situation_matrimoniale">
-                                <i class="bi bi-stars" aria-hidden="true"></i>
-                                {{ leadProfile.situation_matrimoniale }}
-                            </span>
-                            <span *ngIf="leadProfile.profession">
-                                <i class="bi bi-briefcase" aria-hidden="true"></i>
-                                {{ leadProfile.profession }}
-                            </span>
-                        </div>
-
-                        <div class="profile-actions feature-actions">
-                            <a [routerLink]="['/dashboard/profile', leadProfile.id]" class="ghost-action">
-                                <i class="bi bi-person" aria-hidden="true"></i>
-                                Voir le profil
-                            </a>
-                            <button type="button" class="message-action" (click)="navigateToChat(leadProfile.id)">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                                Message
-                            </button>
-                        </div>
-                    </div>
-                </article>
-
-                <div class="encounter-lane" *ngIf="getSecondaryProfiles().length">
-                    <article class="encounter-card" *ngFor="let compte_fictif of getSecondaryProfiles()">
-                        <a class="encounter-photo" [routerLink]="['/dashboard/profile', compte_fictif.id]">
-                            <img [src]="getProfileImage(compte_fictif)" alt="Photo de {{ compte_fictif.username }}">
-                        </a>
-
-                        <div class="encounter-body">
-                            <div class="profile-title">
-                                <h3>{{ compte_fictif.username }}</h3>
-                                <span>{{ compte_fictif.age }} ans</span>
-                            </div>
-
-                            <p>
-                                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                                {{ getProfileLocation(compte_fictif) }}
-                            </p>
-
-                            <div class="profile-tags">
-                                <span *ngIf="compte_fictif.sexe">{{ compte_fictif.sexe }}</span>
-                                <span *ngIf="compte_fictif.situation_matrimoniale">{{ compte_fictif.situation_matrimoniale }}</span>
-                            </div>
-                        </div>
-
-                        <div class="encounter-actions">
-                            <a [routerLink]="['/dashboard/profile', compte_fictif.id]" class="icon-action"
-                                aria-label="Voir le profil">
-                                <i class="bi bi-person" aria-hidden="true"></i>
-                            </a>
-                            <button type="button" class="icon-action message-icon"
-                                (click)="navigateToChat(compte_fictif.id)" aria-label="Envoyer un message">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </article>
-                </div>
-            </div>
-
-            <ng-template #emptyProfiles>
-                <div class="empty-state">
-                    <i class="bi bi-search-heart" aria-hidden="true"></i>
-                    <h3>Aucun profil trouve</h3>
-                    <p>Essayez une autre ville, un autre &acirc;ge ou r&eacute;initialisez les filtres.</p>
-                    <button type="button" class="reset-button" (click)="resetFilters()">R&eacute;initialiser</button>
-                </div>
-            </ng-template>
-
-            <nav class="pagination private-pager" aria-label="Changer de selection" *ngIf="hasMultiplePages()">
-                <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(-1)">
-                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                    <span>Pr&eacute;c&eacute;dente</span>
-                </button>
-                <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">
-                    <span>Autres profils</span>
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                </button>
-            </nav>
-        </section>
-    </section>
-
-    <button class="floating-messages-btn" routerLink="/dashboard/chat" aria-label="Ouvrir la messagerie">
-        <i class="bi bi-chat-dots" aria-hidden="true"></i>
-        <span class="message-badge" *ngIf="unreadTotal > 0">{{ getUnreadBadgeLabel() }}</span>
+    <button type="button" class="filter-toggle" [attr.aria-expanded]="isFilterVisible" aria-controls="filters"
+      (click)="toggleFilter()">
+      <i class="bi bi-sliders" aria-hidden="true"></i>
+      Filtrer les profils
     </button>
 
+    <section id="filters" class="filters" [class.open]="isFilterVisible" aria-label="Filtres de recherche">
+      <label class="field" for="city-search">
+        <span>Ville ou pays</span>
+        <input id="city-search" type="search" [value]="locationTerm" (input)="onLocationTermChange($event)"
+          placeholder="Paris, Lyon, Belgique…">
+      </label>
 
-<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter...">
-    </app-heart-loader>
+      <div class="field" role="group" aria-labelledby="gender-label">
+        <span id="gender-label">Je recherche</span>
+        <div class="choices">
+          <button type="button" *ngFor="let gender of genders" [class.active]="selectedGender === gender"
+            [attr.aria-pressed]="selectedGender === gender" (click)="setGender(gender)">{{ gender }}</button>
+        </div>
+      </div>
+
+      <label class="field" for="age-slider">
+        <span>Jusqu'à {{ ageRange.max }} ans</span>
+        <input id="age-slider" type="range" min="18" max="110" step="1" [value]="ageRange.max"
+          (input)="onAgeMaxChange($event)">
+      </label>
+
+      <button type="button" class="reset" *ngIf="hasActiveFilters()" (click)="resetFilters()">Tout effacer</button>
+    </section>
+
+    <section class="profiles" aria-label="Profils de la sélection">
+      <article class="profile" *ngFor="let profil of getPaginatedComptes(); trackBy: trackById">
+        <a class="photo" [routerLink]="['/dashboard/profile', profil.id]"
+          [attr.aria-label]="'Voir le profil de ' + profil.username">
+          <img [src]="getProfileImage(profil)" alt="" loading="lazy" (error)="useDefaultPhoto($event, profil)">
+        </a>
+        <div class="identity">
+          <h2>{{ profil.username }}, {{ profil.age }} ans</h2>
+          <p>{{ getProfileLocation(profil) }}</p>
+          <p *ngIf="profil.profession">{{ profil.profession }}</p>
+          <div class="profile-actions">
+            <button type="button" (click)="navigateToChat(profil.id)">Écrire</button>
+            <a [routerLink]="['/dashboard/profile', profil.id]">Voir le profil</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="empty" *ngIf="!isLoading && !filteredComptes.length">
+      <h2>Aucun profil ne correspond</h2>
+      <p *ngIf="hasActiveFilters(); else emptySelection">Essayez une autre ville ou un âge plus large.</p>
+      <ng-template #emptySelection><p>La prochaine sélection arrive bientôt. Revenez un peu plus tard.</p></ng-template>
+      <button type="button" *ngIf="hasActiveFilters()" (click)="resetFilters()">Effacer les filtres</button>
+    </div>
+
+    <nav class="pager" aria-label="Changer de page" *ngIf="hasMultiplePages()">
+      <button type="button" [disabled]="currentPage === 1" (click)="changePage(-1)">Précédents</button>
+      <span>{{ currentPage }} sur {{ getTotalPages() }}</span>
+      <button type="button" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">Suivants</button>
+    </nav>
+  </div>
+
+  <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter..."></app-heart-loader>
 </main>

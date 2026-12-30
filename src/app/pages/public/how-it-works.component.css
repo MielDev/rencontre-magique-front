@@ -1,0 +1,45 @@
+.journey {
+  counter-reset: etape;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.journey li {
+  border-left: 1px solid var(--el-champagne);
+  counter-increment: etape;
+  margin-left: 22px;
+  padding: 0 0 38px 44px;
+  position: relative;
+}
+
+.journey li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.journey li::before {
+  align-items: center;
+  background: var(--el-bordeaux);
+  border-radius: 50%;
+  color: var(--el-perle);
+  content: counter(etape);
+  display: flex;
+  font-weight: 700;
+  height: 44px;
+  justify-content: center;
+  left: -22px;
+  position: absolute;
+  top: 0;
+  width: 44px;
+}
+
+.journey h2 {
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+  padding-top: 6px;
+}
+
+.journey .text-link {
+  white-space: nowrap;
+}

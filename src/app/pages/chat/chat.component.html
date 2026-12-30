@@ -3,7 +3,7 @@
     <aside class="conversation-panel" [class.mobile-hidden]="isMobileView && selectedChat && !showSidebar">
       <header class="panel-header">
         <div class="viewer">
-          <img class="viewer-avatar" [src]="getCurrentClientPhoto()" alt="Photo de profil">
+          <img appPhotoFallback class="viewer-avatar" [src]="getCurrentClientPhoto()" alt="Photo de profil">
           <div class="viewer-copy">
             <span class="eyebrow">Messages</span>
             <h1>Conversations</h1>
@@ -11,7 +11,7 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="icon-button" (click)="refreshPage()" title="Rafraichir">
+          <button type="button" class="icon-button" (click)="refreshPage()" title="Rafraîchir">
             <i class="bi bi-arrow-clockwise"></i>
           </button>
           <button type="button" class="icon-button" routerLink="/dashboard/profile-client" title="Mon profil">
@@ -51,8 +51,7 @@
           [class.typing]="isTypingForChat(chat)"
           (click)="selectChat(chat)"
         >
-          <img class="conversation-avatar" [src]="getConversationPhoto(chat)" alt="Photo du profil">
-          <span class="presence-dot"></span>
+          <img appPhotoFallback class="conversation-avatar" [src]="getConversationPhoto(chat)" alt="Photo du profil">
 
           <span class="conversation-summary">
             <span class="conversation-topline">
@@ -73,7 +72,7 @@
         <div class="empty-list">
           <i class="bi bi-chat-heart"></i>
           <strong>Aucune conversation</strong>
-          <span>Les echanges demarrent depuis les profils que vous selectionnez.</span>
+          <span>Les échanges démarrent depuis les profils que vous sélectionnez.</span>
         </div>
       </ng-template>
     </aside>
@@ -85,10 +84,10 @@
             <i class="bi bi-arrow-left"></i>
           </button>
 
-          <img class="message-avatar" [src]="getConversationPhoto(selectedChat)" alt="Photo du profil">
+          <img appPhotoFallback class="message-avatar" [src]="getConversationPhoto(selectedChat)" alt="Photo du profil">
 
           <div class="message-title">
-            <span class="eyebrow">Espace prive</span>
+            <span class="eyebrow">Espace privé</span>
             <h2>{{ getConversationName(selectedChat) }}</h2>
             <p>{{ getConversationMeta(selectedChat) }}</p>
           </div>
@@ -116,16 +115,16 @@
 
         <div class="messages-container" #scrollContainer>
           <div class="conversation-start">
-            <img [src]="getConversationPhoto(selectedChat)" alt="">
+            <img appPhotoFallback [src]="getConversationPhoto(selectedChat)" alt="">
             <strong>{{ getConversationName(selectedChat) }}</strong>
-            <span>{{ selectedChat.isDraft ? 'Nouvelle conversation' : 'Conversation protegee' }}</span>
+            <span>{{ selectedChat.isDraft ? 'Nouvelle conversation' : 'Conversation protégée' }}</span>
           </div>
 
           <ng-container *ngFor="let group of selectedChat.messageGroups">
             <div class="date-separator"><span>{{ group.date }}</span></div>
 
             <div class="message-row" *ngFor="let message of group.messages" [class.sent]="message.type === 'sent'">
-              <img
+              <img appPhotoFallback
                 class="message-row-avatar"
                 [src]="getMessageAvatar(message)"
                 [alt]="message.type === 'sent' ? 'Votre photo' : 'Photo du profil'"
@@ -141,7 +140,7 @@
           </ng-container>
 
           <div class="message-row typing-row" *ngIf="isTypingForSelectedChat()">
-            <img
+            <img appPhotoFallback
               class="message-row-avatar"
               [src]="getConversationPhoto(selectedChat)"
               alt="Photo du profil"
@@ -162,7 +161,7 @@
               [(ngModel)]="newMessage"
               (keydown)="handleKeyPress($event)"
               rows="1"
-              placeholder="Ecrivez un message sincere..."
+              placeholder="Écrivez votre message…"
             ></textarea>
           </div>
 

@@ -3,12 +3,11 @@
 }
 
 .registration-card {
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--el-perle);
   border: 1px solid rgba(198, 164, 106, 0.4);
   border-radius: 8px;
   box-shadow: 0 24px 56px rgba(72, 28, 43, 0.12);
   padding: 28px;
-  backdrop-filter: blur(14px);
 }
 
 .form-title {

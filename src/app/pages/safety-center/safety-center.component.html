@@ -1,10 +1,10 @@
 <main class="safety-page">
   <section class="safety-hero">
     <div>
-      <span class="eyebrow">Centre de securite</span>
-      <h1>Un espace pour rencontrer sans pression</h1>
+      <span class="eyebrow">Centre de sécurité</span>
+      <h1>Signaler et se protéger</h1>
       <p>
-        Signalez rapidement un comportement suspect, gardez les bons reflexes, et laissez la moderation prendre le relais.
+        Signalez rapidement un comportement suspect, gardez les bons réflexes, et laissez la modération prendre le relais.
       </p>
     </div>
     <a class="hero-action" routerLink="/dashboard/chat">
@@ -20,10 +20,10 @@
         <div>
           <h2>Faire un signalement</h2>
           <p *ngIf="reportForm.reportedProfileId || reportForm.conversationId; else noTarget">
-            Le signalement est relie au profil ou a la conversation ouverte.
+            Le signalement est relié au profil ou à la conversation ouverte.
           </p>
           <ng-template #noTarget>
-            <p>Depuis un profil ou une conversation, le formulaire sera pre-rempli automatiquement.</p>
+            <p>Depuis un profil ou une conversation, le formulaire sera prérempli automatiquement.</p>
           </ng-template>
         </div>
       </div>
@@ -37,13 +37,13 @@
         </label>
 
         <label>
-          <span>Details utiles</span>
+          <span>Détails utiles</span>
           <textarea
             [(ngModel)]="reportForm.details"
             name="details"
             rows="6"
             maxlength="2500"
-            placeholder="Expliquez ce qui s'est passe, sans partager d'information bancaire ou de mot de passe."
+            placeholder="Expliquez ce qui s'est passé, sans partager d'information bancaire ou de mot de passe."
           ></textarea>
         </label>
 
@@ -55,19 +55,19 @@
     </article>
 
     <aside class="tips-panel">
-      <h2>Regles simples</h2>
+      <h2>Règles simples</h2>
       <ul>
         <li>
           <i class="bi bi-credit-card-2-front"></i>
-          Ne partagez jamais vos informations bancaires ou un code de verification.
+          Ne partagez jamais vos informations bancaires ou un code de vérification.
         </li>
         <li>
           <i class="bi bi-chat-heart"></i>
-          Gardez les premiers echanges dans la messagerie de la plateforme.
+          Gardez les premiers échanges dans la messagerie de la plateforme.
         </li>
         <li>
           <i class="bi bi-exclamation-triangle"></i>
-          Une demande d argent ou d urgence doit etre signalee.
+          Une demande d'argent ou une urgence soudaine doit être signalée.
         </li>
         <li>
           <i class="bi bi-person-lock"></i>
@@ -101,7 +101,7 @@
       <div class="empty-reports">
         <i class="bi bi-shield-check"></i>
         <strong>Aucun signalement pour le moment</strong>
-        <span>C'est parfait. Cette page reste disponible si une situation vous met mal a l'aise.</span>
+        <span>C'est parfait. Cette page reste disponible si une situation vous met mal à l'aise.</span>
       </div>
     </ng-template>
   </section>

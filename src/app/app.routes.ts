@@ -14,21 +14,56 @@ import { CoinbasePayComponent }  from './pages/coinbase-pay/coinbase-pay.compone
 import { TermsComponent }        from './pages/terms/terms.component';
 import { SafetyCenterComponent } from './pages/safety-center/safety-center.component';
 import { PrivacyPolicyComponent } from './pages/privacy-policy/privacy-policy.component';
+import { HowItWorksComponent }   from './pages/public/how-it-works.component';
+import { OffersComponent }       from './pages/public/offers.component';
+import { AboutComponent }        from './pages/public/about.component';
+import { FaqComponent }          from './pages/public/faq.component';
+import { ContactComponent }      from './pages/public/contact.component';
 import { NotFoundComponent }     from './pages/not-found/not-found.component';
 import { loginGuard }            from './login.guard';
 import { authGuard }             from './auth.guard';
 
 export const routes: Routes = [
 
-  // Pages publiques
+  // Pages publiques. Seuls l'accueil, la connexion et l'inscription renvoient
+  // un membre connecté vers son espace : les autres restent lisibles par tous.
   {
     path: '',
     component: ContentComponent,
-    canActivate: [loginGuard],
     children: [
-      { path: '',               component: AcceuilComponent },
-      { path: 'connexion',      component: ConnexionComponent },
-      { path: 'inscription',    component: InscriptionComponent },
+      { path: '',               component: AcceuilComponent,     canActivate: [loginGuard] },
+      { path: 'connexion',      component: ConnexionComponent,   canActivate: [loginGuard], title: 'Connexion' },
+      { path: 'inscription',    component: InscriptionComponent, canActivate: [loginGuard], title: 'Inscription' },
+      {
+        path: 'comment-ca-marche',
+        component: HowItWorksComponent,
+        title: 'Comment ça marche',
+        data: { description: "Créer un compte EasyLova, compléter son profil et envoyer un message : les étapes et les conseils de sécurité." },
+      },
+      {
+        path: 'offres',
+        component: OffersComponent,
+        title: 'Nos offres',
+        data: { description: "Les packs de jetons EasyLova et leurs prix. Achat unique, sans abonnement ni renouvellement automatique." },
+      },
+      {
+        path: 'a-propos',
+        component: AboutComponent,
+        title: 'À propos',
+        data: { description: "EasyLova, service de conversation en ligne réservé aux adultes : notre démarche et nos règles." },
+      },
+      {
+        path: 'faq',
+        component: FaqComponent,
+        title: 'Questions fréquentes',
+        data: { description: "Compte, jetons, paiement et sécurité : les réponses aux questions fréquentes sur EasyLova." },
+      },
+      {
+        path: 'contact',
+        component: ContactComponent,
+        title: 'Contact',
+        data: { description: "Contacter EasyLova pour une question, un paiement, un signalement ou vos données personnelles." },
+      },
       { path: 'terms',          component: TermsComponent },
       { path: 'privacy-policy', component: PrivacyPolicyComponent },
     ],

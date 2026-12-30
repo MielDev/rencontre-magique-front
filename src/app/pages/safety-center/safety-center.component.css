@@ -288,3 +288,9 @@ h2 {
     width: fit-content;
   }
 }
+
+/* Annule l'espacement general des sections du theme d'origine. */
+.safety-grid {
+  background-color: transparent;
+  padding: 0;
+}

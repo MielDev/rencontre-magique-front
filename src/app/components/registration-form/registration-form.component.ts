@@ -232,7 +232,7 @@ export class RegistrationFormComponent {
       case 'COUNTRY_UNKNOWN_BLOCKED':
         return 'Votre pays n’a pas pu être vérifié. L’accès à la plateforme est bloqué.';
       case 'IP_BLOCKED':
-        return 'Cette connexion a ete bloquee pour des raisons de securite.';
+        return 'Cette connexion a été bloquée pour des raisons de sécurité.';
       default:
         return backendMessage || 'Une erreur est survenue lors de la création du compte.';
     }

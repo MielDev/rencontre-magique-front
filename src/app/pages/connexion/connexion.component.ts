@@ -134,7 +134,7 @@ export class ConnexionComponent implements OnInit {
         const tokenString = typeof response?.token === 'string' ? response.token : response?.token?.token;
 
         if (!tokenString) {
-          this.statut('error', 'Token manquant dans la reponse.');
+          this.statut('error', 'Token manquant dans la réponse.');
           return;
         }
 
@@ -162,7 +162,7 @@ export class ConnexionComponent implements OnInit {
               break;
           }
 
-          this.statut('success', 'Connexion reussie !');
+          this.statut('success', 'Connexion réussie !');
         } catch (error) {
           console.error('Email ou mot de passe incorrect', error);
           this.statut('error', 'Email ou mot de passe incorrect.');
@@ -184,7 +184,7 @@ export class ConnexionComponent implements OnInit {
       case 'COUNTRY_UNKNOWN_BLOCKED':
         return 'Votre pays n’a pas pu être vérifié. L’accès est bloqué.';
       case 'IP_BLOCKED':
-        return 'Cette connexion a ete bloquee pour des raisons de securite.';
+        return 'Cette connexion a été bloquée pour des raisons de sécurité.';
       default:
         return 'Une erreur est survenue lors de la connexion.';
     }
@@ -203,7 +203,7 @@ export class ConnexionComponent implements OnInit {
     this.authService.requestClientPasswordReset(email).subscribe({
       next: () => {
         this.setLoading(false);
-        this.statut('info', 'Si cette adresse existe, un lien de reinitialisation sera envoye.');
+        this.statut('info', 'Si cette adresse existe, un lien de réinitialisation sera envoyé.');
         this.mode = 'login';
         this.cdr.markForCheck();
       },
@@ -216,7 +216,7 @@ export class ConnexionComponent implements OnInit {
 
   onResetPassword(): void {
     if (!this.resetToken) {
-      this.statut('error', 'Lien de reinitialisation invalide.');
+      this.statut('error', 'Lien de réinitialisation invalide.');
       return;
     }
 
@@ -232,13 +232,13 @@ export class ConnexionComponent implements OnInit {
     this.authService.resetClientPassword(this.resetToken, password).subscribe({
       next: () => {
         this.setLoading(false);
-        this.statut('success', 'Mot de passe mis a jour. Vous pouvez vous connecter.');
+        this.statut('success', 'Mot de passe mis à jour. Vous pouvez vous connecter.');
         this.resetPasswordForm.reset();
         this.showLogin();
       },
       error: () => {
         this.setLoading(false);
-        this.statut('error', 'Lien invalide ou expire. Demandez un nouveau lien.');
+        this.statut('error', 'Lien invalide ou expiré. Demandez un nouveau lien.');
       }
     });
   }

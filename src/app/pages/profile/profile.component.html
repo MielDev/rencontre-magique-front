@@ -2,11 +2,7 @@
   <section class="profile-hero" aria-label="Fiche profil">
     <div class="hero-photo-panel">
       <div class="hero-photo-frame">
-        <img [src]="getMainPhoto(profile)" [alt]="'Photo principale de ' + getProfileName(profile)">
-        <span class="status-pill">
-          <span class="status-dot"></span>
-          En ligne
-        </span>
+        <img appPhotoFallback [src]="getMainPhoto(profile)" [alt]="'Photo principale de ' + getProfileName(profile)">
       </div>
 
       <div class="mini-gallery" aria-label="Galerie photos">
@@ -16,7 +12,7 @@
           *ngFor="let photo of getGalleryPhotos(profile); trackBy: trackByPhoto"
           [attr.aria-label]="photo.alt"
         >
-          <img [src]="photo.src" [alt]="photo.alt">
+          <img appPhotoFallback [src]="photo.src" [alt]="photo.alt">
         </button>
       </div>
     </div>
@@ -39,7 +35,7 @@
       <div class="profile-actions" aria-label="Actions du profil">
         <button class="action-btn action-btn-primary" type="button" (click)="navigateToChat(profile.id)">
           <i class="bi bi-chat-heart"></i>
-          Ecrire un message
+          Écrire un message
         </button>
         <button class="action-btn action-btn-secondary" type="button" (click)="navigateToSafety(profile.id)">
           <i class="bi bi-shield-exclamation"></i>
@@ -54,7 +50,7 @@
       <div class="panel-heading">
         <i class="bi bi-person-heart"></i>
         <div>
-          <p>A propos</p>
+          <p>À propos</p>
           <h2>{{ getProfileName(profile) }}</h2>
         </div>
       </div>
@@ -65,7 +61,7 @@
       <div class="panel-heading">
         <i class="bi bi-stars"></i>
         <div>
-          <p>Qualite du profil</p>
+          <p>Qualité du profil</p>
           <h2>{{ getProfileQualityLabel(profile) }}</h2>
         </div>
       </div>
@@ -77,7 +73,7 @@
       <div class="confidence-stats">
         <div>
           <strong>{{ getProfileCompleteness(profile) }}%</strong>
-          <span>complete</span>
+          <span>complété</span>
         </div>
         <div>
           <strong>{{ getPhotoCount(profile) }}</strong>
@@ -85,7 +81,7 @@
         </div>
         <div>
           <strong>{{ getLastUpdate(profile) }}</strong>
-          <span>mise a jour</span>
+          <span>mise à jour</span>
         </div>
       </div>
     </article>
@@ -94,7 +90,7 @@
       <div class="panel-heading">
         <i class="bi bi-card-list"></i>
         <div>
-          <p>Details</p>
+          <p>Détails</p>
           <h2>Informations personnelles</h2>
         </div>
       </div>
@@ -113,7 +109,7 @@
         <i class="bi bi-gem"></i>
         <div>
           <p>Style de vie</p>
-          <h2>Habitudes et preferences</h2>
+          <h2>Habitudes et préférences</h2>
         </div>
       </div>
 
@@ -130,11 +126,11 @@
       <div class="panel-heading">
         <i class="bi bi-lock"></i>
         <div>
-          <p>Echange securise</p>
+          <p>Échange sécurisé</p>
           <h2>Conversation dans la messagerie</h2>
         </div>
       </div>
-      <p>Demarrez la discussion depuis la messagerie pour garder l'historique, le suivi et les signalements au meme endroit.</p>
+      <p>Démarrez la discussion depuis la messagerie pour garder l'historique, le suivi et les signalements au même endroit.</p>
       <button class="inline-action" type="button" (click)="navigateToChat(profile.id)">
         <i class="bi bi-send"></i>
         Contacter maintenant
@@ -147,7 +143,7 @@
   <section class="profile-empty" *ngIf="!isLoading">
     <i class="bi bi-person-x"></i>
     <h2>Profil introuvable</h2>
-    <p>Le profil demande n'est pas disponible pour le moment.</p>
+    <p>Le profil demandé n'est pas disponible pour le moment.</p>
   </section>
 </ng-template>
 

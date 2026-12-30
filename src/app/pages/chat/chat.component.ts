@@ -1,3 +1,4 @@
+import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -60,7 +61,7 @@ interface ChatConversation {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css']
 })
@@ -398,7 +399,7 @@ export class ChatComponent implements OnInit, OnDestroy {
       Swal.fire({
         icon: 'warning',
         title: 'Conversation introuvable',
-        text: 'Selectionnez un profil avant d envoyer un message.',
+        text: "Sélectionnez un profil avant d'envoyer un message.",
         confirmButtonText: 'OK'
       });
       return;
@@ -525,7 +526,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   getConversationMeta(chat: ChatConversation | null): string {
     const profile = chat?.ProfilFictif || chat?.otherParty || {};
     const details = [profile.age ? `${profile.age} ans` : null, profile.ville, profile.pays].filter(Boolean);
-    return details.join(' - ') || 'Conversation privee';
+    return details.join(' - ') || 'Conversation privée';
   }
 
   getConversationPhoto(chat: ChatConversation | null): string {
@@ -543,7 +544,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   getLastMessagePreview(chat: ChatConversation): string {
     if (this.isTypingForChat(chat)) {
-      return 'En train d ecrire...';
+      return "En train d'écrire...";
     }
 
     const lastMessage = this.getLastMessage(chat);
@@ -571,7 +572,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   getRealtimeLabel(): string {
     if (this.realtimeStatus === 'online') {
-      return 'Instantane';
+      return 'Instantané';
     }
 
     if (this.realtimeStatus === 'connecting') {

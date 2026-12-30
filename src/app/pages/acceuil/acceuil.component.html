@@ -1,139 +1,92 @@
-<main class="rm-home">
-  <section id="hero" class="rm-hero">
-    <div class="hero-overlay" aria-hidden="true"></div>
-
-    <div class="container hero-shell">
+<main class="home">
+  <section id="hero" class="hero">
+    <img class="hero-photo" src="/brand/couple.webp" alt="Un couple souriant, front contre front" width="1353" height="1212"
+      fetchpriority="high">
+    <div class="shell">
       <div class="hero-copy">
-        <span class="eyebrow">Rencontres sérieuses, conversations vraies</span>
-        <h1><img src="/brand/logo-fond-sombre.svg" alt="EasyLova" width="560" height="128"></h1>
-        <p>
-          Une expérience élégante pour rencontrer des personnes qui cherchent un lien sincère,
-          dans un cadre rassurant, moderne et respectueux.
-        </p>
-
-        <div class="hero-actions">
-          <a routerLink="/inscription" class="primary-action">Créer mon profil</a>
-          <a routerLink="/connexion" class="secondary-action">Me connecter</a>
+        <h1>Prenez le temps d'une belle conversation</h1>
+        <p>Créez votre profil gratuitement, parcourez les profils et écrivez quand vous en avez envie.</p>
+        <div class="actions">
+          <a class="button" routerLink="/inscription">Créer mon profil</a>
+          <a class="button ghost" routerLink="/connexion">Me connecter</a>
         </div>
-
-        <div class="trust-row" aria-label="Points de confiance">
-          <span><i class="bi bi-shield-check"></i> Profils suivis</span>
-          <span><i class="bi bi-chat-heart"></i> Conversations fluides</span>
-          <span><i class="bi bi-lock"></i> Espace protégé</span>
-        </div>
+        <small>Réservé aux personnes de 18 ans et plus</small>
       </div>
     </div>
   </section>
 
-  <section id="about" class="intro-section">
-    <div class="container">
-      <div class="section-heading">
-        <span>Une approche plus humaine</span>
-        <h2>Un site pensé pour prendre le temps de bien se rencontrer.</h2>
-        <p>
-          EasyLova met l'accent sur la qualité des profils, la clarté des intentions
-          et une interface simple à utiliser, même quand on découvre la rencontre en ligne.
-        </p>
+  <section class="prices">
+    <div class="shell duo">
+      <div>
+        <h2>Vous savez toujours ce que vous payez</h2>
+        <p>Pas d'abonnement et rien à résilier. Vous achetez des jetons quand vous voulez écrire, et votre solde reste affiché.</p>
+        <a class="link" routerLink="/offres">Voir tous les packs</a>
       </div>
+      <dl>
+        <div><dt>Créer un compte</dt><dd>Gratuit</dd></div>
+        <div><dt>Parcourir les profils</dt><dd>Gratuit</dd></div>
+        <div><dt>Lire vos messages</dt><dd>Gratuit</dd></div>
+        @if (messageCost) {
+          <div><dt>Envoyer un message</dt><dd>{{ messageCost }} jetons</dd></div>
+        }
+        <div class="key">
+          <dt>Premier pack, {{ firstPack.coins }} jetons</dt>
+          <dd>{{ firstPack.price | currency: firstPack.currency : 'symbol' : '1.2-2' : 'fr' }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-      <div class="promise-grid">
-        <article class="promise-card">
-          <i class="bi bi-person-heart"></i>
-          <h3>Profils plus lisibles</h3>
-          <p>Des informations utiles pour comprendre rapidement qui vous avez en face.</p>
-        </article>
+  <section class="steps">
+    <div class="shell">
+      <h2>Trois étapes pour commencer</h2>
+      <ol>
+        <li>
+          <h3>Présentez-vous</h3>
+          <p>Un pseudo, une photo et quelques lignes. Vous changez tout cela quand vous voulez.</p>
+        </li>
+        <li>
+          <h3>Choisissez vos critères</h3>
+          <p>Ville, pays, genre, âge : les filtres trient la sélection du jour.</p>
+        </li>
+        <li>
+          <h3>Écrivez à votre rythme</h3>
+          <p>Vos conversations restent dans votre messagerie et vous les reprenez quand vous voulez.</p>
+        </li>
+      </ol>
+      <a class="link" routerLink="/comment-ca-marche">Voir comment ça marche en détail</a>
+    </div>
+  </section>
 
-        <article class="promise-card">
-          <i class="bi bi-stars"></i>
-          <h3>Ambiance premium</h3>
-          <p>Une expérience douce, moderne et chaleureuse, sans surcharge visuelle.</p>
-        </article>
-
-        <article class="promise-card">
-          <i class="bi bi-heart-pulse"></i>
-          <h3>Liens sincères</h3>
-          <p>Un parcours orienté vers les discussions naturelles et les relations de qualité.</p>
-        </article>
+  <section class="care">
+    <div class="shell duo">
+      <h2>Quelque chose vous gêne ? Signalez-le.</h2>
+      <div>
+        <p>
+          Un bouton de signalement est présent sur chaque profil et dans chaque conversation.
+          La modération étudie votre message et vous suivez son avancement dans votre espace.
+        </p>
+        <p><strong>N'envoyez jamais d'argent, de mot de passe ou de code reçu par SMS.</strong></p>
+        <a class="link" routerLink="/faq">Lire la FAQ</a>
       </div>
     </div>
   </section>
 
-  <section id="featured-services" class="experience-section">
-    <div class="container experience-layout">
-      <div class="experience-media">
-        <img src="img/about01-optimized.jpg" alt="Couple au coucher du soleil">
+  <section id="inscription" class="join">
+    <div class="shell duo">
+      <div>
+        <h2>Votre profil est gratuit</h2>
+        <p>Remplissez le formulaire, puis connectez-vous pour compléter votre présentation.</p>
+        <p class="aside">Déjà inscrit ? <a routerLink="/connexion">Me connecter</a></p>
       </div>
-
-      <div class="experience-copy">
-        <span class="eyebrow dark">Expérience</span>
-        <h2>Tout doit être clair, rassurant et agréable dès les premières secondes.</h2>
-        <p>
-          La page met en avant ce qui compte vraiment : créer un profil, comprendre le cadre,
-          commencer à discuter et rester maître de son rythme.
-        </p>
-
-        <div class="steps">
-          <div class="step">
-            <strong>01</strong>
-            <div>
-              <h3>Créer un profil simple</h3>
-              <p>Quelques informations essentielles suffisent pour commencer.</p>
-            </div>
-          </div>
-
-          <div class="step">
-            <strong>02</strong>
-            <div>
-              <h3>Découvrir des profils</h3>
-              <p>Une interface lisible aide à choisir les conversations qui ont du sens.</p>
-            </div>
-          </div>
-
-          <div class="step">
-            <strong>03</strong>
-            <div>
-              <h3>Échanger avec respect</h3>
-              <p>Des discussions plus naturelles, dans une ambiance calme et mature.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="inscription" class="signup-section">
-    <div class="container signup-layout">
-      <div class="signup-copy">
-        <span class="eyebrow dark">Inscription</span>
-        <h2>Commencez avec un profil gratuit.</h2>
-        <p>
-          Créez votre espace en moins d'une minute, puis connectez-vous pour accéder à votre tableau de bord.
-        </p>
-        <a routerLink="/inscription" class="inline-page-link">Ouvrir la page d'inscription complète</a>
-
-        <div class="confidence-list">
-          <div><i class="bi bi-check2-circle"></i> Interface simple et mobile friendly</div>
-          <div><i class="bi bi-check2-circle"></i> Vérification pays par IP pour sécuriser l’accès</div>
-          <div><i class="bi bi-check2-circle"></i> Design sobre, chaleureux et premium</div>
-        </div>
-      </div>
-
       <app-registration-form />
     </div>
   </section>
 
-  <section id="contact" class="contact-section">
-    <div class="container contact-layout">
-      <div>
-        <span class="eyebrow dark">Contact</span>
-        <h2>Une question avant de commencer ?</h2>
-        <p>Notre équipe reste disponible pour vous accompagner et garder une expérience claire.</p>
-      </div>
-
-      <div class="contact-actions">
-        <a href="mailto:contacts@rencontremagique.com" class="primary-action">Nous écrire</a>
-        <span>contacts&#64;rencontremagique.com</span>
-      </div>
+  <section id="contact" class="ask">
+    <div class="shell">
+      <h2>Une question avant de commencer ?</h2>
+      <a class="button outline" routerLink="/contact">Nous écrire</a>
     </div>
   </section>
 </main>

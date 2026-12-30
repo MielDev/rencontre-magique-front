@@ -1,21 +1,29 @@
-<section class="pricing-section">
-  <div class="pricing-header">
-    <h1>Recharger mes pieces</h1>
-    <p>Choisissez un pack EasyLova. Le montant et les jetons seront verifies par le serveur au paiement.</p>
+<main class="wallet">
+  <div class="shell">
+    <h1>Acheter des jetons</h1>
+    <p class="lead">
+      @if (messageCost) {
+        Envoyer un message coûte <strong>{{ messageCost }} jetons</strong>.
+      }
+      Chaque pack est un achat unique, sans abonnement.
+    </p>
+
+    <ul class="cards packs">
+      @for (pack of packs; track pack.id) {
+        <li class="card-item pack" [class.featured]="pack.featured">
+          <h2>{{ pack.name }}</h2>
+          <p class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</p>
+          <p class="coins">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</p>
+          @if (messagesFor(pack); as count) {
+            <p class="messages">soit {{ count }} messages</p>
+          }
+          <button type="button" class="button" [class.outline]="!pack.featured" (click)="selectPack(pack)"
+            [attr.aria-label]="'Choisir ' + pack.name">
+            Choisir ce pack
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="note">Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire.</p>
   </div>
-
-  <div class="pricing-grid">
-    <article class="pricing-item" *ngFor="let pack of packs" [class.featured]="pack.featured">
-      <span class="badge" *ngIf="pack.featured">Populaire</span>
-      <h2>{{ pack.name }}</h2>
-      <p class="coins">{{ pack.coins }} pieces</p>
-      <p class="price">{{ pack.price }} {{ pack.currency }}</p>
-
-      <ul>
-        <li *ngFor="let feature of pack.features">{{ feature }}</li>
-      </ul>
-
-      <button type="button" (click)="selectPack(pack)">Choisir ce pack</button>
-    </article>
-  </div>
-</section>
+</main>
