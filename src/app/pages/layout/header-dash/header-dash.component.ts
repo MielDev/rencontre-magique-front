@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { Client } from '../../../interfaces/client';
 import { ClientService } from '../../../services/client.service';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-header-dash',
@@ -19,11 +20,13 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
   clients: Client[] = [];
   isLoading = false;
   private intervalId: any;
+  private notificationIntervalId?: ReturnType<typeof setInterval>;
 
   constructor(
     private authService: AuthService,
     private clientService: ClientService,
-    private router: Router
+    private router: Router,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit() {
@@ -47,12 +50,16 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
     });
 
     this.intervalId = setInterval(() => this.updateCoins(), 5000);
+
+    void this.notificationService.refresh();
+    this.notificationIntervalId = setInterval(() => void this.notificationService.refresh(), 20000);
   }
 
   ngOnDestroy() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }
+    clearInterval(this.notificationIntervalId);
   }
 
   updateCoins() {
@@ -73,6 +80,10 @@ export class HeaderDashComponent implements OnInit, OnDestroy {
         console.error('Erreur lors de la mise a jour du client connecte:', error);
       }
     });
+  }
+
+  get unreadNotifications(): number {
+    return this.notificationService.unreadCount();
   }
 
   onLogout(): void {

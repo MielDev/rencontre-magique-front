@@ -39,6 +39,11 @@
           <span class="status-pill muted" *ngIf="getUnreadTotal() > 0">
             {{ getUnreadTotal() }} non lu{{ getUnreadTotal() > 1 ? 's' : '' }}
           </span>
+          <button type="button" class="archive-toggle" *ngIf="showArchived || getArchivedCount()"
+            [attr.aria-pressed]="showArchived" (click)="showArchived = !showArchived">
+            <i class="bi" [ngClass]="showArchived ? 'bi-arrow-left' : 'bi-archive'" aria-hidden="true"></i>
+            {{ showArchived ? 'Toutes les conversations' : 'Archives (' + getArchivedCount() + ')' }}
+          </button>
         </div>
       </div>
 
@@ -71,8 +76,8 @@
       <ng-template #noConversation>
         <div class="empty-list">
           <i class="bi bi-chat-heart"></i>
-          <strong>Aucune conversation</strong>
-          <span>Les échanges démarrent depuis les profils que vous sélectionnez.</span>
+          <strong>{{ showArchived ? 'Aucune conversation archivée' : 'Aucune conversation' }}</strong>
+          <span>{{ showArchived ? 'Une conversation archivée revient dans la liste à son prochain message.' : 'Les échanges démarrent depuis les profils que vous sélectionnez.' }}</span>
         </div>
       </ng-template>
     </aside>
@@ -93,10 +98,6 @@
           </div>
 
           <div class="message-actions">
-            <span class="coin-pill">
-              <i class="bi bi-coin"></i>
-              {{ getTokenLabel() }}
-            </span>
             <a
               class="report-link"
               routerLink="/dashboard/securite"
@@ -106,6 +107,11 @@
               <i class="bi bi-shield-exclamation"></i>
               <span class="action-label">Signaler</span>
             </a>
+            <button type="button" class="report-link" *ngIf="selectedChat.id" (click)="toggleArchive()"
+              [title]="selectedChat.isArchived ? 'Désarchiver' : 'Archiver'" [attr.aria-label]="selectedChat.isArchived ? 'Désarchiver' : 'Archiver'">
+              <i class="bi" [ngClass]="selectedChat.isArchived ? 'bi-inbox' : 'bi-archive'"></i>
+              <span class="action-label">{{ selectedChat.isArchived ? 'Désarchiver' : 'Archiver' }}</span>
+            </button>
             <button type="button" class="report-link" (click)="blockSelectedProfile()" title="Bloquer ce profil" aria-label="Bloquer ce profil">
               <i class="bi bi-slash-circle"></i>
               <span class="action-label">Bloquer</span>
@@ -165,6 +171,8 @@
               [(ngModel)]="newMessage"
               (keydown)="handleKeyPress($event)"
               rows="1"
+              [attr.maxlength]="maxMessageLength"
+              aria-describedby="message-cost"
               placeholder="Écrivez votre message…"
             ></textarea>
           </div>
@@ -184,6 +192,12 @@
               <i class="bi bi-send-fill"></i>
             </button>
           </div>
+
+          <p class="message-cost" id="message-cost" [class.short]="lacksTokens">
+            <i class="bi bi-coin" aria-hidden="true"></i>
+            {{ getCostLabel() }}
+            <a *ngIf="lacksTokens" routerLink="/dashboard/buy-coins">Acheter des jetons</a>
+          </p>
 
           <div class="emoji-picker" *ngIf="isEmojiPickerOpen" aria-label="Choisir un emoji">
             <button

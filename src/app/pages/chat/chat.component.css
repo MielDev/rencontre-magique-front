@@ -239,8 +239,7 @@
   margin-top: 10px;
 }
 
-.status-pill,
-.coin-pill {
+.status-pill {
   min-height: 30px;
   display: inline-flex;
   align-items: center;
@@ -863,8 +862,43 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1400px) {
   .action-label {
     display: none;
   }
+}
+
+/* Archives */
+.archive-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--el-bordeaux);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.archive-toggle:hover {
+  text-decoration: underline;
+}
+
+/* Cout affiche avant l'envoi */
+.message-cost {
+  color: var(--el-gris);
+  font-size: 0.86rem;
+  grid-column: 1 / -1;
+  line-height: 1.4;
+  margin: -4px 2px 4px;
+}
+
+.message-cost.short,
+.message-cost a {
+  color: var(--el-bordeaux);
+  font-weight: 700;
 }

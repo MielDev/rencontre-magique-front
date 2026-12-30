@@ -37,6 +37,12 @@
   </nav>
 
   <div class="header-actions">
+    <a class="bell" routerLink="/dashboard/notifications" routerLinkActive="active" (click)="closeMobileMenu()"
+      [attr.aria-label]="unreadNotifications ? 'Notifications, ' + unreadNotifications + ' à voir' : 'Notifications'">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      <span *ngIf="unreadNotifications" aria-hidden="true">{{ unreadNotifications > 99 ? '99+' : unreadNotifications }}</span>
+    </a>
+
     <a class="coins-pill" routerLink="/dashboard/buy-coins" aria-label="Voir mes jetons">
       <i class="bi bi-coin" aria-hidden="true"></i>
       <strong>{{ clientLog?.jeton || 0 }}</strong>

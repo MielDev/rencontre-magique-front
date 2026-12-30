@@ -6,6 +6,7 @@ import { CompteFictifService, ProfileSearchResult } from '../../services/compte-
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { NotificationService } from '../../services/notification.service';
 import { FavoriteService } from '../../services/favorite.service';
 import { ProfileCardComponent, ProfileCardData } from '../../components/profile-card/profile-card.component';
 import { Client } from '../../interfaces/client';
@@ -75,7 +76,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private clientService: ClientService,
     private conversationService: ConversationService,
     private chatRealtimeService: ChatRealtimeService,
-    private favoriteService: FavoriteService
+    private favoriteService: FavoriteService,
+    private notificationService: NotificationService
   ) {
     this.searchSubscription = this.searchRequests.pipe(
       debounceTime(300),
@@ -303,6 +305,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     if (event.message?.expediteur_type !== 'client') {
       this.unreadTotal += 1;
+      void this.notificationService.refresh();
       this.loadUnreadTotal();
     }
   }

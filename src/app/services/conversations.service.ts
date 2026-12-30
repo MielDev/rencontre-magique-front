@@ -53,6 +53,11 @@ export class ConversationService {
     return this.http.put(`${this.apiUrl}/${id}`, data);
   }
 
+  // Archiver une conversation, ou la remettre dans la liste
+  setArchived(id: number, archived: boolean): Observable<{ archived: boolean }> {
+    return this.http.put<{ archived: boolean }>(`${this.apiUrl}/${id}/archive`, { archived });
+  }
+
   // Supprimer une conversation
   deleteConversation(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);

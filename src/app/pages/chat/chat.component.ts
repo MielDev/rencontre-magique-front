@@ -15,6 +15,8 @@ import { ChatStateService } from '../../services/chat-state.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
 import { ChatRealtimeService, ChatRealtimeStatus, RealtimeMessageEvent, RealtimeTypingEvent } from '../../services/chat-realtime.service';
 import { Client } from '../../interfaces/client';
+import { NotificationService } from '../../services/notification.service';
+import { PaymentService } from '../../services/payment.service';
 import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
@@ -57,6 +59,7 @@ interface ChatConversation {
   lastMessage?: ApiMessage | UiMessage | string;
   otherParty?: any;
   isDraft?: boolean;
+  isArchived?: boolean;
 }
 
 @Component({
@@ -81,6 +84,10 @@ export class ChatComponent implements OnInit, OnDestroy {
   newMessage = '';
   isEmojiPickerOpen = false;
   conversationSearchTerm = '';
+  showArchived = false;
+  readonly maxMessageLength = 2000;
+  /** Prix d'un message en jetons, ou null tant qu'il n'est pas connu. */
+  messageCost: number | null = null;
   realtimeStatus: ChatRealtimeStatus = 'fallback';
   readonly emojiOptions = [
     '\u{1F600}',
@@ -132,7 +139,9 @@ export class ChatComponent implements OnInit, OnDestroy {
     private compteFictifService: CompteFictifService,
     private chatRealtimeService: ChatRealtimeService,
     private cdr: ChangeDetectorRef,
-    private profileBlockService: ProfileBlockService
+    private profileBlockService: ProfileBlockService,
+    private paymentService: PaymentService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -169,6 +178,7 @@ export class ChatComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.loadMessageCost();
     this.loadCurrentClient();
   }
 
@@ -183,6 +193,37 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.subscriptions.unsubscribe();
     this.clearTypingTimeouts();
     this.chatStateService.clearIds();
+  }
+
+  private loadMessageCost(): void {
+    this.paymentService.getPacks().pipe(take(1)).subscribe({
+      next: ({ messageCost }) => (this.messageCost = messageCost ?? null),
+      error: error => console.error('Coût par message indisponible:', error)
+    });
+  }
+
+  getCostLabel(): string {
+    const cost = this.messageCost;
+    if (cost === null) {
+      return 'Chaque message envoyé utilise des jetons.';
+    }
+    if (cost === 0) {
+      return 'L’envoi de messages est gratuit.';
+    }
+
+    const balance = Number(this.clientLog?.jeton || 0);
+    const price = `Ce message coûte ${this.formatTokens(cost)}.`;
+    return balance >= cost
+      ? `${price} Il vous en restera ${balance - cost}.`
+      : `${price} Il vous en manque ${cost - balance}.`;
+  }
+
+  get lacksTokens(): boolean {
+    return this.messageCost !== null && Number(this.clientLog?.jeton || 0) < this.messageCost;
+  }
+
+  private formatTokens(count: number): string {
+    return `${count} jeton${count > 1 ? 's' : ''}`;
   }
 
   private loadCurrentClient(): void {
@@ -232,6 +273,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
     if (event.message?.expediteur_type !== 'client') {
       this.playNotification();
+      void this.notificationService.refresh();
     }
   }
 
@@ -454,6 +496,49 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
 
     this.conversations = this.conversations.filter(item => Number(item.profil_fictif_id) !== profileId);
+    this.closeSelectedChat();
+    void this.notificationService.refresh();
+  }
+
+  /** Une conversation archivée revient d'elle-même à son prochain message. */
+  toggleArchive(): void {
+    const chat = this.selectedChat;
+    if (!chat?.id) {
+      return;
+    }
+
+    const archived = !chat.isArchived;
+    this.conversationService.setArchived(chat.id, archived).pipe(take(1)).subscribe({
+      next: () => {
+        this.conversations = this.conversations.map(item =>
+          item.id === chat.id ? { ...item, isArchived: archived } : item
+        );
+        if (this.selectedChat?.id !== chat.id) {
+          return;
+        }
+        if (archived) {
+          this.closeSelectedChat();
+        } else {
+          this.selectedChat.isArchived = false;
+          this.showArchived = false;
+        }
+      },
+      error: () => {
+        Swal.fire({
+          icon: 'error',
+          title: archived ? 'Archivage impossible' : 'Désarchivage impossible',
+          text: 'Une erreur est survenue. Réessayez plus tard.',
+          confirmButtonColor: 'var(--el-bordeaux)'
+        });
+      }
+    });
+  }
+
+  getArchivedCount(): number {
+    return this.conversations.filter(conversation => conversation.isArchived).length;
+  }
+
+  private closeSelectedChat(): void {
     this.selectedChat = null;
     this.profilFictifId = null;
     this.conversationId = null;
@@ -525,11 +610,12 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   getFilteredConversations(): ChatConversation[] {
     const term = this.conversationSearchTerm.trim().toLowerCase();
+    const listed = this.conversations.filter(conversation => Boolean(conversation.isArchived) === this.showArchived);
     if (!term) {
-      return this.conversations;
+      return listed;
     }
 
-    return this.conversations.filter(conversation => {
+    return listed.filter(conversation => {
       const searchable = [
         this.getConversationName(conversation),
         this.getLastMessagePreview(conversation),
@@ -603,11 +689,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
 
     return 'Secours actif';
-  }
-
-  getTokenLabel(): string {
-    const tokens = Number(this.clientLog?.jeton || 0);
-    return `${tokens} jeton${tokens > 1 ? 's' : ''}`;
   }
 
   isTypingForChat(chat: ChatConversation | null): boolean {
@@ -893,6 +974,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.clearUnreadForConversation(conversationId);
 
     this.messageService.markConversationAsRead(conversationId).pipe(take(1)).subscribe({
+      next: () => void this.notificationService.refresh(),
       error: error => {
         console.error('Erreur lors du marquage des messages comme lus:', error);
       }

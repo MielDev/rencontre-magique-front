@@ -6,6 +6,7 @@ import { DashboardComponent }    from './pages/dashboard/dashboard.component';
 import { ContentComponent }      from './pages/layout/content/content.component';
 import { ContentDashComponent }  from './pages/layout/content-dash/content-dash.component';
 import { FavoritesComponent }    from './pages/favorites/favorites.component';
+import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { ProfileComponent }      from './pages/profile/profile.component';
 import { ChatComponent }         from './pages/chat/chat.component';
 import { ProfileClientComponent } from './pages/profile-client/profile-client.component';
@@ -79,6 +80,7 @@ export const routes: Routes = [
     children: [
       { path: '',                component: DashboardComponent },
       { path: 'favoris',         component: FavoritesComponent },
+      { path: 'notifications',   component: NotificationsComponent },
       { path: 'profile/:id',     component: ProfileComponent },
       { path: 'profile-client',  component: ProfileClientComponent },
       { path: 'buy-coins',       component: BuyCoinsComponent },
