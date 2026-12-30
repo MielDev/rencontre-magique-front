@@ -77,7 +77,7 @@ export class PaypalPaymentComponent implements OnInit {
       this.router.navigate(['/dashboard/chat']);
     } catch (error) {
       console.error('Erreur de validation PayPal:', error);
-      this.error = 'Le paiement n a pas pu etre confirme. Aucun jeton n a ete ajoute.';
+      this.error = 'Le paiement n’est pas encore confirmé. Attendez quelques minutes avant de réessayer : s’il a été encaissé, vos jetons seront ajoutés automatiquement.';
     } finally {
       this.isLoading = false;
     }
