@@ -75,6 +75,9 @@
         </div>
       </div>
       <p class="about-text">{{ getDescription(profile) }}</p>
+      <ul class="interest-list" *ngIf="getInterestLabels(profile.centres_interet) as labels" [hidden]="!labels.length" aria-label="Centres d'intérêt">
+        <li *ngFor="let label of labels">{{ label }}</li>
+      </ul>
     </article>
 
     <article class="profile-panel confidence-panel">

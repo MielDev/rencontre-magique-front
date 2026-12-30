@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 
+import { getInterestLabels, INTERESTS, toggleInterest } from '../../interests';
 import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
 import { Client } from '../../interfaces/client';
@@ -60,6 +61,9 @@ export class ProfileClientComponent implements OnInit {
     { label: 'Adresse e-mail', key: 'email', icon: 'bi-envelope' },
   ];
 
+  readonly interests = INTERESTS;
+  readonly getInterestLabels = getInterestLabels;
+
   @ViewChild('photoProfilInput') photoProfilInput!: ElementRef<HTMLInputElement>;
   @ViewChild('photo1Input') photo1Input!: ElementRef<HTMLInputElement>;
   @ViewChild('photo2Input') photo2Input!: ElementRef<HTMLInputElement>;
@@ -83,6 +87,7 @@ export class ProfileClientComponent implements OnInit {
       scolarite: [''],
       profession: [''],
       langue: [''],
+      centres_interet: [[] as string[]],
       taille: [''],
       forme_du_corps: [''],
       fumeur: [''],
@@ -248,6 +253,15 @@ export class ProfileClientComponent implements OnInit {
     return 'Ajoutez une photo et une description pour vous présenter.';
   }
 
+  hasInterest(code: string): boolean {
+    return (this.profileForm.value.centres_interet || []).includes(code);
+  }
+
+  toggleInterest(code: string): void {
+    const control = this.profileForm.get('centres_interet');
+    control?.setValue(toggleInterest(control.value || [], code));
+  }
+
   getSelectedFileName(controlName: string): string {
     return this.selectedFiles[controlName]?.name || '';
   }
@@ -324,6 +338,7 @@ export class ProfileClientComponent implements OnInit {
       scolarite: compteClient.scolarite,
       profession: compteClient.profession,
       langue: compteClient.langue,
+      centres_interet: (compteClient.centres_interet || '').split(',').filter(Boolean),
       taille: compteClient.taille,
       forme_du_corps: compteClient.forme_du_corps,
       fumeur: compteClient.fumeur,

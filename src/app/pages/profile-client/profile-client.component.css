@@ -794,3 +794,59 @@
 .delete-panel button:hover {
   background: var(--el-ivoire);
 }
+
+.interest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.interest-list li {
+  background: var(--el-ivoire);
+  border-radius: 8px;
+  color: var(--el-bordeaux);
+  font-weight: 700;
+  padding: 7px 12px;
+}
+
+.interest-list[hidden] {
+  display: none;
+}
+
+.interest-field {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.interest-field legend {
+  color: var(--el-gris);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.interest-field label {
+  align-items: center;
+  border: 1px solid rgba(198, 164, 106, 0.4);
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.interest-field input {
+  accent-color: var(--el-bordeaux);
+  height: 18px;
+  min-height: 0;
+  width: 18px;
+}

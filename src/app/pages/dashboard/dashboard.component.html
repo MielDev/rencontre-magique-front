@@ -40,29 +40,59 @@
       </div>
 
       <label class="field" for="age-slider">
-        <span>Jusqu'à {{ ageRange.max }} ans</span>
-        <input id="age-slider" type="range" min="18" max="110" step="1" [value]="ageRange.max"
+        <span>Jusqu'à {{ ageMax }} ans</span>
+        <input id="age-slider" type="range" min="18" max="110" step="1" [value]="ageMax"
           (input)="onAgeMaxChange($event)">
       </label>
+
+      <label class="field" for="language">
+        <span>Langue</span>
+        <select id="language" [value]="selectedLanguage" (change)="onLanguageChange($event)">
+          <option value="">Toutes</option>
+          <option *ngFor="let language of languages" [value]="language">{{ language }}</option>
+        </select>
+      </label>
+
+      <div class="field interests" role="group" aria-labelledby="interests-label">
+        <span id="interests-label">Centres d'intérêt</span>
+        <div class="choices">
+          <button type="button" *ngFor="let interest of interests"
+            [class.active]="selectedInterests.includes(interest.code)"
+            [attr.aria-pressed]="selectedInterests.includes(interest.code)"
+            (click)="toggleInterest(interest.code)">{{ interest.label }}</button>
+        </div>
+      </div>
 
       <button type="button" class="reset" *ngIf="hasActiveFilters()" (click)="resetFilters()">Tout effacer</button>
     </section>
 
-    <section class="profiles" aria-label="Profils de la sélection">
-      <app-profile-card *ngFor="let profil of getPaginatedComptes(); trackBy: trackById" [profile]="profil"></app-profile-card>
+    <p class="result-count" role="status">
+      <ng-container *ngIf="searchResult?.total as total">
+        {{ total }} profil{{ total > 1 ? 's' : '' }} trouvé{{ total > 1 ? 's' : '' }} parmi tous les profils
+      </ng-container>
+    </p>
+
+    <section class="profiles" *ngIf="!hasSearchError" [attr.aria-label]="searchResult ? 'Résultats de la recherche' : 'Profils de la sélection'">
+      <app-profile-card *ngFor="let profil of profiles; trackBy: trackById" [profile]="profil"></app-profile-card>
     </section>
 
-    <div class="empty" *ngIf="!isLoading && !filteredComptes.length">
+    <div class="empty" *ngIf="hasSearchError" role="alert">
+      <h2>Recherche indisponible</h2>
+      <p>La recherche n'a pas abouti.</p>
+      <button type="button" (click)="applyFilters()">Réessayer</button>
+    </div>
+
+    <div class="empty" *ngIf="!isLoading && !hasSearchError && !profiles.length">
       <h2>Aucun profil ne correspond</h2>
-      <p *ngIf="hasActiveFilters(); else emptySelection">Essayez une autre ville ou un âge plus large.</p>
+      <p *ngIf="hasActiveFilters(); else emptySelection">Essayez avec moins de filtres, une autre ville ou un âge plus large.</p>
       <ng-template #emptySelection><p>La prochaine sélection arrive bientôt. Revenez un peu plus tard.</p></ng-template>
       <button type="button" *ngIf="hasActiveFilters()" (click)="resetFilters()">Effacer les filtres</button>
     </div>
 
-    <nav class="pager" aria-label="Changer de page" *ngIf="hasMultiplePages()">
+    <nav class="pager" aria-label="Changer de page" *ngIf="totalPages > 1 && !hasSearchError">
       <button type="button" [disabled]="currentPage === 1" (click)="changePage(-1)">Précédents</button>
-      <span>{{ currentPage }} sur {{ getTotalPages() }}</span>
-      <button type="button" [disabled]="currentPage === getTotalPages()" (click)="changePage(1)">Suivants</button>
+      <span>{{ currentPage }} sur {{ totalPages }}</span>
+      <button type="button" [disabled]="currentPage === totalPages" (click)="changePage(1)">Suivants</button>
     </nav>
   </div>
 

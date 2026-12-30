@@ -19,6 +19,7 @@ export interface Client {
   taille: number;
   forme_du_corps: string;
   langue: string;
+  centres_interet: string | null;
   fumeur: boolean;
   scolarite: string;
   profession: string;

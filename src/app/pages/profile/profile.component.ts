@@ -8,6 +8,7 @@ import { CompteFictifService } from '../../services/compte-fictif.service';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
 import { FavoriteService } from '../../services/favorite.service';
+import { getInterestLabels } from '../../interests';
 import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { environment } from '../../environments/environment';
@@ -61,6 +62,7 @@ export class ProfileComponent implements OnInit {
   isDarkMode = false;
   isLoading = false;
   isBlocked = false;
+  readonly getInterestLabels = getInterestLabels;
 
   readonly essentialFields: ProfileFieldConfig[] = [
     { label: 'Âge', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },

@@ -88,6 +88,9 @@
         <ng-template #noDescription>
           <p class="about-text muted">Ajoutez une description courte, sinc&egrave;re et rassurante pour donner envie de vous &eacute;crire.</p>
         </ng-template>
+        <ul class="interest-list" *ngIf="getInterestLabels(clientLog.centres_interet) as labels" [hidden]="!labels.length" aria-label="Centres d'intérêt">
+          <li *ngFor="let label of labels">{{ label }}</li>
+        </ul>
       </article>
 
       <article class="content-panel gallery-panel">
@@ -384,6 +387,14 @@
             <input type="email" formControlName="email">
           </label>
         </div>
+
+        <fieldset class="interest-field">
+          <legend>Centres d'intérêt</legend>
+          <label *ngFor="let interest of interests">
+            <input type="checkbox" [checked]="hasInterest(interest.code)" (change)="toggleInterest(interest.code)">
+            {{ interest.label }}
+          </label>
+        </fieldset>
 
         <label class="full-field">
           <span>Description</span>

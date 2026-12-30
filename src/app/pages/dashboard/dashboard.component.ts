@@ -1,11 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
-import { CompteFictifService } from '../../services/compte-fictif.service';
+import { catchError, debounceTime, EMPTY, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { INTERESTS, toggleInterest } from '../../interests';
+import { CompteFictifService, ProfileSearchResult } from '../../services/compte-fictif.service';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 import { FavoriteService } from '../../services/favorite.service';
-import { ProfileCardComponent } from '../../components/profile-card/profile-card.component';
+import { ProfileCardComponent, ProfileCardData } from '../../components/profile-card/profile-card.component';
 import { Client } from '../../interfaces/client';
 import { ClientService } from '../../services/client.service';
 import { ConversationService } from '../../services/conversations.service';
@@ -21,32 +23,6 @@ interface DashboardConversation {
   Messages?: DashboardMessage[];
 }
 
-interface CompteFictif {
-  id: number;
-  username: string;
-  nom: string;
-  prenom: string;
-  email: string;
-  password: string;
-  role: string;
-  sexe: string;
-  age: number;
-  ville: string;
-  pays: string;
-  interresser_par: string;
-  situation_matrimoniale: string;
-  taille: number;
-  forme_du_corps: string;
-  langue: string;
-  fumeur: boolean;
-  scolarite: string;
-  profession: string;
-  photo_profil: string;
-  isDeleted: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -55,16 +31,21 @@ interface CompteFictif {
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  compte_fictifs: CompteFictif[] = [];
-  filteredComptes: CompteFictif[] = [];
+  readonly itemsPerPage = 9;
+  /** Sélection du jour, affichée tant qu'aucun filtre n'est actif. */
+  selection: ProfileCardData[] = [];
+  /** Résultats dans tous les profils ; null sans filtre. */
+  searchResult: ProfileSearchResult | null = null;
+  hasSearchError = false;
   currentPage = 1;
-  itemsPerPage = 9;
-  visiblePages: number[] = [];
   isDarkMode: boolean = false;
   isLoading = false;
   locationTerm = '';
   selectedGender = '';
-  ageRange = { min: 18, max: 110 };
+  readonly highestAge = 110;
+  ageMax = this.highestAge;
+  selectedLanguage = '';
+  selectedInterests: string[] = [];
   clientInfo: any = {};
   clientLog: Client | null = null;
   clients: Client[] = [];
@@ -77,7 +58,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     expiresAt: string | null;
     durationHours: number;
   } | null = null;
-  private shuffledComptes: CompteFictif[] = [];
+  readonly languages = [
+    'Français', 'Anglais', 'Espagnol', 'Allemand', 'Italien', 'Portugais',
+    'Néerlandais', 'Russe', 'Chinois', 'Japonais', 'Arabe',
+  ];
+  readonly interests = INTERESTS;
+  /** Page à chercher, ou null pour abandonner la recherche en cours. */
+  private readonly searchRequests = new Subject<number | null>();
+  private readonly searchSubscription: Subscription;
   private unreadRefreshInterval?: ReturnType<typeof setInterval>;
   private realtimeDisconnect?: () => void;
 
@@ -88,7 +76,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private conversationService: ConversationService,
     private chatRealtimeService: ChatRealtimeService,
     private favoriteService: FavoriteService
-  ) {}
+  ) {
+    this.searchSubscription = this.searchRequests.pipe(
+      debounceTime(300),
+      switchMap(page => page === null ? EMPTY : this.search(page))
+    ).subscribe(result => {
+      this.searchResult = result;
+      this.currentPage = result?.page ?? 1;
+    });
+  }
 
   ngOnInit(): void {
     this.isLoading = true;
@@ -113,7 +109,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.fetchCompte_fictifs();
+    this.fetchSelection();
     this.favoriteService.load().subscribe({
       error: error => console.error('Erreur lors du chargement des favoris:', error)
     });
@@ -125,15 +121,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     this.realtimeDisconnect?.();
+    this.searchSubscription.unsubscribe();
   }
 
-  private fetchCompte_fictifs(): void {
+  private fetchSelection(): void {
     this.isLoading = true;
     this.compteFictifService.getDailySelection().subscribe({
       next: (data) => {
-        this.compte_fictifs = Array.isArray(data?.profiles) ? data.profiles : [];
+        this.selection = Array.isArray(data?.profiles) ? data.profiles : [];
         this.selectionCycle = data?.cycle || null;
-        this.applyFilters();
         this.isLoading = false;
       },
       error: (error) => {
@@ -143,76 +139,63 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private applyFilters(): void {
-    const normalizedLocation = this.locationTerm.trim().toLowerCase();
-
-    this.filteredComptes = this.compte_fictifs.filter(compte => {
-      const locationFields = [
-        compte.ville,
-        compte.pays,
-      ].filter(Boolean).map(value => String(value).toLowerCase());
-
-      const matchesLocation = !normalizedLocation ||
-        locationFields.some(value => value.includes(normalizedLocation));
-
-      const matchesGender = !this.selectedGender || compte.sexe === this.selectedGender;
-      const matchesAge = Number(compte.age) >= this.ageRange.min && Number(compte.age) <= this.ageRange.max;
-
-      return matchesLocation && matchesGender && matchesAge;
-    });
-
-    this.syncSelectionOrder();
-    this.currentPage = 1;
-    this.updatePagination();
+  private search(page: number): Observable<ProfileSearchResult | null> {
+    return this.compteFictifService.search({
+      lieu: this.locationTerm.trim(),
+      sexe: this.selectedGender,
+      ageMax: this.ageMax < this.highestAge ? this.ageMax : null,
+      langue: this.selectedLanguage,
+      interets: this.selectedInterests,
+    }, page).pipe(
+      tap(() => (this.hasSearchError = false)),
+      catchError(error => {
+        if (error?.status === 401) {
+          this.authService.handleInvalidSession(error);
+        }
+        this.hasSearchError = true;
+        return of(null);
+      })
+    );
   }
 
-  getTotalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredComptes.length / this.itemsPerPage));
-  }
+  /** À appeler après chaque changement de filtre. */
+  applyFilters(): void {
+    this.hasSearchError = false;
 
-  updatePagination(): void {
-    const totalPages = this.getTotalPages();
-    let start = Math.max(1, this.currentPage - 2);
-    let end = Math.min(totalPages, start + 4);
-
-    if (end === totalPages) {
-      start = Math.max(1, end - 4);
+    if (this.hasActiveFilters()) {
+      this.searchRequests.next(1);
+      return;
     }
 
-    this.visiblePages = this.filteredComptes.length
-      ? Array.from({ length: end - start + 1 }, (_, i) => start + i)
-      : [];
+    this.searchRequests.next(null);
+    this.searchResult = null;
+    this.currentPage = 1;
+  }
+
+  get profiles(): ProfileCardData[] {
+    if (this.searchResult) {
+      return this.searchResult.profiles;
+    }
+
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.selection.slice(start, start + this.itemsPerPage);
+  }
+
+  get totalPages(): number {
+    return this.searchResult?.totalPages ?? Math.max(1, Math.ceil(this.selection.length / this.itemsPerPage));
   }
 
   changePage(direction: number): void {
-    const totalPages = this.getTotalPages();
-    const newPage = this.currentPage + direction;
-
-    if (newPage >= 1 && newPage <= totalPages) {
-      this.currentPage = newPage;
-      this.updatePagination();
+    const page = this.currentPage + direction;
+    if (page < 1 || page > this.totalPages) {
+      return;
     }
-  }
 
-  goToPage(page: number): void {
-    if (page !== this.currentPage && page >= 1 && page <= this.getTotalPages()) {
+    if (this.searchResult) {
+      this.searchRequests.next(page);
+    } else {
       this.currentPage = page;
-      this.updatePagination();
     }
-  }
-
-  private syncSelectionOrder(): void {
-    this.shuffledComptes = [...this.filteredComptes];
-  }
-
-  getPaginatedComptes(): CompteFictif[] {
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = startIndex + this.itemsPerPage;
-    return this.shuffledComptes.slice(startIndex, endIndex);
-  }
-
-  hasMultiplePages(): boolean {
-    return this.filteredComptes.length > this.itemsPerPage;
   }
 
   getWelcomeName(): string {
@@ -225,11 +208,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   hasActiveFilters(): boolean {
-    return !!this.locationTerm.trim() || !!this.selectedGender || this.ageRange.max < 110;
+    return !!this.locationTerm.trim() || !!this.selectedGender || this.ageMax < this.highestAge
+      || !!this.selectedLanguage || this.selectedInterests.length > 0;
   }
 
-  trackById(_: number, compte: CompteFictif): number {
-    return compte.id;
+  trackById(_: number, profile: ProfileCardData): number {
+    return profile.id;
   }
 
   setGender(gender: string): void {
@@ -243,14 +227,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   onAgeMaxChange(event: Event): void {
-    this.ageRange.max = Number((event.target as HTMLInputElement).value);
+    this.ageMax = Number((event.target as HTMLInputElement).value);
+    this.applyFilters();
+  }
+
+  onLanguageChange(event: Event): void {
+    this.selectedLanguage = (event.target as HTMLSelectElement).value;
+    this.applyFilters();
+  }
+
+  toggleInterest(code: string): void {
+    this.selectedInterests = toggleInterest(this.selectedInterests, code);
     this.applyFilters();
   }
 
   resetFilters(): void {
     this.locationTerm = '';
     this.selectedGender = '';
-    this.ageRange = { min: 18, max: 110 };
+    this.ageMax = this.highestAge;
+    this.selectedLanguage = '';
+    this.selectedInterests = [];
     this.applyFilters();
   }
 
