@@ -15,7 +15,9 @@ import '../../locale-fr';
   styleUrls: ['../public/public-pages.css', '../public/offers.component.css', './buy-coins.component.css']
 })
 export class BuyCoinsComponent implements OnInit {
-  packs: PaymentPack[];
+  /** null tant que les packs ne sont pas chargés. */
+  packs: PaymentPack[] | null = null;
+  packsError = false;
 
   /** Coût réel configuré sur le serveur. Reste null si l'API ne répond pas. */
   messageCost: number | null = null;
@@ -29,18 +31,22 @@ export class BuyCoinsComponent implements OnInit {
     private paymentService: PaymentService,
     private authService: AuthService,
     private router: Router
-  ) {
-    this.packs = this.packService.getPacks();
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.paymentService.getPacks().subscribe({
-      next: ({ messageCost }) => (this.messageCost = messageCost || null),
-      error: () => {
-        // Les packs restent affichés sans l'équivalent en messages.
-      },
-    });
+    this.loadPacks();
     this.loadHistory();
+  }
+
+  loadPacks(): void {
+    this.packsError = false;
+    this.paymentService.getPacks().subscribe({
+      next: ({ packs, messageCost }) => {
+        this.packs = packs;
+        this.messageCost = messageCost || null;
+      },
+      error: () => (this.packsError = true),
+    });
   }
 
   loadHistory(): void {

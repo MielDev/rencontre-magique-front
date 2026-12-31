@@ -18,6 +18,14 @@
         }
       </p>
 
+      @if (packsError) {
+        <p role="alert">
+          Les packs n'ont pas pu être chargés.
+          <button type="button" class="retry" (click)="loadPacks()">Réessayer</button>
+        </p>
+      } @else if (!packs) {
+        <p role="status">Chargement des packs…</p>
+      }
       <ul class="cards packs">
         @for (pack of packs; track pack.id) {
           <li appReveal class="card-item pack" [class.featured]="pack.featured">

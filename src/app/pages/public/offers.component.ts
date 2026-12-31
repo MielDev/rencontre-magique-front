@@ -21,22 +21,25 @@ export class OffersComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly isLoggedIn = inject(AuthService).isLoggedIn();
-  packs: PaymentPack[] = this.packService.getPacks();
+  /** null tant que les packs ne sont pas chargés. */
+  packs: PaymentPack[] | null = null;
+  packsError = false;
 
   /** Coût réel configuré sur le serveur. Reste null si l'API ne répond pas. */
   messageCost: number | null = null;
 
   ngOnInit(): void {
+    this.loadPacks();
+  }
+
+  loadPacks(): void {
+    this.packsError = false;
     this.paymentService.getPacks().subscribe({
       next: ({ packs, messageCost }) => {
-        if (packs?.length) {
-          this.packs = packs;
-        }
-        this.messageCost = messageCost && messageCost > 0 ? messageCost : null;
+        this.packs = packs;
+        this.messageCost = messageCost || null;
       },
-      error: () => {
-        // Les packs locaux restent affichés.
-      },
+      error: () => (this.packsError = true),
     });
   }
 

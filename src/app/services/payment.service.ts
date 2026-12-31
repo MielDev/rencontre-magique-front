@@ -56,8 +56,9 @@ export class PaymentService {
     return this.http.get<PaymentHistoryItem[]>(`${this.apiUrl}/history`);
   }
 
-  createPayPalOrder(packId: string): Observable<CreatePayPalOrderResponse> {
-    return this.http.post<CreatePayPalOrderResponse>(`${this.apiUrl}/paypal/orders`, { packId });
+  /** Le prix affiché est joint : le serveur refuse la commande s'il a changé entre-temps. */
+  createPayPalOrder({ id, amountCents, coins }: PaymentPack): Observable<CreatePayPalOrderResponse> {
+    return this.http.post<CreatePayPalOrderResponse>(`${this.apiUrl}/paypal/orders`, { packId: id, amountCents, coins });
   }
 
   capturePayPalOrder(orderId: string, packId: string): Observable<CapturePayPalOrderResponse> {

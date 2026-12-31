@@ -31,4 +31,15 @@
       </p>
     </div>
   </main>
+} @else {
+  <main class="payment-page">
+    <div class="payment-container">
+      @if (hasError) {
+        <p role="alert">Le pack n'a pas pu être chargé.</p>
+        <button type="button" class="retry" (click)="load()">Réessayer</button>
+      } @else {
+        <p role="status">Chargement du pack…</p>
+      }
+    </div>
+  </main>
 }

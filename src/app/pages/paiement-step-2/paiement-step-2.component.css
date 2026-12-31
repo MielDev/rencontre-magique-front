@@ -1,3 +1,12 @@
+.retry {
+  background: none;
+  border: 0;
+  color: var(--el-bordeaux);
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+}
+
 .payment-page {
   background: var(--el-ivoire);
   min-height: calc(100vh - 120px);

@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
@@ -22,6 +23,7 @@ export class PaypalPaymentComponent implements OnInit {
   error = '';
   isLoading = false;
   isReady = false;
+  private isPackOutdated = false;
 
   constructor(
     private paymentService: PaymentService,
@@ -112,10 +114,14 @@ export class PaypalPaymentComponent implements OnInit {
           throw new Error('Pack invalide');
         }
 
-        const response = await firstValueFrom(
-          this.paymentService.createPayPalOrder(this.selectedPack.id)
-        );
-        return response.orderId;
+        this.isPackOutdated = false;
+        try {
+          const response = await firstValueFrom(this.paymentService.createPayPalOrder(this.selectedPack));
+          return response.orderId;
+        } catch (error) {
+          this.isPackOutdated = error instanceof HttpErrorResponse && [400, 409].includes(error.status);
+          throw error;
+        }
       },
 
       onApprove: async (data: any) => {
@@ -123,7 +129,9 @@ export class PaypalPaymentComponent implements OnInit {
       },
 
       onError: (err: any) => {
-        this.error = 'Le paiement n’a pas abouti. Vous pouvez réessayer.';
+        this.error = this.isPackOutdated
+          ? 'Ce pack vient de changer et rien n’a été débité. Revenez à la liste des packs pour voir le nouveau prix.'
+          : 'Le paiement n’a pas abouti. Vous pouvez réessayer.';
         console.error('Erreur PayPal:', err);
       },
 

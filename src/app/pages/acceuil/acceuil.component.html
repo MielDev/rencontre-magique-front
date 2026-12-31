@@ -29,10 +29,12 @@
         @if (messageCost) {
           <div><dt>Envoyer un message</dt><dd>{{ messageCost }} jetons</dd></div>
         }
-        <div class="key">
-          <dt>Premier pack, {{ firstPack.coins }} jetons</dt>
-          <dd>{{ firstPack.price | currency: firstPack.currency : 'symbol' : '1.2-2' : 'fr' }}</dd>
-        </div>
+        @if (firstPack; as pack) {
+          <div class="key">
+            <dt>Premier pack, {{ pack.coins }} jetons</dt>
+            <dd>{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</dd>
+          </div>
+        }
       </dl>
     </div>
   </section>

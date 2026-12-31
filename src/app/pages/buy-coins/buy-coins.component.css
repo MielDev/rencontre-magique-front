@@ -54,15 +54,6 @@ h1 {
   margin: 56px 0 14px;
 }
 
-.retry {
-  background: none;
-  border: 0;
-  color: var(--el-bordeaux);
-  font-weight: 700;
-  min-height: 44px;
-  text-decoration: underline;
-}
-
 .history {
   background: #ffffff;
   border: 1px solid rgba(72, 28, 43, 0.12);
