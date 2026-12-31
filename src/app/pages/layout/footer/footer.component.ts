@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CookieConsentService } from '../../../services/cookie-consent.service';
+import { SettingsService } from '../../../services/settings.service';
 
 @Component({
   selector: 'app-footer',
@@ -11,4 +12,5 @@ import { CookieConsentService } from '../../../services/cookie-consent.service';
 })
 export class FooterComponent {
   readonly consent = inject(CookieConsentService);
+  readonly settings = inject(SettingsService);
 }

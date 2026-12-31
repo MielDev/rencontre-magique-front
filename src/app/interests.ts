@@ -1,18 +1,15 @@
-/** Mêmes codes que utils/interests.js, dans l'API. */
-export const INTERESTS = [
-  { code: 'voyages', label: 'Voyages' },
-  { code: 'cuisine', label: 'Cuisine' },
-  { code: 'sport', label: 'Sport' },
-  { code: 'musique', label: 'Musique' },
-  { code: 'cinema', label: 'Cinéma' },
-  { code: 'lecture', label: 'Lecture' },
-  { code: 'nature', label: 'Nature' },
-  { code: 'art', label: 'Art' },
-  { code: 'danse', label: 'Danse' },
-  { code: 'animaux', label: 'Animaux' },
-  { code: 'jeux', label: 'Jeux' },
-  { code: 'bien-etre', label: 'Bien-être' },
-];
+export interface Interest {
+  code: string;
+  label: string;
+}
+
+/** Réglés dans le back-office, page Paramètres. Remplis par SettingsService au démarrage. */
+export const INTERESTS: Interest[] = [];
+
+/** Garde le même tableau : les pages déjà ouvertes voient la nouvelle liste. */
+export function setInterests(interests: Interest[]): void {
+  INTERESTS.splice(0, INTERESTS.length, ...interests);
+}
 
 /** « voyages,cinema » devient ['Voyages', 'Cinéma']. */
 export function getInterestLabels(value: string | null | undefined): string[] {

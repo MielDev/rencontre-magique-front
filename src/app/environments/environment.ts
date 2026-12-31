@@ -8,13 +8,7 @@ export const environment = {
     feexpayCheckoutToken: '',
     paymentCallbackUrl: 'https://votre-site.com/payment/callback',
 
-    // Identifiant public PayPal (Client ID), le même que PAYPAL_CLIENT_ID sur le serveur.
-    paypalClientId: '',
     googlePayMerchantId: '',
-
-    // Chargés seulement après l'accord du visiteur (CookieConsentService).
-    googleTagManagerId: 'GTM-PSDD64WF',
-    googleAnalyticsId: 'G-52TRGR1736',
 
     emailjs: {
         userId: '',

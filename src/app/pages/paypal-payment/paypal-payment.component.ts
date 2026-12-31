@@ -5,10 +5,10 @@ import { Router } from '@angular/router';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
-import { environment } from '../../environments/environment';
 import { PaymentPack } from '../../interfaces/payment-pack';
 import { CookieConsentService } from '../../services/cookie-consent.service';
 import { ClientService } from '../../services/client.service';
+import { SettingsService } from '../../services/settings.service';
 import { PaymentService } from '../../services/payment.service';
 
 @Component({
@@ -29,7 +29,8 @@ export class PaypalPaymentComponent implements OnInit {
     private paymentService: PaymentService,
     private clientService: ClientService,
     private consent: CookieConsentService,
-    private router: Router
+    private router: Router,
+    private settings: SettingsService
   ) {}
 
   async ngOnInit() {
@@ -38,14 +39,15 @@ export class PaypalPaymentComponent implements OnInit {
       return;
     }
 
-    if (!environment.paypalClientId) {
-      console.error('Identifiant PayPal manquant dans environment.ts');
+    const clientId = (await this.settings.load().catch(() => null))?.paypalClientId;
+    if (!clientId) {
+      console.error('Identifiant PayPal non reçu : vérifiez PAYPAL_CLIENT_ID sur le serveur');
       this.error = 'Le paiement est momentanément indisponible. Réessayez plus tard.';
       return;
     }
 
     try {
-      await this.initializePayPal();
+      await this.initializePayPal(clientId);
       this.isReady = true;
     } catch (error) {
       this.error = 'PayPal ne répond pas. Vérifiez votre connexion, puis rechargez la page.';
@@ -91,9 +93,9 @@ export class PaypalPaymentComponent implements OnInit {
     }
   }
 
-  private async initializePayPal() {
+  private async initializePayPal(clientId: string) {
     const paypal = await loadScript({
-      clientId: environment.paypalClientId,
+      clientId,
       currency: 'EUR'
     });
 

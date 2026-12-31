@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { environment } from '../environments/environment';
+import { SettingsService } from './settings.service';
 
 type Choice = 'accepted' | 'refused';
 
@@ -14,6 +15,7 @@ const CHOICE_DURATION = 182 * 24 * 60 * 60 * 1000;
 export class CookieConsentService {
   readonly isBannerOpen = signal(false);
 
+  private readonly settings = inject(SettingsService);
   private choice: Choice | null = this.readChoice();
   private isTrackingLoaded = false;
 
@@ -59,19 +61,34 @@ export class CookieConsentService {
     });
   }
 
-  private loadTracking(): void {
-    const { googleTagManagerId, googleAnalyticsId } = environment;
-    if (this.isTrackingLoaded || !googleTagManagerId || !googleAnalyticsId) {
+  private async loadTracking(): Promise<void> {
+    // Les essais ne doivent pas fausser les statistiques.
+    if (!environment.production) {
+      return;
+    }
+
+    const settings = await this.settings.load().catch(() => null);
+    // Le visiteur a pu refuser pendant l'attente.
+    if (!settings || this.isTrackingLoaded || this.choice !== 'accepted') {
+      return;
+    }
+
+    const { googleTagManagerId, googleAnalyticsId } = settings;
+    if (!googleTagManagerId && !googleAnalyticsId) {
       return;
     }
 
     this.isTrackingLoaded = true;
-    this.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    this.addScript(`https://www.googletagmanager.com/gtm.js?id=${googleTagManagerId}`);
+    if (googleTagManagerId) {
+      this.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      this.addScript(`https://www.googletagmanager.com/gtm.js?id=${googleTagManagerId}`);
+    }
 
-    this.gtag('js', new Date());
-    this.gtag('config', googleAnalyticsId);
-    this.addScript(`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`);
+    if (googleAnalyticsId) {
+      this.gtag('js', new Date());
+      this.gtag('config', googleAnalyticsId);
+      this.addScript(`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`);
+    }
   }
 
   private get dataLayer(): unknown[] {

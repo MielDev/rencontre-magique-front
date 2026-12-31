@@ -13,8 +13,8 @@
 
     <nav class="footer-links" aria-label="Liens utiles">
       <a routerLink="/terms">Conditions</a>
-      <a href="mailto:support@rencontremagique.com">Support</a>
-      <a href="mailto:signalement@rencontremagique.com">Signaler</a>
+      <a [href]="settings.mailLink('supportEmail')">Support</a>
+      <a [href]="settings.mailLink('reportEmail')">Signaler</a>
       <button type="button" (click)="consent.openBanner()">G&eacute;rer les cookies</button>
       <span>France - Fran&ccedil;ais</span>
     </nav>

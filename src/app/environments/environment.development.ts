@@ -8,12 +8,7 @@ export const environment = {
     feexpayCheckoutToken: '',
     paymentCallbackUrl: 'http://localhost:3000/api/payments/callback',
 
-    paypalClientId: '',
     googlePayMerchantId: '',
-
-    // Vides : les essais ne doivent pas fausser les statistiques.
-    googleTagManagerId: '',
-    googleAnalyticsId: '',
 
     emailjs: {
         userId: '',

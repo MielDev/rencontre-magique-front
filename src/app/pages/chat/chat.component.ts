@@ -1,5 +1,5 @@
 import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
-import { Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -17,6 +17,7 @@ import { ChatRealtimeService, ChatRealtimeStatus, RealtimeMessageEvent, Realtime
 import { Client } from '../../interfaces/client';
 import { NotificationService } from '../../services/notification.service';
 import { PaymentService } from '../../services/payment.service';
+import { SettingsService } from '../../services/settings.service';
 import { ProfileBlockService } from '../../services/profile-block.service';
 import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
 
@@ -85,7 +86,9 @@ export class ChatComponent implements OnInit, OnDestroy {
   isEmojiPickerOpen = false;
   conversationSearchTerm = '';
   showArchived = false;
-  readonly maxMessageLength = 2000;
+  private readonly settings = inject(SettingsService);
+  /** null tant que la limite n'est pas connue : le serveur la vérifie de toute façon. */
+  readonly maxMessageLength = computed(() => this.settings.settings()?.maxMessageLength ?? null);
   /** Prix d'un message en jetons, ou null tant qu'il n'est pas connu. */
   messageCost: number | null = null;
   realtimeStatus: ChatRealtimeStatus = 'fallback';
@@ -469,7 +472,8 @@ export class ChatComponent implements OnInit, OnDestroy {
       'client',
       this.currentClientId,
       this.currentClientId,
-      profilId
+      profilId,
+      this.messageCost ?? undefined
     ).subscribe({
       next: () => {
         this.loadConversations(false);
@@ -480,6 +484,9 @@ export class ChatComponent implements OnInit, OnDestroy {
       error: error => {
         this.removePendingMessage(optimisticMessage.id);
         this.newMessage = content;
+        if (error.status === 409) {
+          this.loadMessageCost();
+        }
         this.showSendMessageError(error);
       }
     });

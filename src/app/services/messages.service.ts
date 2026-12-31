@@ -13,8 +13,9 @@ export class MessageService {
   constructor(private http: HttpClient) { }
 
   // Créer un nouveau message
-  createMessage(contenu: string, expediteurType: string, expediteurId: number, clientId: number, profilFictifId: number): Observable<any> {
-    const payload = { contenu, expediteur_type: expediteurType, expediteur_id: expediteurId, client_id: clientId, profil_fictif_id: profilFictifId };
+  createMessage(contenu: string, expediteurType: string, expediteurId: number, clientId: number, profilFictifId: number, cout?: number): Observable<any> {
+    // cout : prix affiché au membre. Le serveur refuse l'envoi s'il a changé entre-temps.
+    const payload = { contenu, expediteur_type: expediteurType, expediteur_id: expediteurId, client_id: clientId, profil_fictif_id: profilFictifId, cout };
     return this.http.post(`${this.apiUrl}`, payload);
   }
 

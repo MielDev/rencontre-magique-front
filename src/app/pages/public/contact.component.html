@@ -15,7 +15,9 @@
             <i class="bi {{ topic.icon }}" aria-hidden="true"></i>
             <h2>{{ topic.title }}</h2>
             <p>{{ topic.text }}</p>
-            <a class="text-link" [href]="topic.href">{{ topic.email }}</a>
+            @if (settings.settings(); as site) {
+              <a class="text-link" [href]="settings.mailLink(topic.email, topic.subject)">{{ site[topic.email] }}</a>
+            }
           </li>
         }
       </ul>

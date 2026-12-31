@@ -31,9 +31,9 @@
             <nav class="footer-links" aria-label="Aide et conditions">
                 <h2>Confiance</h2>
                 <a routerLink="/terms">Conditions générales</a>
-                <a href="mailto:support@rencontremagique.com">Assistance</a>
-                <a href="mailto:support@rencontremagique.com?subject=Signalement%20de%20profil">Signaler un profil</a>
-                <a href="mailto:privacy@rencontremagique.com">Données personnelles</a>
+                <a [href]="settings.mailLink('supportEmail')">Assistance</a>
+                <a [href]="settings.mailLink('reportEmail', 'Signalement de profil')">Signaler un profil</a>
+                <a [href]="settings.mailLink('privacyEmail')">Données personnelles</a>
                 <button type="button" (click)="consent.openBanner()">Gérer les cookies</button>
             </nav>
         </div>

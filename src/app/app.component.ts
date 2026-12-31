@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { PwaInstallPromptComponent } from './components/pwa-install-prompt/pwa-install-prompt.component';
 import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.component';
 import { CookieConsentService } from './services/cookie-consent.service';
+import { SettingsService } from './services/settings.service';
 import { environment } from './environments/environment';
 
 @Component({
@@ -17,10 +18,13 @@ import { environment } from './environments/environment';
 export class AppComponent implements OnInit {
   title = 'rencontre_magique';
   readonly consent = inject(CookieConsentService);
+  private readonly settings = inject(SettingsService);
 
   constructor(@Inject(PLATFORM_ID) private readonly platformId: object) {}
 
   ngOnInit(): void {
+    this.settings.load().catch(error => console.error('Paramètres indisponibles:', error));
+
     if (!this.canRegisterServiceWorker()) {
       return;
     }
