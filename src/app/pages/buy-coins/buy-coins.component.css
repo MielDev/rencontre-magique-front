@@ -94,6 +94,13 @@ h1 {
   font-weight: 700;
 }
 
+.history .refund {
+  color: var(--el-gris);
+  display: block;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
 .history .reference {
   color: var(--el-gris);
   overflow-wrap: anywhere;

@@ -51,7 +51,13 @@
             <tr>
               <td>{{ item.date | date: 'd MMMM y, HH:mm' : undefined : 'fr' }}</td>
               <td class="number">{{ item.coins | number: '1.0-0' : 'fr' }} jetons</td>
-              <td class="number">{{ item.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}</td>
+              <td class="number">{{ item.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}
+                @if (item.refund; as refund) {
+                  <small class="refund">
+                    Remboursé : {{ refund.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}@if (refund.coins) {, {{ refund.coins | number: '1.0-0' : 'fr' }} jetons retirés}
+                  </small>
+                }
+              </td>
               <td class="reference"><span>Référence </span>{{ item.reference }}</td>
             </tr>
           }

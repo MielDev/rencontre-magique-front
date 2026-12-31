@@ -1,7 +1,8 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatCurrency, getCurrencySymbol } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import '../../locale-fr';
 import { AppNotification, NotificationService } from '../../services/notification.service';
 
 const REPORT_TEXTS = {
@@ -46,11 +47,11 @@ export class NotificationsComponent implements OnInit {
   }
 
   getIcon(notification: AppNotification): string {
-    return { message: 'bi-chat-heart', purchase: 'bi-coin', report: 'bi-shield-check' }[notification.type];
+    return { message: 'bi-chat-heart', purchase: 'bi-coin', refund: 'bi-arrow-counterclockwise', report: 'bi-shield-check' }[notification.type];
   }
 
   getLink(notification: AppNotification): string {
-    return { message: '/dashboard/chat', purchase: '/dashboard/buy-coins', report: '/dashboard/securite' }[notification.type];
+    return { message: '/dashboard/chat', purchase: '/dashboard/buy-coins', refund: '/dashboard/buy-coins', report: '/dashboard/securite' }[notification.type];
   }
 
   getParams(notification: AppNotification): Params | null {
@@ -65,6 +66,11 @@ export class NotificationsComponent implements OnInit {
       }
       case 'purchase':
         return `Votre achat est confirmé : ${notification.coins} jetons ajoutés à votre solde.`;
+      case 'refund': {
+        const { amount, currency, coins } = notification;
+        const refund = `Votre achat a été remboursé (${formatCurrency(amount, 'fr', getCurrencySymbol(currency, 'narrow'), currency)})`;
+        return coins ? `${refund} : ${coins} jetons retirés de votre solde.` : `${refund}.`;
+      }
       case 'report': {
         const name = notification.profile?.username;
         return `Votre signalement${name ? ` concernant ${name}` : ''} ${REPORT_TEXTS[notification.status]}`;

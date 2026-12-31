@@ -18,6 +18,8 @@ export interface PaymentHistoryItem {
   amount: number;
   currency: string;
   coins: number;
+  /** null sans remboursement. */
+  refund?: { amount: number; coins: number; date: string } | null;
 }
 
 interface CreatePayPalOrderResponse {

@@ -19,6 +19,7 @@ interface NotificationBase {
 export type AppNotification = NotificationBase & (
   | { type: 'message'; conversationId: number; count: number; profile: NotificationProfile | null }
   | { type: 'purchase'; coins: number }
+  | { type: 'refund'; amount: number; currency: string; coins: number }
   | { type: 'report'; status: 'reviewing' | 'resolved' | 'dismissed'; profile: NotificationProfile | null }
 );
 
