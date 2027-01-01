@@ -48,7 +48,7 @@ path {
   }
 
   :host ::ng-deep > :not(svg) {
-    flex: 0 0 78vw;
+    flex: 0 0 var(--print-width, 78vw);
     max-width: 320px;
     scroll-snap-align: center;
   }

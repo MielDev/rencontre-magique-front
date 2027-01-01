@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeartBeatDirective } from '../../directives/heart-beat.directive';
 import { FavoriteService } from '../../services/favorite.service';
+import { NoeudComponent } from '../noeud/noeud.component';
 
 export interface ProfileCardData {
   id: number;
@@ -17,7 +18,7 @@ export interface ProfileCardData {
 @Component({
   selector: 'app-profile-card',
   standalone: true,
-  imports: [RouterLink, HeartBeatDirective],
+  imports: [RouterLink, HeartBeatDirective, NoeudComponent],
   templateUrl: './profile-card.component.html',
   styleUrl: './profile-card.component.css',
 })

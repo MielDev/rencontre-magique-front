@@ -1,177 +1,122 @@
-<main class="profile-detail-page" *ngIf="compte_fictifs as profile; else emptyState">
-  <section class="profile-hero" aria-label="Fiche profil">
-    <div class="hero-photo-panel">
-      <div class="hero-photo-frame">
-        <img appPhotoFallback [src]="getMainPhoto(profile)" [alt]="'Photo principale de ' + getProfileName(profile)">
-      </div>
+<main class="page">
+  <div class="shell">
+    <a class="back" routerLink="/dashboard">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Tous les profils
+    </a>
 
-      <div class="mini-gallery" aria-label="Galerie photos">
-        <button
-          class="gallery-thumb"
-          type="button"
-          *ngFor="let photo of getGalleryPhotos(profile); trackBy: trackByPhoto"
-          [attr.aria-label]="photo.alt"
-        >
-          <img appPhotoFallback [src]="photo.src" [alt]="photo.alt">
-        </button>
+    <div class="sheet" *ngIf="profile">
+      <app-guirlande class="main-photo">
+        <figure class="print">
+          <app-noeud [isLoved]="favorites.isFavorite(profile.id)" />
+          <button type="button" (click)="openPhoto(0)" [attr.aria-label]="'Agrandir : ' + photos[0].alt">
+            <img appPhotoFallback [src]="photos[0].src" alt="" draggable="false">
+          </button>
+        </figure>
+      </app-guirlande>
+
+      <div class="about">
+        <h1>{{ name }}</h1>
+        <p class="meta">{{ age }}{{ age && location ? ", " : "" }}{{ location }}</p>
+
+        <p class="blocked" *ngIf="isBlocked" role="status">Vous avez bloqué ce profil. Il ne peut plus vous écrire.</p>
+
+        <div class="actions"><ng-container [ngTemplateOutlet]="actions" /></div>
+
+        <p class="description" *ngIf="description">{{ description }}</p>
+
+        <section class="interests" *ngIf="interests.length" aria-labelledby="interests-title">
+          <h2 id="interests-title">Centres d'intérêt</h2>
+          <ul>
+            <li *ngFor="let interest of interests" [class.shared]="interest.isShared">
+              <i class="bi bi-heart-fill" *ngIf="interest.isShared" aria-hidden="true"></i>
+              {{ interest.label }}
+              <span class="visually-hidden" *ngIf="interest.isShared">, aussi dans vos centres d'intérêt</span>
+            </li>
+          </ul>
+          <p *ngIf="hasSharedInterests">
+            <i class="bi bi-heart-fill" aria-hidden="true"></i>
+            Aussi dans vos centres d'intérêt
+          </p>
+        </section>
+
+        <section class="facts" *ngIf="facts.length" aria-labelledby="facts-title">
+          <h2 id="facts-title">En bref</h2>
+          <dl>
+            <div *ngFor="let fact of facts">
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="care">
+          <a routerLink="/dashboard/securite" [queryParams]="{ profileId: profile.id }">
+            <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+            Signaler
+          </a>
+          <button type="button" *ngIf="!isBlocked" (click)="blockProfile()">
+            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+            Bloquer
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="hero-content">
-      <p class="eyebrow">Profil rencontre</p>
-      <h1>{{ getProfileName(profile) }}</h1>
-      <p class="profile-meta">{{ getProfileMeta(profile) }}</p>
+    <section class="more" *ngIf="profile && photos.length > 1" aria-label="Autres photos">
+      <app-guirlande>
+        <ng-container *ngFor="let photo of photos; let i = index">
+          <figure class="print" *ngIf="i > 0">
+            <app-noeud />
+            <button type="button" (click)="openPhoto(i)" [attr.aria-label]="'Agrandir : ' + photo.alt">
+              <img appPhotoFallback [src]="photo.src" alt="" loading="lazy" draggable="false">
+            </button>
+          </figure>
+        </ng-container>
+      </app-guirlande>
+    </section>
 
-      <div class="quick-facts">
-        <article class="quick-fact" *ngFor="let fact of getEssentialFacts(profile); trackBy: trackByLabel">
-          <i class="bi" [ngClass]="fact.icon"></i>
-          <div>
-            <span>{{ fact.label }}</span>
-            <strong>{{ fact.value }}</strong>
-          </div>
-        </article>
-      </div>
-
-      <p class="blocked-note" *ngIf="isBlocked" role="status">
-        <i class="bi bi-slash-circle" aria-hidden="true"></i>
-        Vous avez bloqué ce profil. Il ne peut plus vous écrire.
-      </p>
-
-      <div class="profile-actions" aria-label="Actions du profil">
-        <button class="action-btn action-btn-primary" type="button" *ngIf="!isBlocked" (click)="navigateToChat(profile.id)">
-          <i class="bi bi-chat-heart"></i>
-          Écrire un message
-        </button>
-        <button class="action-btn action-btn-secondary" type="button" *ngIf="!isBlocked" appHeartBeat
-          [attr.aria-pressed]="favorites.isFavorite(profile.id)" (click)="favorites.toggle(profile.id)">
-          <i class="bi" [ngClass]="favorites.isFavorite(profile.id) ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
-          Favori
-        </button>
-        <button class="action-btn action-btn-secondary" type="button" (click)="navigateToSafety(profile.id)">
-          <i class="bi bi-shield-exclamation"></i>
-          Signaler
-        </button>
-
-        <button class="action-btn action-btn-secondary" type="button" *ngIf="!isBlocked" (click)="blockProfile(profile)">
-          <i class="bi bi-slash-circle"></i>
-          Bloquer
-        </button>
-
-        <button class="action-btn action-btn-secondary" type="button" *ngIf="isBlocked" (click)="unblockProfile(profile)">
-          <i class="bi bi-unlock"></i>
-          Débloquer
-        </button>
-      </div>
+    <div class="sheet" *ngIf="isLoading" role="status">
+      <app-guirlande class="main-photo"><div class="waiting"></div></app-guirlande>
+      <p class="visually-hidden">Chargement du profil</p>
     </div>
-  </section>
 
-  <section class="profile-grid" aria-label="Informations du profil">
-    <article class="profile-panel about-panel">
-      <div class="panel-heading">
-        <i class="bi bi-person-heart"></i>
-        <div>
-          <p>À propos</p>
-          <h2>{{ getProfileName(profile) }}</h2>
-        </div>
-      </div>
-      <p class="about-text">{{ getDescription(profile) }}</p>
-      <ul class="interest-list" *ngIf="getInterestLabels(profile.centres_interet) as labels" [hidden]="!labels.length" aria-label="Centres d'intérêt">
-        <li *ngFor="let label of labels">{{ label }}</li>
-      </ul>
-    </article>
+    <div class="missing" *ngIf="!isLoading && !profile">
+      <h1>Profil introuvable</h1>
+      <p>Ce profil n'est plus disponible.</p>
+      <a class="write" routerLink="/dashboard">Voir les autres profils</a>
+    </div>
+  </div>
 
-    <article class="profile-panel confidence-panel">
-      <div class="panel-heading">
-        <i class="bi bi-stars"></i>
-        <div>
-          <p>Qualité du profil</p>
-          <h2>{{ getProfileQualityLabel(profile) }}</h2>
-        </div>
-      </div>
+  <!-- Téléphone : sous le pouce pendant la lecture, puis posée au-dessus du pied de page. -->
+  <div class="thumb-bar" *ngIf="profile"><ng-container [ngTemplateOutlet]="actions" /></div>
 
-      <div class="completion-line" aria-hidden="true">
-        <span [style.width.%]="getProfileCompleteness(profile)"></span>
+  <dialog #viewer class="viewer" aria-label="Photos" (click)="onViewerClick($event)" (keydown)="onViewerKey($event)">
+    <ng-container *ngIf="photos[shown] as photo">
+      <img appPhotoFallback [src]="photo.src" [alt]="photo.alt" draggable="false"
+        (pointerdown)="startSwipe($event)" (pointerup)="endSwipe($event)">
+      <div class="viewer-bar">
+        <ng-container *ngIf="photos.length > 1">
+          <button type="button" (click)="showPhoto(-1)" aria-label="Photo précédente"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          <span aria-live="polite">{{ shown + 1 }} sur {{ photos.length }}</span>
+          <button type="button" (click)="showPhoto(1)" aria-label="Photo suivante"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        </ng-container>
+        <button type="button" class="close" (click)="closePhotos()">Fermer</button>
       </div>
-
-      <div class="confidence-stats">
-        <div>
-          <strong>{{ getProfileCompleteness(profile) }}%</strong>
-          <span>complété</span>
-        </div>
-        <div>
-          <strong>{{ getPhotoCount(profile) }}</strong>
-          <span>photo(s)</span>
-        </div>
-        <div>
-          <strong>{{ getLastUpdate(profile) }}</strong>
-          <span>mise à jour</span>
-        </div>
-      </div>
-    </article>
-
-    <article class="profile-panel info-panel">
-      <div class="panel-heading">
-        <i class="bi bi-card-list"></i>
-        <div>
-          <p>Détails</p>
-          <h2>Informations personnelles</h2>
-        </div>
-      </div>
-
-      <div class="facts-grid">
-        <div class="fact-row" *ngFor="let fact of getPersonalFacts(profile); trackBy: trackByLabel">
-          <i class="bi" [ngClass]="fact.icon"></i>
-          <span>{{ fact.label }}</span>
-          <strong>{{ fact.value }}</strong>
-        </div>
-      </div>
-    </article>
-
-    <article class="profile-panel info-panel">
-      <div class="panel-heading">
-        <i class="bi bi-gem"></i>
-        <div>
-          <p>Style de vie</p>
-          <h2>Habitudes et préférences</h2>
-        </div>
-      </div>
-
-      <div class="facts-grid">
-        <div class="fact-row" *ngFor="let fact of getLifestyleFacts(profile); trackBy: trackByLabel">
-          <i class="bi" [ngClass]="fact.icon"></i>
-          <span>{{ fact.label }}</span>
-          <strong>{{ fact.value }}</strong>
-        </div>
-      </div>
-    </article>
-
-    <article class="profile-panel safety-panel">
-      <div class="panel-heading">
-        <i class="bi bi-lock"></i>
-        <div>
-          <p>Échange sécurisé</p>
-          <h2>Conversation dans la messagerie</h2>
-        </div>
-      </div>
-      <p>Démarrez la discussion depuis la messagerie pour garder l'historique, le suivi et les signalements au même endroit.</p>
-      <button class="inline-action" type="button" *ngIf="!isBlocked" (click)="navigateToChat(profile.id)">
-        <i class="bi bi-send"></i>
-        Contacter maintenant
-      </button>
-    </article>
-  </section>
+    </ng-container>
+  </dialog>
 </main>
 
-<ng-template #emptyState>
-  <section class="profile-empty" *ngIf="!isLoading">
-    <i class="bi bi-person-x"></i>
-    <h2>Profil introuvable</h2>
-    <p>Le profil demandé n'est pas disponible pour le moment.</p>
-  </section>
+<ng-template #actions>
+  <ng-container *ngIf="!isBlocked; else blockedActions">
+    <a class="write" routerLink="/dashboard/chat" [queryParams]="{ profilFictifId: profile.id }">Écrire un message</a>
+    <button type="button" class="favorite" appHeartBeat [attr.aria-pressed]="favorites.isFavorite(profile.id)"
+      (click)="favorites.toggle(profile.id)">
+      <i class="bi" [ngClass]="favorites.isFavorite(profile.id) ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+      <span>Favori</span>
+    </button>
+  </ng-container>
+  <ng-template #blockedActions>
+    <button type="button" class="write" (click)="unblockProfile()">Débloquer ce profil</button>
+  </ng-template>
 </ng-template>
-
-<app-heart-loader
-  [isLoading]="isLoading"
-  [darkMode]="isDarkMode"
-  loadingText="Veuillez patienter..."
-></app-heart-loader>
