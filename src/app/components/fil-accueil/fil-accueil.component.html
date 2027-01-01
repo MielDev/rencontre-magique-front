@@ -1,0 +1,18 @@
+<svg aria-hidden="true">
+  <path #thread class="thread" />
+  <path #rope class="thread" />
+
+  <g class="heart">
+    <path #heroMirror />
+    <path #heroStrand />
+  </g>
+
+  <g class="heart" [class.waiting]="isWaiting" [class.refused]="isRefused" [class.complete]="isComplete">
+    <path #guide class="guide" />
+    <path #formMirror />
+    <path #formStrand />
+    <path #light class="light" pathLength="100" />
+    <path #formRope class="held" />
+    <circle #knot class="knot" r="5" />
+  </g>
+</svg>

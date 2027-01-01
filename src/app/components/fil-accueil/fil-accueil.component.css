@@ -1,0 +1,96 @@
+/* Au-dessus des fonds, en dessous des textes. */
+:host {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+path {
+  fill: none;
+  stroke: #cfa15c;
+  stroke-linecap: round;
+  stroke-width: 3;
+  transition: stroke 300ms ease;
+}
+
+.heart path {
+  stroke: #dcb475;
+  stroke-width: 3.5;
+}
+
+.heart > path:not(.guide, .light, .held) {
+  filter: drop-shadow(0 0 7px rgba(255, 205, 128, 0.6));
+}
+
+.heart .guide {
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-dasharray: 1 11;
+  stroke-width: 2;
+}
+
+.heart .held {
+  stroke-width: 3;
+}
+
+.knot {
+  fill: #b98d4b;
+  stroke: var(--el-ivoire);
+  stroke-width: 2;
+}
+
+.refused path:not(.guide) {
+  stroke: #e2717c;
+}
+
+.heart .light {
+  opacity: 0;
+  stroke: #fff3d6;
+  stroke-dasharray: 9 91;
+  stroke-width: 4;
+}
+
+.waiting .light {
+  animation: run 1.3s linear infinite;
+  opacity: 1;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.complete path {
+  filter: drop-shadow(0 0 16px rgba(255, 214, 140, 1));
+  stroke: #ffe0a6;
+}
+
+.complete :is(.guide, .knot) {
+  opacity: 0;
+}
+
+@media (max-width: 860px) {
+  path,
+  .heart path {
+    stroke-width: 2.5;
+  }
+
+  .held,
+  .knot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting .light {
+    animation: none;
+  }
+}
