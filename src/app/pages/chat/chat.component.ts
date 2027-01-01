@@ -13,13 +13,13 @@ import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
 import { ChatStateService } from '../../services/chat-state.service';
 import { CompteFictifService } from '../../services/compte-fictif.service';
-import { ChatRealtimeService, ChatRealtimeStatus, RealtimeMessageEvent, RealtimeTypingEvent } from '../../services/chat-realtime.service';
+import { ChatRealtimeService, RealtimeMessageEvent, RealtimeTypingEvent } from '../../services/chat-realtime.service';
 import { Client } from '../../interfaces/client';
 import { NotificationService } from '../../services/notification.service';
 import { PaymentService } from '../../services/payment.service';
 import { SettingsService } from '../../services/settings.service';
 import { ProfileBlockService } from '../../services/profile-block.service';
-import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { FilConversationComponent } from '../../components/fil-conversation/fil-conversation.component';
 
 interface ApiMessage {
   id: number;
@@ -41,6 +41,8 @@ interface UiMessage {
   isRead: boolean;
   createdAt: string;
   pending?: boolean;
+  /** Vient d'arriver pendant que la conversation est ouverte. */
+  isNew?: boolean;
 }
 
 interface MessageGroup {
@@ -66,7 +68,7 @@ interface ChatConversation {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [PhotoFallbackDirective, CommonModule, FormsModule, RouterModule, HeartLoaderComponent],
+  imports: [PhotoFallbackDirective, CommonModule, FormsModule, RouterModule, FilConversationComponent],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css']
 })
@@ -77,12 +79,14 @@ export class ChatComponent implements OnInit, OnDestroy {
   showSidebar = true;
   isMobileView = false;
   isLoading = false;
-  isDarkMode = false;
-  menuVisible = false;
 
   conversations: ChatConversation[] = [];
   selectedChat: ChatConversation | null = null;
   newMessage = '';
+  /** Texte commencé pour chaque profil : il ne doit jamais partir à quelqu'un d'autre. */
+  private readonly drafts = new Map<number, string>();
+  /** Un message est arrivé plus bas pendant la relecture. */
+  hasUnseenMessage = false;
   isEmojiPickerOpen = false;
   conversationSearchTerm = '';
   showArchived = false;
@@ -91,7 +95,6 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly maxMessageLength = computed(() => this.settings.settings()?.maxMessageLength ?? null);
   /** Prix d'un message en jetons, ou null tant qu'il n'est pas connu. */
   messageCost: number | null = null;
-  realtimeStatus: ChatRealtimeStatus = 'fallback';
   readonly emojiOptions = [
     '\u{1F600}',
     '\u{1F60A}',
@@ -254,10 +257,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.realtimeDisconnect?.();
     this.realtimeDisconnect = this.chatRealtimeService.connect(
       event => this.handleRealtimeMessage(event),
-      status => {
-        this.realtimeStatus = status;
-        this.cdr.detectChanges();
-      },
+      () => undefined,
       event => this.handleRealtimeTyping(event)
     );
   }
@@ -388,6 +388,11 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.conversationService.getConversationAndMessagesById(chat.id).subscribe({
       next: (response: ChatConversation) => {
         this.isLoading = false;
+        // Réponse arrivée trop tard : la personne a ouvert une autre conversation ou est revenue à la liste.
+        if (this.selectedChat?.id !== chat.id) {
+          return;
+        }
+        const previous = this.selectedChat.messages;
         const rawMessages = response.Messages || [];
         const hasUnreadMessages = rawMessages.some(message =>
           message.expediteur_type === 'moderateur' && !message.lu
@@ -396,6 +401,13 @@ export class ChatComponent implements OnInit, OnDestroy {
           .filter(message => Number(message.conversation_id) === Number(chat.id))
           .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
           .map(message => this.mapApiMessage(message));
+        if (previous) {
+          const known = new Set(previous.map(message => message.id));
+          messages.forEach(message => (message.isNew = message.type === 'received' && !known.has(message.id)));
+          messages.push(...previous.filter(message => message.pending));
+        }
+        const hasNews = !previous || messages.length > previous.length;
+        const isAtBottom = this.isNearBottom();
 
         const hydratedChat: ChatConversation = {
           ...chat,
@@ -410,7 +422,12 @@ export class ChatComponent implements OnInit, OnDestroy {
         if (hasUnreadMessages) {
           this.markConversationAsRead(chat.id);
         }
-        this.scrollToBottom();
+        // Quelqu'un qui relit d'anciens messages garde sa place.
+        if (!previous || (hasNews && isAtBottom)) {
+          this.scrollToBottom();
+        } else if (messages.some(message => message.isNew && !message.pending)) {
+          this.hasUnseenMessage = true;
+        }
       },
       error: error => {
         this.isLoading = false;
@@ -420,7 +437,13 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   selectChat(chat: ChatConversation): void {
-    this.selectedChat = chat;
+    if (chat.id !== this.selectedChat?.id || !chat.id) {
+      this.keepDraft();
+      this.selectedChat = chat;
+      this.newMessage = this.drafts.get(Number(chat.profil_fictif_id)) ?? '';
+      this.hasUnseenMessage = false;
+      this.fitTextarea();
+    }
     this.isEmojiPickerOpen = false;
     this.conversationId = chat.id || null;
     this.profilFictifId = chat.profil_fictif_id || null;
@@ -460,10 +483,12 @@ export class ChatComponent implements OnInit, OnDestroy {
       relativeDate: this.formatRelativeDate(new Date()),
       isRead: false,
       createdAt: new Date().toISOString(),
-      pending: true
+      pending: true,
+      isNew: true
     };
 
     this.newMessage = '';
+    this.fitTextarea();
     this.isEmojiPickerOpen = false;
     this.appendLocalMessage(optimisticMessage);
 
@@ -476,6 +501,8 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.messageCost ?? undefined
     ).subscribe({
       next: () => {
+        // Enregistré : la version du serveur va le remplacer.
+        optimisticMessage.pending = false;
         this.loadConversations(false);
         this.reloadSelectedConversationAfterSend(profilId);
         this.updateCoins();
@@ -483,7 +510,13 @@ export class ChatComponent implements OnInit, OnDestroy {
       },
       error: error => {
         this.removePendingMessage(optimisticMessage.id);
-        this.newMessage = content;
+        if (Number(this.selectedChat?.profil_fictif_id) === Number(profilId)) {
+          this.newMessage = content;
+          this.fitTextarea();
+        } else {
+          // La personne est déjà dans une autre conversation : le texte l'attendra dans la bonne.
+          this.drafts.set(Number(profilId), content);
+        }
         if (error.status === 409) {
           this.loadMessageCost();
         }
@@ -563,12 +596,37 @@ export class ChatComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (event.key !== 'Enter' || event.shiftKey) {
+    // Sur téléphone, « Entrée » va à la ligne : un message payant ne doit pas partir par accident.
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || isTouch) {
       return;
     }
 
     event.preventDefault();
     this.sendMessage();
+  }
+
+  private keepDraft(): void {
+    if (this.selectedChat) {
+      this.drafts.set(Number(this.selectedChat.profil_fictif_id), this.newMessage);
+    }
+  }
+
+  onMessagesScroll(): void {
+    if (this.hasUnseenMessage && this.isNearBottom()) {
+      this.hasUnseenMessage = false;
+    }
+  }
+
+  /** Le champ grandit avec le texte. */
+  fitTextarea(): void {
+    setTimeout(() => {
+      const textarea = this.messageTextarea?.nativeElement;
+      if (textarea) {
+        textarea.style.height = '';
+        textarea.style.height = `${textarea.scrollHeight + 2}px`;
+      }
+    }, 0);
   }
 
   toggleEmojiPicker(): void {
@@ -595,15 +653,9 @@ export class ChatComponent implements OnInit, OnDestroy {
     }, 0);
   }
 
-  refreshPage(): void {
-    this.loadConversations(true);
-    if (this.selectedChat?.id) {
-      this.loadMessagesForChat(this.selectedChat);
-    }
-  }
-
   backToList(): void {
     if (this.isMobileView) {
+      this.keepDraft();
       this.showSidebar = true;
       this.selectedChat = null;
       this.isEmojiPickerOpen = false;
@@ -612,8 +664,12 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleMenu(): void {
-    this.menuVisible = !this.menuVisible;
+  trackById(_: number, item: { id: number | string }): number | string {
+    return item.id;
+  }
+
+  trackByDate(_: number, group: MessageGroup): string {
+    return group.date;
   }
 
   getFilteredConversations(): ChatConversation[] {
@@ -643,7 +699,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   getConversationMeta(chat: ChatConversation | null): string {
     const profile = chat?.ProfilFictif || chat?.otherParty || {};
     const details = [profile.age ? `${profile.age} ans` : null, profile.ville, profile.pays].filter(Boolean);
-    return details.join(' - ') || 'Conversation privée';
+    return details.join(', ');
   }
 
   getConversationPhoto(chat: ChatConversation | null): string {
@@ -651,17 +707,9 @@ export class ChatComponent implements OnInit, OnDestroy {
     return this.resolvePhoto(profile.photo_profil, profile.sexe || profile.genre);
   }
 
-  getCurrentClientPhoto(): string {
-    return this.resolvePhoto(this.clientLog?.photo_profil, this.clientLog?.sexe);
-  }
-
-  getMessageAvatar(message: UiMessage): string {
-    return message.type === 'sent' ? this.getCurrentClientPhoto() : this.getConversationPhoto(this.selectedChat);
-  }
-
   getLastMessagePreview(chat: ChatConversation): string {
     if (this.isTypingForChat(chat)) {
-      return "En train d'écrire...";
+      return 'Écrit…';
     }
 
     const lastMessage = this.getLastMessage(chat);
@@ -670,13 +718,21 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
 
     const content = typeof lastMessage === 'string' ? lastMessage : lastMessage.contenu || lastMessage.content;
-    return content || 'Message';
+    const isMine = typeof lastMessage !== 'string' && (lastMessage.expediteur_type === 'client' || lastMessage.type === 'sent');
+    return `${isMine ? 'Vous : ' : ''}${content || 'Message'}`;
   }
 
   getLastMessageTime(chat: ChatConversation): string {
     const lastMessage = this.getLastMessage(chat);
     const createdAt = typeof lastMessage === 'string' ? null : lastMessage?.createdAt;
-    return createdAt ? this.formatTime(createdAt) : '';
+    if (!createdAt) {
+      return '';
+    }
+    const day = this.formatRelativeDate(createdAt);
+    if (day === "Aujourd'hui") {
+      return this.formatTime(createdAt);
+    }
+    return day === 'Hier' ? day : new Date(createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   }
 
   getUnreadCount(chat: ChatConversation): number {
@@ -685,18 +741,6 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   getUnreadTotal(): number {
     return Object.values(this.unreadMessageCounts).reduce((total, count) => total + count, 0);
-  }
-
-  getRealtimeLabel(): string {
-    if (this.realtimeStatus === 'online') {
-      return 'Instantané';
-    }
-
-    if (this.realtimeStatus === 'connecting') {
-      return 'Connexion...';
-    }
-
-    return 'Secours actif';
   }
 
   isTypingForChat(chat: ChatConversation | null): boolean {
@@ -752,6 +796,11 @@ export class ChatComponent implements OnInit, OnDestroy {
       hour: '2-digit',
       minute: '2-digit'
     });
+  }
+
+  private isNearBottom(): boolean {
+    const container = this.scrollContainer?.nativeElement;
+    return !container || container.scrollHeight - container.scrollTop - container.clientHeight < 140;
   }
 
   scrollToBottom(): void {
@@ -1077,7 +1126,8 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   private resolvePhoto(photo: string | null | undefined, gender: string | null | undefined): string {
-    const fallback = gender === 'Homme' ? '/img/homme.com.png' : '/img/femme.png';
+    // « Homme », « homme » ou « Masculin », selon le formulaire d'origine.
+    const fallback = /^[hm]/i.test(gender ?? '') ? '/img/homme.com.png' : '/img/femme.png';
     if (!photo) {
       return fallback;
     }
