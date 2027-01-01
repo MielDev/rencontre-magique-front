@@ -2,7 +2,7 @@
   <app-noeud [isLoved]="favorites.isFavorite(profile.id)" />
 
   <a class="photo" [routerLink]="['/dashboard/profile', profile.id]" [attr.aria-label]="'Voir le profil de ' + profile.username">
-    <img [src]="profile.photo_profil || defaultPhoto" alt="" loading="lazy" draggable="false" (error)="useDefaultPhoto($event)">
+    <img [src]="photo" alt="" loading="lazy" draggable="false" (error)="useDefaultPhoto($event)">
   </a>
 
   <button type="button" class="favorite" appHeartBeat [attr.aria-pressed]="favorites.isFavorite(profile.id)"

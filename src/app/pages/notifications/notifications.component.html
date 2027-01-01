@@ -1,43 +1,50 @@
-<main class="discover">
+<main class="page">
   <div class="shell">
-    <header class="top">
-      <div>
-        <h1>Notifications</h1>
-        <p>Vos messages non lus, vos achats et le suivi de vos signalements des 30 derniers jours.</p>
-      </div>
-    </header>
+    <h1>Notifications</h1>
+    <p class="intro">Vos messages non lus, vos achats et le suivi de vos signalements des 30 derniers jours.</p>
 
     @if (hasError) {
-      <div class="empty" role="alert">
-        <h2>Notifications indisponibles</h2>
-        <p>Vos notifications n'ont pas pu être chargées.</p>
-        <button type="button" (click)="load()">Réessayer</button>
-      </div>
-    } @else if (!notifications) {
-      <p class="loading" role="status">Chargement de vos notifications…</p>
-    } @else if (!notifications.length) {
-      <div class="empty">
+      <p role="alert">
+        Vos notifications n'ont pas pu être chargées.
+        <button type="button" class="text-button" (click)="load()">Réessayer</button>
+      </p>
+    } @else if (!days) {
+      <p role="status">Chargement de vos notifications…</p>
+    } @else if (!days.length) {
+      <div class="up-to-date">
         <h2>Vous êtes à jour</h2>
         <p>Vos prochains messages et achats s'afficheront ici.</p>
-        <a class="link-button" routerLink="/dashboard">Découvrir des profils</a>
+        <a class="button" routerLink="/dashboard">Voir les profils</a>
       </div>
     } @else {
-      <ul class="notifications">
-        @for (notification of notifications; track notification.id) {
-          <li>
-            <a [routerLink]="getLink(notification)" [queryParams]="getParams(notification)" [class.unread]="notification.unread">
-              <i class="bi" [class]="getIcon(notification)" aria-hidden="true"></i>
-              <span class="text">
-                {{ getText(notification) }}
-                <time [attr.datetime]="notification.date">{{ notification.date | date: "dd/MM/yyyy 'à' HH:mm" }}</time>
-              </span>
-              @if (notification.unread) {
-                <span class="new">Nouveau</span>
+      <div class="thread">
+        @for (day of days; track day.label) {
+          <section [attr.aria-label]="day.label">
+            <h2>{{ day.label }}</h2>
+            <ul>
+              @for (notification of day.notifications; track notification.id) {
+                <li [class.unread]="notification.unread">
+                  <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.5 1 11.6 1 7a5.6 5.6 0 0 1 11-1.8A5.6 5.6 0 0 1 23 7c0 4.6-4 8.5-11 14Z"/></svg>
+                  <a [routerLink]="getLink(notification)" [queryParams]="getParams(notification)">
+                    @if (getPhoto(notification); as photo) {
+                      <img appPhotoFallback [src]="photo" alt="">
+                    } @else {
+                      <i class="bi" [class]="getIcon(notification)" aria-hidden="true"></i>
+                    }
+                    <span>
+                      @if (notification.unread) {
+                        <span class="visually-hidden">Nouveau : </span>
+                      }
+                      {{ getText(notification) }}
+                    </span>
+                    <time [attr.datetime]="notification.date">{{ notification.date | date: 'HH:mm' }}</time>
+                  </a>
+                </li>
               }
-            </a>
-          </li>
+            </ul>
+          </section>
         }
-      </ul>
+      </div>
     }
   </div>
 </main>

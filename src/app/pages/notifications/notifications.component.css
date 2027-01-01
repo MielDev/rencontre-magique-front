@@ -1,62 +1,220 @@
-.notifications {
-  display: grid;
-  gap: 10px;
+:host {
+  display: block;
+}
+
+.page {
+  background: var(--el-ivoire);
+  color: var(--el-encre);
+  min-height: 90vh;
+  padding: 116px 0 80px;
+}
+
+.shell {
+  margin: 0 auto;
+  max-width: 780px;
+  padding: 0 24px;
+}
+
+h1 {
+  color: var(--el-bordeaux);
+  font-size: clamp(2.5rem, 4.8vw, 3.7rem);
+  font-weight: 600;
+  line-height: 1;
+  margin: 0;
+}
+
+p {
+  color: var(--el-gris);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.intro {
+  font-size: 1.08rem;
+  margin: 14px 0 44px;
+}
+
+/* Le fil descend le long des jours ; chaque notification y a son nœud. */
+.thread {
+  padding-left: 46px;
+  position: relative;
+}
+
+.thread::before {
+  background: #cfa15c;
+  border-radius: 2px;
+  bottom: 30px;
+  content: '';
+  left: 14px;
+  position: absolute;
+  top: 6px;
+  width: 2.5px;
+}
+
+/* Le style général des sections ajoute un fond et des marges. */
+section {
+  background: none;
+  overflow: visible;
+  padding: 0 0 34px;
+}
+
+h2 {
+  color: var(--el-bordeaux);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+ul {
   list-style: none;
-  margin: 32px 0 0;
-  max-width: 760px;
+  margin: 0;
   padding: 0;
 }
 
-.notifications a {
+li {
+  border-top: 1px solid var(--el-bord);
+  position: relative;
+}
+
+li:last-child {
+  border-bottom: 1px solid var(--el-bord);
+}
+
+li > svg {
+  fill: #cfa15c;
+  left: -44px;
+  overflow: visible;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  scale: 0.5;
+  width: 26px;
+}
+
+li.unread > svg {
+  fill: #a22c46;
+  scale: 1;
+}
+
+li a {
   align-items: center;
-  background: #ffffff;
-  border: 1px solid var(--el-bord);
-  border-radius: 8px;
-  color: var(--el-encre);
+  color: inherit;
   display: grid;
-  gap: 14px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  padding: 14px 16px;
+  gap: 18px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  min-height: 84px;
+  padding: 12px 14px 12px 8px;
   text-decoration: none;
 }
 
-.notifications a:hover {
-  border-color: var(--el-champagne);
+li a:hover {
+  background: rgba(255, 255, 255, 0.7);
 }
 
-.notifications i {
-  align-items: center;
-  background: var(--el-ivoire);
-  border-radius: 8px;
-  color: var(--el-bordeaux);
-  display: inline-flex;
-  font-size: 1.2rem;
-  height: 44px;
-  justify-content: center;
-  width: 44px;
+li.unread a {
+  font-weight: 700;
 }
 
-.text {
+li img {
+  background: #ecd3d3;
+  border: 3px solid #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px rgba(72, 28, 43, 0.2);
+  height: 58px;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: rotate 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  width: 52px;
+}
+
+li a:hover img {
+  rotate: -4deg;
+}
+
+li i {
+  color: var(--el-prune);
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+li a > span {
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.unread .text {
-  font-weight: 700;
-}
-
-.text time {
+time {
   color: var(--el-gris);
-  display: block;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 400;
-  margin-top: 3px;
 }
 
-.new {
-  background: var(--el-bordeaux);
+.up-to-date p {
+  margin: 0 0 26px;
+}
+
+.button {
+  align-items: center;
+  background: var(--el-champagne);
   border-radius: 8px;
-  color: #ffffff;
-  font-size: 0.78rem;
+  color: var(--el-bordeaux);
+  display: inline-flex;
   font-weight: 700;
-  padding: 4px 9px;
+  min-height: 52px;
+  padding: 0 26px;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
+}
+
+.text-button {
+  background: none;
+  border: 0;
+  color: var(--el-prune);
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 96px 0 56px;
+  }
+
+  .shell {
+    padding: 0 16px;
+  }
+
+  .intro {
+    margin-bottom: 30px;
+  }
+
+  .thread {
+    padding-left: 32px;
+  }
+
+  .thread::before {
+    left: 9px;
+  }
+
+  li > svg {
+    left: -35px;
+  }
+
+  li a {
+    gap: 12px;
+    padding-right: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  li img {
+    transition: none;
+  }
 }

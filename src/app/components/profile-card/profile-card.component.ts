@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeartBeatDirective } from '../../directives/heart-beat.directive';
 import { FavoriteService } from '../../services/favorite.service';
+import { getDefaultPhoto, getProfilePhoto } from '../../profile-photo';
 import { NoeudComponent } from '../noeud/noeud.component';
 
 export interface ProfileCardData {
@@ -32,16 +33,16 @@ export class ProfileCardComponent {
     return [place, this.profile.profession].filter(Boolean).join(' · ');
   }
 
-  get defaultPhoto(): string {
-    // Selon le formulaire d'origine : « Homme », « homme » ou « Masculin ».
-    return /^[hm]/i.test(this.profile.sexe ?? '') ? '/img/homme.com.png' : '/img/femme.png';
+  get photo(): string {
+    return getProfilePhoto(this.profile);
   }
 
   /** Remplace une photo introuvable par l'image neutre. */
   useDefaultPhoto(event: Event): void {
     const image = event.target as HTMLImageElement;
-    if (!image.src.endsWith(this.defaultPhoto)) {
-      image.src = this.defaultPhoto;
+    const neutral = getDefaultPhoto(this.profile.sexe);
+    if (!image.src.endsWith(neutral)) {
+      image.src = neutral;
     }
   }
 }

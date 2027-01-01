@@ -1,137 +1,108 @@
-<main class="safety-page">
-  <section class="safety-hero">
-    <div>
-      <span class="eyebrow">Centre de sécurité</span>
-      <h1>Signaler et se protéger</h1>
-      <p>
-        Signalez rapidement un comportement suspect, gardez les bons réflexes, et laissez la modération prendre le relais.
-      </p>
-    </div>
-    <a class="hero-action" routerLink="/dashboard/chat">
-      <i class="bi bi-chat-dots"></i>
-      Messages
-    </a>
-  </section>
+<main class="page">
+  <div class="shell">
+    <h1>Sécurité</h1>
+    <p class="intro">Signalez un comportement qui vous gêne. La modération étudie chaque message, et vous suivez son avancement ici.</p>
 
-  <section class="safety-grid">
-    <article class="report-panel">
-      <div class="panel-heading">
-        <span class="icon-mark"><i class="bi bi-shield-exclamation"></i></span>
-        <div>
-          <h2>Faire un signalement</h2>
-          <p *ngIf="reportForm.reportedProfileId || reportForm.conversationId; else noTarget">
-            Le signalement est relié au profil ou à la conversation ouverte.
-          </p>
-          <ng-template #noTarget>
-            <p>Depuis un profil ou une conversation, le formulaire sera prérempli automatiquement.</p>
-          </ng-template>
+    <div class="columns">
+      <section aria-labelledby="report-title">
+        <h2 id="report-title">Faire un signalement</h2>
+
+        <div class="sent" *ngIf="sentTo; else reportFormTemplate" #sentPanel tabindex="-1" role="status">
+          <h3>Signalement envoyé</h3>
+          <p>La modération peut maintenant étudier la situation. Vous suivrez son avancement plus bas et dans vos notifications.</p>
+          <div>
+            <button type="button" class="button" *ngIf="!isBlocked(sentTo.profileId)" (click)="block(sentTo)">Bloquer {{ sentTo.name }}</button>
+            <button type="button" class="text-button" (click)="startAgain()">Faire un autre signalement</button>
+          </div>
         </div>
-      </div>
 
-      <form class="report-form" (ngSubmit)="submitReport()">
-        <label>
-          <span>Motif</span>
-          <select [(ngModel)]="reportForm.reason" name="reason">
-            <option *ngFor="let reason of reasons" [value]="reason.value">{{ reason.label }}</option>
-          </select>
-        </label>
+        <ng-template #reportFormTemplate>
+          <form (ngSubmit)="submitReport()" novalidate>
+            <div class="target" *ngIf="target; else chooseTarget">
+              <img appPhotoFallback [src]="target.photo" alt="">
+              <p>Vous signalez <strong>{{ target.name }}</strong></p>
+              <button type="button" class="text-button" *ngIf="people.length" (click)="target = null">Changer</button>
+            </div>
 
-        <label>
-          <span>Détails utiles</span>
-          <textarea
-            [(ngModel)]="reportForm.details"
-            name="details"
-            rows="6"
-            maxlength="2500"
-            placeholder="Expliquez ce qui s'est passé, sans partager d'information bancaire ou de mot de passe."
-          ></textarea>
-        </label>
+            <ng-template #chooseTarget>
+              <div class="field" *ngIf="people.length; else nobody">
+                <label for="report-target">Qui voulez-vous signaler ?</label>
+                <select id="report-target" name="target" [ngModel]="''" (ngModelChange)="chooseTargetById($event)">
+                  <option value="">Choisir parmi vos conversations</option>
+                  <option *ngFor="let person of people" [value]="person.profileId">{{ person.name }}</option>
+                </select>
+              </div>
+              <ng-template #nobody>
+                <p class="hint" *ngIf="!isLoading">Ouvrez le profil ou la conversation concernée, puis touchez « Signaler ».</p>
+              </ng-template>
+            </ng-template>
 
-        <button type="submit" class="submit-button" [disabled]="isSubmitting">
-          <i class="bi bi-send"></i>
-          {{ isSubmitting ? 'Envoi...' : 'Envoyer le signalement' }}
-        </button>
-      </form>
-    </article>
+            <div class="field">
+              <label for="report-reason">Motif</label>
+              <select id="report-reason" name="reason" [(ngModel)]="reason">
+                <option *ngFor="let item of reasons" [value]="item.value">{{ item.label }}</option>
+              </select>
+            </div>
 
-    <aside class="tips-panel">
-      <h2>Règles simples</h2>
-      <ul>
-        <li>
-          <i class="bi bi-credit-card-2-front"></i>
-          Ne partagez jamais vos informations bancaires ou un code de vérification.
-        </li>
-        <li>
-          <i class="bi bi-chat-heart"></i>
-          Gardez les premiers échanges dans la messagerie de la plateforme.
-        </li>
-        <li>
-          <i class="bi bi-exclamation-triangle"></i>
-          Une demande d'argent ou une urgence soudaine doit être signalée.
-        </li>
-        <li>
-          <i class="bi bi-person-lock"></i>
-          Refusez toute pression pour quitter le site trop rapidement.
+            <div class="field">
+              <label for="report-details">Que s'est-il passé ?</label>
+              <textarea id="report-details" name="details" rows="6" maxlength="2500" [(ngModel)]="details" aria-describedby="report-hint"></textarea>
+              <p class="hint" id="report-hint">N'indiquez jamais d'information bancaire ni de mot de passe.</p>
+            </div>
+
+            <p class="error" role="alert" *ngIf="failure">{{ failure }}</p>
+            <button type="submit" class="button" [disabled]="isSubmitting">{{ isSubmitting ? 'Envoi…' : 'Envoyer le signalement' }}</button>
+          </form>
+        </ng-template>
+      </section>
+
+      <aside aria-labelledby="tips-title">
+        <h2 id="tips-title">Règles simples</h2>
+        <ul class="tips">
+          <li>Ne partagez jamais vos informations bancaires ou un code de vérification.</li>
+          <li>Gardez les premiers échanges dans la messagerie de la plateforme.</li>
+          <li>Une demande d'argent ou une urgence soudaine doit être signalée.</li>
+          <li>Refusez toute pression pour quitter le site trop rapidement.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="block" aria-labelledby="reports-title">
+      <h2 id="reports-title">Mes signalements</h2>
+      <p *ngIf="reportsError" role="alert">
+        Vos signalements n'ont pas pu être chargés.
+        <button type="button" class="text-button" (click)="loadReports()">Réessayer</button>
+      </p>
+      <p *ngIf="!isLoading && !reportsError && !reports.length">Vous n'avez fait aucun signalement.</p>
+
+      <ul class="reports">
+        <li *ngFor="let report of reports">
+          <div>
+            <h3>{{ getReasonLabel(report.reason) }}<ng-container *ngIf="report.reportedProfile?.username">, {{ report.reportedProfile.username }}</ng-container></h3>
+            <p class="details">{{ report.details }}</p>
+            <p class="date">Envoyé le {{ report.createdAt | date: "d MMMM y 'à' HH:mm" : undefined : 'fr' }}</p>
+          </div>
+          <ol class="progress" [attr.aria-label]="'Avancement : ' + getSteps(report.status)[getStep(report.status)]">
+            <li *ngFor="let step of getSteps(report.status); let i = index" [class.reached]="i <= getStep(report.status)" aria-hidden="true">{{ step }}</li>
+          </ol>
         </li>
       </ul>
-    </aside>
-  </section>
+    </section>
 
-  <section class="reports-history">
-    <div class="section-title">
-      <span class="eyebrow">Suivi</span>
-      <h2>Mes signalements</h2>
-    </div>
-
-    <div class="report-list" *ngIf="myReports.length > 0; else emptyReports">
-      <article class="report-card" *ngFor="let report of myReports">
-        <span class="status-chip" [class.resolved]="report.status === 'resolved'">
-          {{ getStatusLabel(report.status) }}
-        </span>
-        <strong>{{ getReasonLabel(report.reason) }}</strong>
-        <p>{{ report.details }}</p>
-        <small>
-          {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-          <span *ngIf="report.reportedProfile?.username">- {{ report.reportedProfile.username }}</span>
-        </small>
-      </article>
-    </div>
-
-    <ng-template #emptyReports>
-      <div class="empty-reports">
-        <i class="bi bi-shield-check"></i>
-        <strong>Aucun signalement pour le moment</strong>
-        <span>C'est parfait. Cette page reste disponible si une situation vous met mal à l'aise.</span>
-      </div>
-    </ng-template>
-  </section>
-
-  <section class="reports-history">
-    <div class="section-title">
-      <span class="eyebrow">Blocage</span>
-      <h2>Profils bloqués</h2>
-    </div>
-
-    <ul class="blocked-list" *ngIf="blockedProfiles.length > 0; else noBlocked">
-      <li *ngFor="let item of blockedProfiles">
-        <img appPhotoFallback [src]="item.profile.photo_profil || '/icons/icon-192.png'" alt="">
-        <span>
-          <strong>{{ item.profile.username || 'Profil EasyLova' }}</strong>
-          <small>Bloqué le {{ item.blockedAt | date: 'dd/MM/yyyy' }}</small>
-        </span>
-        <button type="button" (click)="unblock(item.profile.id)"
-          [attr.aria-label]="'Débloquer ' + (item.profile.username || 'ce profil')">Débloquer</button>
-      </li>
-    </ul>
-
-    <ng-template #noBlocked>
-      <p class="no-blocked">Aucun profil bloqué. Vous pouvez bloquer un profil depuis sa fiche ou depuis la messagerie.</p>
-    </ng-template>
-  </section>
-
-  <app-heart-loader
-    [isLoading]="isLoading"
-    [darkMode]="isDarkMode"
-    loadingText="Veuillez patienter..."
-  ></app-heart-loader>
+    <section class="block" aria-labelledby="blocked-title">
+      <h2 id="blocked-title">Profils bloqués</h2>
+      <p *ngIf="!blockedProfiles.length">Aucun profil bloqué. Vous pouvez bloquer un profil depuis sa page ou depuis la messagerie.</p>
+      <ul class="blocked">
+        <li *ngFor="let item of blockedProfiles">
+          <img appPhotoFallback [src]="getPhoto(item.profile)" alt="">
+          <p>
+            <strong>{{ item.profile.username || 'Profil EasyLova' }}</strong>
+            Bloqué le {{ item.blockedAt | date: 'd MMMM y' : undefined : 'fr' }}
+          </p>
+          <button type="button" class="text-button" (click)="unblock(item.profile.id)"
+            [attr.aria-label]="'Débloquer ' + (item.profile.username || 'ce profil')">Débloquer</button>
+        </li>
+      </ul>
+    </section>
+  </div>
 </main>

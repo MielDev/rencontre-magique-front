@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 import { PhotoManagerComponent } from '../../components/photo-manager/photo-manager.component';
 import { Client } from '../../interfaces/client';
 import { getInterestLabels, INTERESTS, toggleInterest } from '../../interests';
+import { getProfilePhoto } from '../../profile-photo';
 import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
 import { traceStrand } from '../acces/coeur';
@@ -62,8 +63,7 @@ export class ProfileClientComponent implements OnInit {
 
   // ── Affichage ────────────────────────────────────────────
   get photo(): string {
-    // « Homme », « homme » ou « Masculin », selon le formulaire d'origine.
-    return this.client?.photo_profil || (/^[hm]/i.test(this.client?.sexe ?? '') ? '/img/homme.com.png' : '/img/femme.png');
+    return getProfilePhoto(this.client);
   }
 
   get summary(): string {

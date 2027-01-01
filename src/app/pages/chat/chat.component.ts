@@ -6,7 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription, take } from 'rxjs';
 import Swal from 'sweetalert2';
 
-import { environment } from '../../environments/environment';
+import { getProfilePhoto } from '../../profile-photo';
 import { MessageService } from '../../services/messages.service';
 import { ConversationService } from '../../services/conversations.service';
 import { AuthService } from '../../services/auth.service';
@@ -703,8 +703,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   getConversationPhoto(chat: ChatConversation | null): string {
-    const profile = chat?.ProfilFictif || chat?.otherParty || {};
-    return this.resolvePhoto(profile.photo_profil, profile.sexe || profile.genre);
+    return getProfilePhoto(chat?.ProfilFictif || chat?.otherParty);
   }
 
   getLastMessagePreview(chat: ChatConversation): string {
@@ -1123,20 +1122,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     const lastMessage = this.getLastMessage(chat);
     const createdAt = typeof lastMessage === 'string' ? null : lastMessage?.createdAt;
     return createdAt ? new Date(createdAt) : new Date(chat.id || 0);
-  }
-
-  private resolvePhoto(photo: string | null | undefined, gender: string | null | undefined): string {
-    // « Homme », « homme » ou « Masculin », selon le formulaire d'origine.
-    const fallback = /^[hm]/i.test(gender ?? '') ? '/img/homme.com.png' : '/img/femme.png';
-    if (!photo) {
-      return fallback;
-    }
-
-    if (/^(https?:|data:|blob:|\/)/i.test(photo)) {
-      return photo;
-    }
-
-    return `${environment.urlDocBackend}/${photo.replace(/\\/g, '/')}`;
   }
 
   private playNotification(): void {

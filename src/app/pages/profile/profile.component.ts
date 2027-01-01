@@ -13,7 +13,7 @@ import { getInterestLabels } from '../../interests';
 import { ProfileBlockService } from '../../services/profile-block.service';
 import { GuirlandeComponent } from '../../components/guirlande/guirlande.component';
 import { NoeudComponent } from '../../components/noeud/noeud.component';
-import { environment } from '../../environments/environment';
+import { getDefaultPhoto, resolvePhoto } from '../../profile-photo';
 
 interface ProfileFact {
   label: string;
@@ -139,8 +139,8 @@ export class ProfileComponent implements OnInit {
     const sources = ['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4']
       .map(key => this.cleanText(profile?.[key]))
       .filter(Boolean)
-      .map(photo => this.resolvePhoto(photo));
-    const unique = sources.length ? [...new Set(sources)] : [this.getFallbackPhoto(profile)];
+      .map(photo => resolvePhoto(photo));
+    const unique = sources.length ? [...new Set(sources)] : [getDefaultPhoto(profile?.sexe)];
     return unique.map((src, i) => ({ src, alt: `${this.name}, photo ${i + 1}` }));
   }
 
@@ -211,15 +211,6 @@ export class ProfileComponent implements OnInit {
       next: blocked => this.isBlocked = blocked.some(item => item.profile.id === id),
       error: error => console.error('Erreur lors de la lecture des blocages:', error)
     });
-  }
-
-  private resolvePhoto(photo: string): string {
-    return /^(https?:|data:|blob:|\/)/i.test(photo) ? photo : `${environment.urlDocBackend}/${photo.replace(/\\/g, '/')}`;
-  }
-
-  private getFallbackPhoto(profile: any): string {
-    // « Homme », « homme » ou « Masculin », selon le formulaire d'origine.
-    return /^[hm]/i.test(this.cleanText(profile?.sexe)) ? '/img/homme.com.png' : '/img/femme.png';
   }
 
   private formatValue(value: unknown, suffix = ''): string {
