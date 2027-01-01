@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FilPageComponent } from '../../components/fil-page/fil-page.component';
+import { RevealDirective } from '../../directives/reveal.directive';
 
 interface FaqItem {
   question: string;
@@ -11,12 +13,11 @@ interface FaqGroup {
   title: string;
   items: FaqItem[];
 }
-import { RevealDirective } from '../../directives/reveal.directive';
 
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [RouterLink, RevealDirective],
+  imports: [RouterLink, FilPageComponent, RevealDirective],
   templateUrl: './faq.component.html',
   styleUrls: ['./public-pages.css', './faq.component.css'],
 })

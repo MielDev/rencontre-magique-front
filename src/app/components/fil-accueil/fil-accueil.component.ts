@@ -4,18 +4,9 @@ import { Subscription } from 'rxjs';
 import { HeartBox, Point, placeHeart, traceStrand } from '../../pages/acces/coeur';
 import { Rope } from '../../pages/acces/corde';
 import { FilEvent, FilService } from '../../pages/acces/fil.service';
-
-/** Endroit où passe le fil. « at » : position de défilement à laquelle il y arrive. */
-interface Stop extends Point {
-  at: number;
-  isFlat?: boolean;
-  /** Rayon de la boucle faite autour d'un numéro. */
-  ring?: number;
-}
+import { getReadLength, Mark, Stop, traceStops } from '../../pages/acces/parcours';
 
 const COMPACT = '(max-width: 860px)';
-/** Le fil avance jusqu'à cette hauteur de l'écran. */
-const READING_LINE = 0.7;
 const HERO_MS = 1900;
 const REFUSED_MS = 900;
 const COMPLETE_MS = 950;
@@ -60,8 +51,7 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
   private startTime = 0;
   private hasReducedMotion = false;
   private isCompact = false;
-  /** Pour chaque arrêt : le défilement auquel il est atteint, et la longueur de fil qui y mène. */
-  private marks: { at: number; length: number }[] = [];
+  private marks: Mark[] = [];
   private drawn = 0;
   private formGoal = 0;
   private formDrawn = 0;
@@ -176,7 +166,7 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     this.guide.nativeElement.setAttribute('d', right + left);
     this.light.nativeElement.setAttribute('d', right + left);
 
-    this.trace(this.getStops(button, form));
+    this.marks = traceStops(this.thread.nativeElement, this.getStops(button, form));
     this.wake();
   };
 
@@ -235,46 +225,6 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     return stops;
   }
 
-  /** Relie les arrêts en courbes douces, et note la longueur de fil à chacun. */
-  private trace(stops: Stop[]): void {
-    const line = this.thread.nativeElement;
-    const isLast = (i: number) => i === stops.length - 1;
-    let path = `M${stops[0].x} ${stops[0].y}`;
-    this.marks = [{ at: stops[0].at, length: 0 }];
-
-    stops.slice(1).forEach((stop, i) => {
-      const from = stops[i];
-      const dx = stop.x - from.x;
-      const dy = stop.y - from.y;
-      const leave = from.isFlat ? { x: from.x + dx * 0.5, y: from.y } : { x: from.x, y: from.y + dy * 0.5 };
-      // Le dernier arrêt remonte dans le cœur : on y arrive par en dessous.
-      const reach = isLast(i + 1) ? { x: stop.x - 60, y: stop.y + 70 }
-        : stop.isFlat ? { x: stop.x - Math.abs(dx) * 0.5, y: stop.y } : { x: stop.x, y: stop.y - dy * 0.5 };
-      path += `C${leave.x} ${leave.y} ${reach.x} ${reach.y} ${stop.x} ${stop.y}`;
-      if (stop.ring) {
-        const far = stop.isFlat ? { x: stop.x, y: stop.y - stop.ring * 2 } : { x: stop.x + stop.ring * 2, y: stop.y };
-        const arc = `A${stop.ring} ${stop.ring} 0 0 0`;
-        path += `${arc} ${far.x} ${far.y}${arc} ${stop.x} ${stop.y}`;
-      }
-      line.setAttribute('d', path);
-      this.marks.push({ at: stop.at, length: line.getTotalLength() });
-    });
-  }
-
-  private getGoal(): number {
-    const reading = this.hasReducedMotion ? Infinity : window.innerHeight * READING_LINE - this.host.getBoundingClientRect().top;
-    const next = this.marks.findIndex(mark => mark.at > reading);
-    if (next === -1) {
-      return this.marks[this.marks.length - 1].length;
-    }
-    if (next === 0) {
-      return 0;
-    }
-    const from = this.marks[next - 1];
-    const to = this.marks[next];
-    return from.length + ((to.length - from.length) * (reading - from.at)) / (to.at - from.at);
-  }
-
   // ── Mouvement ────────────────────────────────────────────
   private readonly followPointer = ({ clientX, clientY }: PointerEvent): void => {
     const { left, top } = this.host.getBoundingClientRect();
@@ -299,7 +249,7 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     this.lastTime = time;
 
     const opening = this.hasReducedMotion ? 1 : Math.min(1, Math.max(0, (time - this.startTime) / HERO_MS));
-    const goal = this.getGoal();
+    const goal = this.hasReducedMotion ? this.marks[this.marks.length - 1].length : getReadLength(this.marks, this.host);
     let energy = this.hasReducedMotion ? this.settle(goal) : this.move(goal, opening, elapsed);
 
     this.show(this.heroStrand, 1 - (1 - opening) ** 3);

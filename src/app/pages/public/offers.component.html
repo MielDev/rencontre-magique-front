@@ -1,7 +1,8 @@
 <main class="public-page">
-  <header class="page-hero">
+  <app-fil-page />
+
+  <header class="page-hero" data-fil="titre">
     <div class="shell">
-      <span class="eyebrow">Nos offres</span>
       <h1>Des jetons, sans abonnement</h1>
       <p>Vous achetez un pack une seule fois. Rien n'est renouvelé automatiquement.</p>
     </div>
@@ -9,7 +10,7 @@
 
   <section class="block">
     <div class="shell">
-      <h2 appReveal>Choisissez votre pack</h2>
+      <h2 appReveal data-fil="bord">Choisissez votre pack</h2>
       <p class="lead">
         @if (messageCost) {
           Envoyer un message coûte <strong>{{ messageCost }} jetons</strong>. Lire vos messages est gratuit.
@@ -26,18 +27,20 @@
       } @else if (!packs) {
         <p role="status">Chargement des packs…</p>
       }
-      <ul class="cards packs">
+      @if (messageCost && packs?.length) {
+        <app-perles [added]="shown ? messagesFor(shown) : 0" [largest]="largestPack" />
+      }
+      <ul class="packs">
         @for (pack of packs; track pack.id) {
-          <li appReveal class="card-item pack" [class.featured]="pack.featured">
-            <h3>{{ pack.name }}</h3>
-            <p class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</p>
-            <p class="coins">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</p>
-            @if (messagesFor(pack); as count) {
-              <p class="messages">soit {{ count }} messages</p>
-            }
-            <button type="button" class="button" [class.outline]="!pack.featured" (click)="choose(pack)"
-              [attr.aria-label]="'Choisir ' + pack.name">
-              Choisir ce pack
+          <li>
+            <button type="button" class="pack" [class.shown]="shown === pack" (click)="choose(pack)"
+              (pointerenter)="shown = pack" (focus)="shown = pack" [attr.aria-label]="'Choisir ' + pack.name + describe(pack)">
+              <span>
+                <span class="amount">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</span>
+                <small>{{ pack.name }}@if (messagesFor(pack); as count) {, soit {{ count }} messages}</small>
+              </span>
+              <span class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</span>
+              <span class="button">Choisir ce pack</span>
             </button>
           </li>
         }
@@ -51,22 +54,34 @@
     </div>
   </section>
 
-  <section class="block light">
+  <section class="block rose">
     <div class="shell">
-      <h2 appReveal>Avant de payer</h2>
-      <ul class="cards two">
-        <li appReveal class="card-item">
+      <h2 appReveal data-fil="bord">Avant de payer</h2>
+      <ul class="columns two">
+        <li appReveal>
           <h3>Paiement</h3>
           <p>Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire. Les jetons sont ajoutés à votre solde une fois le paiement confirmé.</p>
         </li>
-        <li appReveal class="card-item">
+        <li appReveal>
           <h3>Remboursement</h3>
           <p>
             Les achats de jetons sont en principe définitifs, et les demandes sont étudiées au cas par cas.
-            Les règles complètes figurent dans les <a class="inline-link" routerLink="/terms">conditions générales</a>.
+            Les règles complètes figurent dans les <a class="text-link" routerLink="/terms">conditions générales</a>.
           </p>
         </li>
       </ul>
+
+      <div class="ending">
+        <div class="heart" data-fil="coeur" aria-hidden="true"></div>
+        <div class="actions">
+          @if (isLoggedIn) {
+            <a class="button" routerLink="/dashboard">Aller à mon espace</a>
+          } @else {
+            <a class="button" routerLink="/inscription">Créer mon profil</a>
+          }
+          <a class="button outline" routerLink="/faq">Lire la FAQ</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>

@@ -1,7 +1,8 @@
 <main class="public-page">
-  <header class="page-hero">
+  <app-fil-page />
+
+  <header class="page-hero" data-fil="titre">
     <div class="shell">
-      <span class="eyebrow">Contact</span>
       <h1>Écrivez à la bonne adresse</h1>
       <p>Choisissez le sujet qui correspond à votre demande. Votre messagerie s'ouvrira avec l'adresse déjà remplie.</p>
     </div>
@@ -9,23 +10,26 @@
 
   <section class="block">
     <div class="shell">
-      <ul class="cards two">
+      <ul class="columns two" data-fil="milieu">
         @for (topic of topics; track topic.email) {
-          <li appReveal class="card-item">
+          <li appReveal>
             <i class="bi {{ topic.icon }}" aria-hidden="true"></i>
             <h2>{{ topic.title }}</h2>
             <p>{{ topic.text }}</p>
             @if (settings.settings(); as site) {
-              <a class="text-link" [href]="settings.mailLink(topic.email, topic.subject)">{{ site[topic.email] }}</a>
+              <a class="address" [href]="settings.mailLink(topic.email, topic.subject)">{{ site[topic.email] }}</a>
             }
           </li>
         }
       </ul>
 
-      <p class="lead after">
+      <div class="ending">
+        <div class="heart" data-fil="coeur" aria-hidden="true"></div>
+        <p>
         N'envoyez jamais votre mot de passe ni vos informations bancaires par e-mail.
         La réponse est peut-être déjà dans la <a class="text-link" routerLink="/faq">FAQ</a>.
-      </p>
+        </p>
+      </div>
     </div>
   </section>
 </main>

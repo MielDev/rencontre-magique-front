@@ -1,7 +1,8 @@
 <main class="public-page">
-  <header class="page-hero">
+  <app-fil-page />
+
+  <header class="page-hero" data-fil="titre">
     <div class="shell">
-      <span class="eyebrow">À propos</span>
       <h1>Un espace d'échange calme et facile à utiliser</h1>
       <p>EasyLova est un service de conversation en ligne réservé aux adultes, accessible sur ordinateur et sur mobile.</p>
     </div>
@@ -20,34 +21,42 @@
           et vous avancez à votre rythme.
         </p>
       </div>
-      <img appReveal src="img/about01-optimized.jpg" alt="Silhouettes d'un couple au coucher du soleil" loading="lazy">
+      <div>
+        <figure class="print" data-fil="photo">
+          <app-noeud />
+          <img src="img/about01-optimized.jpg" alt="Silhouettes d'un couple au coucher du soleil" loading="lazy">
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section class="block light">
+  <section class="block rose">
     <div class="shell">
-      <h2 appReveal>Nos règles</h2>
-      <ul class="cards">
-        <li appReveal class="card-item">
+      <h2 appReveal data-fil="bord">Nos règles</h2>
+      <ul class="columns">
+        <li appReveal>
           <h3>Réservé aux adultes</h3>
           <p>L'inscription est refusée en dessous de 18 ans.</p>
         </li>
-        <li appReveal class="card-item">
+        <li appReveal>
           <h3>Respect obligatoire</h3>
           <p>Le harcèlement, les menaces et les demandes d'argent peuvent être signalés à la modération.</p>
         </li>
-        <li appReveal class="card-item">
+        <li appReveal>
           <h3>Données protégées</h3>
           <p>
             Vos droits et l'usage de vos données sont décrits dans la
-            <a class="inline-link" routerLink="/privacy-policy">politique de confidentialité</a>.
+            <a class="text-link" routerLink="/privacy-policy">politique de confidentialité</a>.
           </p>
         </li>
       </ul>
 
-      <div class="actions" appReveal>
-        <a class="button" routerLink="/comment-ca-marche">Voir comment ça marche</a>
-        <a class="button outline" routerLink="/contact">Nous contacter</a>
+      <div class="ending">
+        <div class="heart" data-fil="coeur" aria-hidden="true"></div>
+        <div class="actions" appReveal>
+          <a class="button" routerLink="/comment-ca-marche">Voir comment ça marche</a>
+          <a class="button outline" routerLink="/contact">Nous contacter</a>
+        </div>
       </div>
     </div>
   </section>

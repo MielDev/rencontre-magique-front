@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FilPageComponent } from '../../components/fil-page/fil-page.component';
 import { ContactEmail, SettingsService } from '../../services/settings.service';
 import { RevealDirective } from '../../directives/reveal.directive';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [RouterLink, RevealDirective],
+  imports: [RouterLink, FilPageComponent, RevealDirective],
   templateUrl: './contact.component.html',
   styleUrls: ['./public-pages.css', './contact.component.css'],
 })

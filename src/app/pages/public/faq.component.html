@@ -1,17 +1,19 @@
 <main class="public-page">
-  <header class="page-hero">
+  <app-fil-page />
+
+  <header class="page-hero" data-fil="titre">
     <div class="shell">
-      <span class="eyebrow">FAQ</span>
       <h1>Questions fréquentes</h1>
       <p>Compte, jetons, paiement et sécurité.</p>
     </div>
   </header>
 
   <section class="block">
-    <div class="shell narrow">
+    <div class="shell">
       @for (group of groups; track group.title) {
-        <div class="group" appReveal>
-          <h2>{{ group.title }}</h2>
+        <div class="group" data-fil="bord">
+          <h2 appReveal>{{ group.title }}</h2>
+          <div appReveal>
           @for (item of group.items; track item.question) {
             <details>
               <summary>
@@ -26,13 +28,17 @@
               </div>
             </details>
           }
+          </div>
         </div>
       }
 
-      <p class="more">
+      <div class="ending">
+        <div class="heart" data-fil="coeur" aria-hidden="true"></div>
+        <p>
         Vous n'avez pas trouvé votre réponse ?
         <a class="text-link" routerLink="/contact">Écrivez-nous</a>
-      </p>
+        </p>
+      </div>
     </div>
   </section>
 </main>

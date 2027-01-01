@@ -1,45 +1,60 @@
+/* Les étapes alternent de part et d'autre de la page, et le fil va de l'une à l'autre. */
 .journey {
-  counter-reset: etape;
+  display: grid;
+  gap: 74px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .journey li {
-  border-left: 1px solid var(--el-champagne);
-  counter-increment: etape;
-  margin-left: 22px;
-  padding: 0 0 38px 44px;
-  position: relative;
-}
-
-.journey li:last-child {
-  border-left-color: transparent;
-  padding-bottom: 0;
-}
-
-.journey li::before {
   align-items: center;
-  background: var(--el-bordeaux);
-  border-radius: 50%;
-  color: var(--el-perle);
-  content: counter(etape);
-  display: flex;
-  font-weight: 700;
-  height: 44px;
-  justify-content: center;
-  left: -22px;
-  position: absolute;
-  top: 0;
-  width: 44px;
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 128px minmax(0, 480px);
 }
 
-.journey h2 {
-  font-size: 1.7rem;
-  margin-bottom: 8px;
-  padding-top: 6px;
+.journey li:nth-child(even) {
+  justify-content: end;
 }
 
-.journey .text-link {
-  white-space: nowrap;
+/* Le fil fait une boucle autour de chaque numéro. */
+.number {
+  color: var(--el-bordeaux);
+  display: grid;
+  font-family: var(--el-titre);
+  font-size: 4.2rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  height: 128px;
+  line-height: 1;
+  place-items: center;
+  width: 128px;
+}
+
+.journey p {
+  margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .journey {
+    gap: 48px;
+  }
+
+  .journey li,
+  .journey li:nth-child(even) {
+    align-items: start;
+    gap: 20px;
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .number {
+    font-size: 2.3rem;
+    height: 64px;
+    width: 64px;
+  }
+
+  .journey h2 {
+    padding-top: 12px;
+  }
 }

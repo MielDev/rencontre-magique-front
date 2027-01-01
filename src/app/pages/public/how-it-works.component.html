@@ -1,71 +1,84 @@
 <main class="public-page">
-  <header class="page-hero">
+  <app-fil-page />
+
+  <header class="page-hero" data-fil="titre">
     <div class="shell">
-      <span class="eyebrow">Comment ça marche</span>
       <h1>De l'inscription au premier message</h1>
       <p>Créer un compte est gratuit. Vous payez seulement si vous achetez des jetons pour envoyer des messages.</p>
     </div>
   </header>
 
   <section class="block">
-    <div class="shell narrow">
+    <div class="shell">
       <ol class="journey">
         <li appReveal>
+          <span class="number" data-fil="anneau" aria-hidden="true">1</span>
+          <div>
           <h2>Créez votre compte</h2>
           <p>
             Indiquez un pseudo, une adresse e-mail, votre âge et ce que vous recherchez.
             L'inscription est réservée aux personnes de 18 ans et plus.
           </p>
+          </div>
         </li>
         <li appReveal>
+          <span class="number" data-fil="anneau" aria-hidden="true">2</span>
+          <div>
           <h2>Complétez votre profil</h2>
           <p>Ajoutez une photo et quelques informations depuis votre espace. Vous pouvez les modifier quand vous voulez.</p>
+          </div>
         </li>
         <li appReveal>
+          <span class="number" data-fil="anneau" aria-hidden="true">3</span>
+          <div>
           <h2>Parcourez les profils</h2>
           <p>Filtrez par ville ou pays, par genre et par âge, puis ouvrez un profil pour en savoir plus.</p>
+          </div>
         </li>
         <li appReveal>
+          <span class="number" data-fil="anneau" aria-hidden="true">4</span>
+          <div>
           <h2>Envoyez un message</h2>
           <p>
             Chaque message envoyé utilise des jetons. Votre solde reste affiché dans votre espace,
             et lire vos messages ne coûte rien.
             <a class="text-link" routerLink="/offres">Voir les tarifs</a>
           </p>
+          </div>
         </li>
       </ol>
-
-      <div class="actions" appReveal>
-        @if (isLoggedIn) {
-          <a class="button" routerLink="/dashboard">Aller à mon espace</a>
-        } @else {
-          <a class="button" routerLink="/inscription">Créer mon profil</a>
-        }
-        <a class="button outline" routerLink="/faq">Lire la FAQ</a>
-      </div>
     </div>
   </section>
 
-  <section class="block light">
+  <section class="block rose">
     <div class="shell">
-      <h2 appReveal>Quelques réflexes utiles</h2>
-      <ul class="cards">
-        <li appReveal class="card-item">
-          <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+      <h2 appReveal data-fil="bord">Quelques réflexes utiles</h2>
+      <ul class="columns">
+        <li appReveal>
           <h3>Gardez vos données pour vous</h3>
           <p>Ne transmettez jamais vos informations bancaires, un mot de passe ou un code de vérification.</p>
         </li>
-        <li appReveal class="card-item">
-          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <li appReveal>
           <h3>Refusez toute demande d'argent</h3>
           <p>Une demande d'argent ou une urgence soudaine doit être signalée, quelle que soit la raison donnée.</p>
         </li>
-        <li appReveal class="card-item">
-          <i class="bi bi-flag" aria-hidden="true"></i>
+        <li appReveal>
           <h3>Signalez ce qui vous gêne</h3>
           <p>Le signalement est accessible depuis un profil, une conversation ou la page Sécurité de votre espace.</p>
         </li>
       </ul>
+
+      <div class="ending">
+        <div class="heart" data-fil="coeur" aria-hidden="true"></div>
+        <div class="actions" appReveal>
+          @if (isLoggedIn) {
+            <a class="button" routerLink="/dashboard">Aller à mon espace</a>
+          } @else {
+            <a class="button" routerLink="/inscription">Créer mon profil</a>
+          }
+          <a class="button outline" routerLink="/faq">Lire la FAQ</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
