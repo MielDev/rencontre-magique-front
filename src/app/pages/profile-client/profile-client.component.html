@@ -1,367 +1,120 @@
-<main class="profile-page" *ngIf="clientLog; else profileLoading">
-  <section class="profile-hero">
-    <div class="hero-cover">
-      <img appPhotoFallback [src]="getProfileImage()" alt="">
-      <span class="privacy-chip">
-        <i class="bi bi-shield-check" aria-hidden="true"></i>
-        Profil membre
-      </span>
-    </div>
-
-    <div class="hero-content">
-      <div class="avatar-frame">
-        <img appPhotoFallback [src]="getProfileImage()" alt="Photo de {{ clientLog.username }}">
-        <button type="button" (click)="showPhotos()" aria-label="Gérer mes photos" title="Gérer mes photos">
-          <i class="bi bi-camera" aria-hidden="true"></i>
-        </button>
+<main class="page">
+  <div class="shell" *ngIf="client as me; else waiting">
+    <header class="top">
+      <div class="portrait" aria-hidden="true">
+        <svg viewBox="-6 -6 112 124">
+          <defs><clipPath id="heart-shape"><path [attr.d]="heartShape" /></clipPath></defs>
+          <image [attr.href]="photo" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMin slice" clip-path="url(#heart-shape)" />
+          <path class="guide" [attr.d]="strands[0]" />
+          <path class="guide" [attr.d]="strands[1]" />
+          <path class="strand" pathLength="100" [attr.d]="strands[0]" [style.stroke-dashoffset]="100 - completion" />
+          <path class="strand" pathLength="100" [attr.d]="strands[1]" [style.stroke-dashoffset]="100 - completion" />
+        </svg>
       </div>
 
-      <div class="identity-block">
-        <span class="eyebrow">Mon profil</span>
-        <h1>{{ clientLog.username }}</h1>
-        <p>
-          <i class="bi bi-geo-alt" aria-hidden="true"></i>
-          {{ getLocation() }}
-        </p>
-        <div class="identity-tags">
-          <span *ngIf="clientLog.age">{{ clientLog.age }} ans</span>
-          <span *ngIf="clientLog.sexe">{{ clientLog.sexe }}</span>
-          <span *ngIf="clientLog.interresser_par">Recherche {{ clientLog.interresser_par }}</span>
-        </div>
-      </div>
-
-      <div class="hero-actions">
-        <button type="button" class="primary-action" (click)="modifierClientLog(clientLog.id)">
-          <i class="bi bi-pencil-square" aria-hidden="true"></i>
-          Modifier
-        </button>
-        <a routerLink="/dashboard/buy-coins" class="secondary-action">
-          <i class="bi bi-gem" aria-hidden="true"></i>
-          Recharger
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="profile-layout">
-    <aside class="profile-sidebar">
-      <article class="side-card completion-card">
-        <div class="completion-ring" [style.--progress]="getCompletionPercent() + '%'">
-          <span>{{ getCompletionPercent() }}%</span>
-        </div>
-        <div>
-          <h2>Profil complet</h2>
-          <p>{{ getCompletionMessage() }}</p>
-        </div>
-      </article>
-
-      <article class="side-card wallet-card">
-        <span>Solde disponible</span>
-        <strong>{{ clientLog.jeton || 0 }}</strong>
-        <small>jetons</small>
-        <a routerLink="/dashboard/buy-coins">
-          <i class="bi bi-plus-circle" aria-hidden="true"></i>
-          Acheter des jetons
-        </a>
-      </article>
-
-      <article class="side-card privacy-card">
-        <i class="bi bi-lock" aria-hidden="true"></i>
-        <h2>Donn&eacute;es priv&eacute;es</h2>
-        <p>Votre nom civil, votre e-mail et votre date de naissance ne sont pas affich&eacute;s aux autres membres.</p>
-      </article>
-    </aside>
-
-    <section class="profile-main">
-      <article class="content-panel about-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow dark">Présentation</span>
-            <h2>&Agrave; propos de moi</h2>
-          </div>
-          <button type="button" class="icon-button" (click)="modifierClientLog(clientLog.id)"
-            aria-label="Modifier la présentation">
-            <i class="bi bi-pencil" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <p class="about-text" *ngIf="clientLog.description; else noDescription">
-          {{ clientLog.description }}
-        </p>
-        <ng-template #noDescription>
-          <p class="about-text muted">Ajoutez une description courte, sinc&egrave;re et rassurante pour donner envie de vous &eacute;crire.</p>
-        </ng-template>
-        <ul class="interest-list" *ngIf="getInterestLabels(clientLog.centres_interet) as labels" [hidden]="!labels.length" aria-label="Centres d'intérêt">
-          <li *ngFor="let label of labels">{{ label }}</li>
-        </ul>
-      </article>
-
-      <article class="content-panel" id="mes-photos">
-        <app-photo-manager [client]="clientLog" (clientChange)="onPhotosChanged($event)" />
-      </article>
-
-      <article class="content-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow dark">Public</span>
-            <h2>Ce que les autres comprennent</h2>
-          </div>
-        </div>
-
-        <div class="info-grid">
-          <div class="info-tile" *ngFor="let field of publicInfoFields">
-            <i class="bi" [ngClass]="field.icon" aria-hidden="true"></i>
-            <span>{{ field.label }}</span>
-            <strong>{{ getDisplayValue(clientLog, field.key, field.suffix || '') }}</strong>
-          </div>
-        </div>
-      </article>
-
-      <article class="content-panel private-panel">
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow dark">Confidentiel</span>
-            <h2>Informations priv&eacute;es</h2>
-          </div>
-          <i class="bi bi-lock-fill private-lock" aria-hidden="true"></i>
-        </div>
-
-        <div class="info-grid private-grid">
-          <div class="info-tile" *ngFor="let field of privateInfoFields">
-            <i class="bi" [ngClass]="field.icon" aria-hidden="true"></i>
-            <span>{{ field.label }}</span>
-            <strong>{{ getDisplayValue(clientLog, field.key) }}</strong>
-          </div>
-        </div>
-      </article>
-
-      <article class="content-panel delete-panel">
-        <div>
-          <h2>Supprimer mon compte</h2>
-          <p>Votre profil, vos photos et vos messages seront effacés définitivement.</p>
-        </div>
-        <button type="button" (click)="deleteAccount()">
-          <i class="bi bi-trash" aria-hidden="true"></i>
-          Supprimer mon compte
-        </button>
-      </article>
-    </section>
-  </section>
-</main>
-
-<ng-template #profileLoading>
-  <main class="profile-page loading-page">
-    <section class="content-panel empty-profile">
-      <i class="bi bi-person-heart" aria-hidden="true"></i>
-      <h1>Profil en cours de chargement</h1>
-      <p>Nous pr&eacute;parons vos informations.</p>
-    </section>
-  </main>
-</ng-template>
-
-<div class="modal-overlay" *ngIf="isModalOpen && clientLog">
-  <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
-    <header class="modal-header">
       <div>
-        <span class="eyebrow dark">Édition</span>
-        <h2 id="profile-edit-title">Modifier mon profil</h2>
+        <h1>{{ me.username }}</h1>
+        <p class="meta">{{ summary }}</p>
+        <div class="missing" *ngIf="missing.length; else completed">
+          <p>Votre profil est rempli à {{ completion }} %. Il manque encore :</p>
+          <ul>
+            <li *ngFor="let item of missing.slice(0, 4)"><button type="button" (click)="complete(item)">{{ item.label }}</button></li>
+          </ul>
+          <p *ngIf="missing.length > 4">et {{ missing.length - 4 }} autre{{ missing.length > 5 ? 's' : '' }} information{{ missing.length > 5 ? 's' : '' }}.</p>
+        </div>
+        <ng-template #completed><p class="done">Votre profil est complet.</p></ng-template>
       </div>
-      <button type="button" class="icon-button" (click)="closeModal()" aria-label="Fermer">
-        <i class="bi bi-x-lg" aria-hidden="true"></i>
-      </button>
     </header>
 
-    <form class="modal-body" [formGroup]="profileForm" (ngSubmit)="enregistrerCompte_client(clientLog.id)">
-      <button type="button" class="secondary-action" (click)="showPhotos()">
-        <i class="bi bi-camera" aria-hidden="true"></i>
-        Gérer mes photos
-      </button>
+    <section id="photos" class="photos" tabindex="-1">
+      <app-photo-manager [client]="me" (clientChange)="client = $event" />
+    </section>
 
-      <section class="form-section">
-        <div class="section-title">
-          <i class="bi bi-person" aria-hidden="true"></i>
-          <h3>Identit&eacute;</h3>
-        </div>
+    <div class="sections">
+      <section *ngFor="let section of sections" [id]="section.id" class="sheet" tabindex="-1" [attr.aria-labelledby]="section.id + '-title'">
+        <header>
+          <h2 [id]="section.id + '-title'">{{ section.title }}</h2>
+          <button type="button" class="text-button" *ngIf="!forms[section.id]" (click)="edit(section)" [attr.aria-label]="'Modifier : ' + section.title">Modifier</button>
+        </header>
+        <p class="note" *ngIf="section.note">{{ section.note }}</p>
+        <p class="saved" role="status">{{ savedSection === section.id ? 'Enregistré.' : '' }}</p>
 
-        <div class="form-grid">
-          <label>
-            <span>Nom d'utilisateur</span>
-            <input type="text" formControlName="username">
-          </label>
-          <label>
-            <span>Nom</span>
-            <input type="text" formControlName="nom">
-          </label>
-          <label>
-            <span>Pr&eacute;nom</span>
-            <input type="text" formControlName="prenom">
-          </label>
-          <label>
-            <span>Sexe</span>
-            <select formControlName="sexe">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Homme">Homme</option>
-              <option value="Femme">Femme</option>
-              <option value="Trans">Trans</option>
-            </select>
-          </label>
-          <label>
-            <span>&Acirc;ge</span>
-            <select formControlName="age">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option *ngFor="let age of [].constructor(83); let i = index" [value]="i + 18">{{ i + 18 }}</option>
-            </select>
-          </label>
-          <label>
-            <span>Date de naissance</span>
-            <input type="date" formControlName="date_anniversaire">
-          </label>
-        </div>
+        <ng-container *ngIf="forms[section.id] as form; else reading">
+          <form [formGroup]="form" (ngSubmit)="save(section)" novalidate>
+            <ng-container *ngFor="let field of section.fields" [ngSwitch]="field.type">
+              <fieldset class="field wide" *ngSwitchCase="'interests'">
+                <legend>{{ field.label }}</legend>
+                <div class="choices">
+                  <label *ngFor="let interest of interests">
+                    <input type="checkbox" [checked]="form.value[field.key].includes(interest.code)" (change)="toggleInterest(form, interest.code)">
+                    <span>{{ interest.label }}</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field wide" *ngSwitchCase="'textarea'">
+                <label [for]="'field-' + field.key">{{ field.label }}</label>
+                <textarea [id]="'field-' + field.key" [formControlName]="field.key" rows="6"></textarea>
+              </div>
+
+              <div class="field" *ngSwitchCase="'select'">
+                <label [for]="'field-' + field.key">{{ field.label }}</label>
+                <select [id]="'field-' + field.key" [formControlName]="field.key">
+                  <option value="" *ngIf="!field.isPermanent || !me[field.key]">Je préfère ne rien dire</option>
+                  <option *ngFor="let option of getOptions(field)" [value]="option[0]">{{ option[1] }}{{ field.suffix }}</option>
+                </select>
+              </div>
+
+              <div class="field" *ngSwitchDefault [class.invalid]="getError(form, field)">
+                <label [for]="'field-' + field.key">{{ field.label }}</label>
+                <input [id]="'field-' + field.key" [type]="field.type" [formControlName]="field.key" [attr.autocomplete]="field.autocomplete"
+                  [attr.aria-describedby]="'error-' + field.key">
+                <p class="error" [id]="'error-' + field.key" *ngIf="getError(form, field) as message">{{ message }}</p>
+              </div>
+            </ng-container>
+
+            <p class="error wide" role="alert" *ngIf="failures[section.id] as message">{{ message }}</p>
+            <div class="actions wide">
+              <button type="submit" class="button" [disabled]="savingSection !== null">{{ savingSection === section.id ? 'Enregistrement…' : 'Enregistrer' }}</button>
+              <button type="button" class="text-button" (click)="cancel(section)">Annuler</button>
+            </div>
+          </form>
+        </ng-container>
+
+        <ng-template #reading>
+          <ng-container *ngIf="section.id === 'presentation'; else list">
+            <p class="description" *ngIf="me.description; else noDescription">{{ me.description }}</p>
+            <ng-template #noDescription><p class="empty">Vous n'avez encore rien écrit. Deux ou trois phrases simples suffisent.</p></ng-template>
+            <ul class="interests" *ngIf="getInterestLabels(me.centres_interet) as labels" [hidden]="!labels.length" aria-label="Centres d'intérêt">
+              <li *ngFor="let label of labels">{{ label }}</li>
+            </ul>
+          </ng-container>
+          <ng-template #list>
+            <dl>
+              <div *ngFor="let field of section.fields">
+                <dt>{{ field.label }}</dt>
+                <dd [class.empty]="!display(field)">{{ display(field) || 'À compléter' }}</dd>
+              </div>
+            </dl>
+          </ng-template>
+        </ng-template>
       </section>
+    </div>
 
-      <section class="form-section">
-        <div class="section-title">
-          <i class="bi bi-search-heart" aria-hidden="true"></i>
-          <h3>Rencontre</h3>
-        </div>
+    <section class="leave">
+      <h2>Supprimer mon compte</h2>
+      <p>Votre profil, vos photos et vos messages seront effacés définitivement.</p>
+      <button type="button" class="text-button danger" (click)="deleteAccount()">Supprimer mon compte</button>
+    </section>
+  </div>
 
-        <div class="form-grid">
-          <label>
-            <span>Je recherche</span>
-            <select formControlName="interresser_par">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Femme">Femmes</option>
-              <option value="Homme">Hommes</option>
-              <option value="Tous">Tous</option>
-            </select>
-          </label>
-          <label>
-            <span>Situation matrimoniale</span>
-            <select formControlName="situation_matrimoniale">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Celibataire">C&eacute;libataire</option>
-              <option value="Marie">Mari&eacute;</option>
-              <option value="C'est complique">C'est compliqu&eacute;</option>
-            </select>
-          </label>
-          <label>
-            <span>Ville</span>
-            <input type="text" formControlName="ville">
-          </label>
-          <label>
-            <span>Pays</span>
-            <input type="text" formControlName="pays">
-          </label>
-        </div>
-      </section>
-
-      <section class="form-section">
-        <div class="section-title">
-          <i class="bi bi-stars" aria-hidden="true"></i>
-          <h3>D&eacute;tails</h3>
-        </div>
-
-        <div class="form-grid">
-          <label>
-            <span>Scolarit&eacute;</span>
-            <select formControlName="scolarite">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="En apprentissage">En apprentissage</option>
-              <option value="Lycee">Lyc&eacute;e</option>
-              <option value="College">Coll&egrave;ge</option>
-              <option value="Brevet">Brevet</option>
-              <option value="Faculte/Universite">Facult&eacute;/Universit&eacute;</option>
-              <option value="Diplome d'etude superieur">Dipl&ocirc;m&eacute; d'&eacute;tude sup&eacute;rieur</option>
-            </select>
-          </label>
-          <label>
-            <span>Profession</span>
-            <select formControlName="profession">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Recherche d'emploi">Recherche d'emploi</option>
-              <option value="Apprenti">Apprenti</option>
-              <option value="Employe">Employ&eacute;</option>
-              <option value="Fonctionnaire">Fonctionnaire</option>
-              <option value="Femme au foyer">Femme au foyer</option>
-              <option value="Retraite">Retrait&eacute;</option>
-              <option value="Independant">Ind&eacute;pendant</option>
-              <option value="Etudiant">&Eacute;tudiant</option>
-            </select>
-          </label>
-          <label>
-            <span>Langue</span>
-            <select formControlName="langue">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Francais">Fran&ccedil;ais</option>
-              <option value="Anglais">Anglais</option>
-              <option value="Espagnol">Espagnol</option>
-              <option value="Allemand">Allemand</option>
-              <option value="Italien">Italien</option>
-              <option value="Portugais">Portugais</option>
-              <option value="Neerlandais">N&eacute;erlandais</option>
-              <option value="Russe">Russe</option>
-              <option value="Chinois">Chinois</option>
-              <option value="Japonais">Japonais</option>
-              <option value="Arabe">Arabe</option>
-            </select>
-          </label>
-          <label>
-            <span>Taille</span>
-            <select formControlName="taille">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option *ngFor="let taille of [].constructor(141); let i = index" [value]="i + 90">{{ i + 90 }} cm</option>
-            </select>
-          </label>
-          <label>
-            <span>Forme du corps</span>
-            <select formControlName="forme_du_corps">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Normal">Normal</option>
-              <option value="Athletique">Athl&eacute;tique</option>
-              <option value="Musclee">Muscl&eacute;e</option>
-              <option value="Enrobe">Enrob&eacute;</option>
-              <option value="Fin">Fin</option>
-            </select>
-          </label>
-          <label>
-            <span>Fumeur</span>
-            <select formControlName="fumeur">
-              <option value="">Pas de r&eacute;ponse</option>
-              <option value="Non fumeur">Non fumeur</option>
-              <option value="Ancien fumeur">Ancien fumeur</option>
-              <option value="Fumeur occasionnel">Fumeur occasionnel</option>
-              <option value="Fumeur regulier">Fumeur r&eacute;gulier</option>
-            </select>
-          </label>
-          <label>
-            <span>Adresse e-mail</span>
-            <input type="email" formControlName="email">
-          </label>
-        </div>
-
-        <fieldset class="interest-field">
-          <legend>Centres d'intérêt</legend>
-          <label *ngFor="let interest of interests">
-            <input type="checkbox" [checked]="hasInterest(interest.code)" (change)="toggleInterest(interest.code)">
-            {{ interest.label }}
-          </label>
-        </fieldset>
-
-        <label class="full-field">
-          <span>Description</span>
-          <textarea formControlName="description" rows="5"></textarea>
-        </label>
-      </section>
-
-      <footer class="modal-footer">
-        <button type="button" class="secondary-action" (click)="closeModal()">Annuler</button>
-        <button type="submit" class="primary-action">
-          <i class="bi bi-check2-circle" aria-hidden="true"></i>
-          Enregistrer
-        </button>
-      </footer>
-    </form>
-  </section>
-</div>
-
-<app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter..."></app-heart-loader>
+  <ng-template #waiting>
+    <div class="shell">
+      <p role="status" *ngIf="!hasError">Chargement de votre profil…</p>
+      <p role="alert" *ngIf="hasError">
+        Votre profil n'a pas pu être chargé.
+        <button type="button" class="text-button" (click)="load()">Réessayer</button>
+      </p>
+    </div>
+  </ng-template>
+</main>

@@ -1,101 +1,188 @@
-import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 
+import { PhotoManagerComponent } from '../../components/photo-manager/photo-manager.component';
+import { Client } from '../../interfaces/client';
 import { getInterestLabels, INTERESTS, toggleInterest } from '../../interests';
 import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
-import { Client } from '../../interfaces/client';
-import { PhotoManagerComponent } from '../../components/photo-manager/photo-manager.component';
-import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { traceStrand } from '../acces/coeur';
+import { COMPLETION, findOption, Option, ProfileField, ProfileSection, SectionId, SECTIONS } from './profile-sections';
 
-type ClientFieldConfig = {
-  label: string;
-  key: keyof Client;
-  icon: string;
-  suffix?: string;
-};
+const HEART = { left: 0, top: 0, size: 100 };
+/** Contour fermé du cœur, sans les bouts noués, pour découper la photo. */
+const HEART_SHAPE = 'M50 95C80 70 100 53 100 29C100 11 87 0 73 0C62 0 53 7 50 19C47 7 38 0 27 0C13 0 0 11 0 29C0 53 20 70 50 95Z';
 
 @Component({
   selector: 'app-profile-client',
   standalone: true,
-  imports: [PhotoFallbackDirective, PhotoManagerComponent, RouterLink, CommonModule, FormsModule, ReactiveFormsModule, HeartLoaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, PhotoManagerComponent],
   templateUrl: './profile-client.component.html',
-  styleUrl: './profile-client.component.css',
+  styleUrl: './profile-client.component.css'
 })
 export class ProfileClientComponent implements OnInit {
-  clientInfo: any = {};
-  clientLog: Client | null = null;
-  clients: Client[] = [];
-  isModalOpen = false;
-  profileForm: FormGroup;
-  currentCompte_ClientId: number | null = null;
-  isDarkMode = false;
-  isLoading = false;
-  readonly publicInfoFields: ClientFieldConfig[] = [
-    { label: 'Je recherche', key: 'interresser_par', icon: 'bi-search-heart' },
-    { label: 'Situation', key: 'situation_matrimoniale', icon: 'bi-heart' },
-    { label: 'Profession', key: 'profession', icon: 'bi-briefcase' },
-    { label: 'Scolarité', key: 'scolarite', icon: 'bi-mortarboard' },
-    { label: 'Langue', key: 'langue', icon: 'bi-translate' },
-    { label: 'Taille', key: 'taille', icon: 'bi-rulers', suffix: ' cm' },
-    { label: 'Silhouette', key: 'forme_du_corps', icon: 'bi-person-standing' },
-    { label: 'Fumeur', key: 'fumeur', icon: 'bi-slash-circle' },
-    { label: 'Pays', key: 'pays', icon: 'bi-flag' },
-    { label: 'Ville', key: 'ville', icon: 'bi-geo-alt' },
-    { label: 'Âge', key: 'age', icon: 'bi-calendar-heart', suffix: ' ans' },
-    { label: 'Sexe', key: 'sexe', icon: 'bi-gender-ambiguous' },
-  ];
+  private readonly authService = inject(AuthService);
+  private readonly clientService = inject(ClientService);
+  private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
-  readonly privateInfoFields: ClientFieldConfig[] = [
-    { label: 'Nom civil', key: 'nom', icon: 'bi-person-vcard' },
-    { label: 'Prénom civil', key: 'prenom', icon: 'bi-person-vcard' },
-    { label: 'Date de naissance', key: 'date_anniversaire', icon: 'bi-calendar-date' },
-    { label: 'Adresse e-mail', key: 'email', icon: 'bi-envelope' },
-  ];
-
+  readonly sections = SECTIONS;
   readonly interests = INTERESTS;
   readonly getInterestLabels = getInterestLabels;
+  readonly heartShape = HEART_SHAPE;
+  readonly strands = [traceStrand(HEART), traceStrand(HEART, true)];
 
-  constructor(
-    private authService: AuthService,
-    private clientService: ClientService,
-    private fb: FormBuilder
-  ) {
-    this.profileForm = this.fb.group({
-      username: [''],
-      nom: [''],
-      prenom: [''],
-      email: [''],
-      password: [''],
-      sexe: [''],
-      interresser_par: [''],
-      situation_matrimoniale: [''],
-      scolarite: [''],
-      profession: [''],
-      langue: [''],
-      centres_interet: [[] as string[]],
-      taille: [''],
-      forme_du_corps: [''],
-      fumeur: [''],
-      ville: [''],
-      pays: [''],
-      age: [''],
-      date_anniversaire: [''],
-      description: [''],
+  client: Client | null = null;
+  hasError = false;
+  /** Un formulaire par partie ouverte : modifier l'une ne ferme pas l'autre. */
+  forms: Partial<Record<SectionId, FormGroup>> = {};
+  failures: Partial<Record<SectionId, string>> = {};
+  savingSection: SectionId | null = null;
+  savedSection: SectionId | null = null;
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.hasError = false;
+    this.clientService.getCurrentClient().subscribe({
+      next: client => (this.client = client),
+      error: (error) => {
+        if (!this.authService.handleInvalidSession(error)) {
+          this.hasError = true;
+        }
+      }
     });
   }
 
-  ngOnInit(): void {
-    this.loadCurrentClient();
+  // ── Affichage ────────────────────────────────────────────
+  get photo(): string {
+    // « Homme », « homme » ou « Masculin », selon le formulaire d'origine.
+    return this.client?.photo_profil || (/^[hm]/i.test(this.client?.sexe ?? '') ? '/img/homme.com.png' : '/img/femme.png');
+  }
+
+  get summary(): string {
+    const { age, ville, pays } = this.client!;
+    return [age ? `${age} ans` : '', ville, pays].filter(Boolean).join(', ');
+  }
+
+  get missing(): typeof COMPLETION {
+    return COMPLETION.filter(({ key }) => !this.client?.[key]);
+  }
+
+  get completion(): number {
+    return Math.round((1 - this.missing.length / COMPLETION.length) * 100);
+  }
+
+  display(field: ProfileField): string {
+    const value = this.client?.[field.key];
+    if (value === null || value === undefined || value === '') {
+      return '';
+    }
+    if (field.type === 'date') {
+      const date = new Date(String(value));
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    }
+    return `${findOption(field, value)?.[1] ?? value}${field.suffix ?? ''}`;
+  }
+
+  /** Une valeur ancienne, absente de la liste, reste proposée pour ne pas être effacée. */
+  getOptions(field: ProfileField): Option[] {
+    const value = this.client?.[field.key];
+    const isKnown = !value || findOption(field, value);
+    return isKnown ? field.options! : [[String(value), String(value)], ...field.options!];
+  }
+
+  // ── Modification ─────────────────────────────────────────
+  complete({ key, section }: { key: keyof Client; section: SectionId | 'photos' }): void {
+    if (section !== 'photos' && !this.forms[section]) {
+      this.edit(this.sections.find(({ id }) => id === section)!);
+    }
+    const target = this.host.querySelector<HTMLElement>(section === 'photos' ? '#photos .add-photo' : key === 'centres_interet' ? '.choices input' : `#field-${key}`)
+      ?? this.host.querySelector<HTMLElement>(`#${section}`);
+    target?.scrollIntoView({ block: 'center' });
+    target?.focus({ preventScroll: true });
+  }
+
+  edit(section: ProfileSection): void {
+    const controls = section.fields.map(({ key, type, validators, ...field }) => {
+      const saved = this.client?.[key] ?? '';
+      const value = type === 'interests' ? String(saved).split(',').filter(Boolean)
+        : type === 'date' ? String(saved).slice(0, 10)
+          : findOption({ key, type, ...field }, saved)?.[0] ?? String(saved);
+      return [key, new FormControl(value, validators)];
+    });
+    this.forms[section.id] = this.fb.group(Object.fromEntries(controls));
+    this.failures[section.id] = '';
+    this.savedSection = null;
+    this.cdr.detectChanges();
+    this.host.querySelector<HTMLElement>(`#${section.id} :is(input, select, textarea)`)?.focus({ preventScroll: true });
+  }
+
+  cancel(section: ProfileSection): void {
+    delete this.forms[section.id];
+    this.focusSection(section.id);
+  }
+
+  toggleInterest(form: FormGroup, code: string): void {
+    const control = form.get('centres_interet')!;
+    control.setValue(toggleInterest(control.value, code));
+  }
+
+  getError(form: FormGroup, { key }: ProfileField): string {
+    const control = form.get(key);
+    if (!control?.touched || !control.errors) {
+      return '';
+    }
+    if (control.hasError('required')) {
+      return 'Ce champ est obligatoire.';
+    }
+    return control.hasError('email') ? 'Cette adresse email est invalide.' : 'Le pseudo doit contenir au moins 3 caractères.';
+  }
+
+  async save(section: ProfileSection): Promise<void> {
+    const form = this.forms[section.id]!;
+    if (this.savingSection) {
+      return;
+    }
+    if (form.invalid) {
+      form.markAllAsTouched();
+      this.cdr.detectChanges();
+      this.host.querySelector<HTMLElement>(`#${section.id} .invalid input`)?.focus();
+      return;
+    }
+
+    const data = new FormData();
+    Object.entries(form.value).forEach(([key, value]) => data.append(key, String(value ?? '')));
+    this.savingSection = section.id;
+    this.failures[section.id] = '';
+    try {
+      this.client = await firstValueFrom(this.clientService.updateClient(String(this.client!.id), data));
+      delete this.forms[section.id];
+      this.savedSection = section.id;
+      this.focusSection(section.id);
+    } catch (error: any) {
+      console.error('Erreur lors de la mise a jour:', error);
+      // Un refus expliqué par le serveur (adresse déjà prise, âge invalide…), ou une panne.
+      const reason = error?.status < 500 && (error.backendError?.message || error.backendError?.error);
+      this.failures[section.id] = reason || 'Vos changements n\'ont pas pu être enregistrés. Réessayez.';
+    } finally {
+      this.savingSection = null;
+    }
+  }
+
+  private focusSection(id: SectionId): void {
+    this.cdr.detectChanges();
+    this.host.querySelector<HTMLElement>(`#${id}`)?.focus({ preventScroll: true });
   }
 
   async deleteAccount(): Promise<void> {
-    const coins = Number(this.clientLog?.jeton || 0);
+    const coins = Number(this.client?.jeton || 0);
     const coinsText = coins > 0 ? ` Vos ${coins} jeton${coins > 1 ? 's' : ''} seront perdus.` : '';
 
     const { isConfirmed } = await Swal.fire({
@@ -137,206 +224,5 @@ export class ProfileClientComponent implements OnInit {
         confirmButtonColor: 'var(--el-bordeaux)',
       });
     }
-  }
-
-  loadCurrentClient(): void {
-    this.isLoading = true;
-    this.clientInfo = this.authService.getUserInfo();
-
-    this.clientService.getCurrentClient().subscribe({
-      next: (client: Client) => {
-        this.clientLog = client;
-        this.clients = client ? [client] : [];
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.isLoading = false;
-        if (this.authService.handleInvalidSession(error)) {
-          return;
-        }
-
-        console.error('Erreur lors de la recuperation du client:', error);
-      },
-    });
-  }
-
-  getProfileImage(client: Client | null = this.clientLog): string {
-    if (!client) {
-      return '/img/femme.png';
-    }
-
-    return client.photo_profil || (client.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png');
-  }
-
-  getDisplayValue(client: Client | null, key: keyof Client, suffix = ''): string {
-    const value = client?.[key];
-
-    if (value === null || value === undefined || value === '') {
-      return 'Non renseigné';
-    }
-
-    return `${value}${suffix}`;
-  }
-
-  getLocation(client: Client | null = this.clientLog): string {
-    const location = [client?.ville, client?.pays].filter(Boolean).join(', ');
-    return location || 'Localisation non renseignée';
-  }
-
-  getCompletionPercent(client: Client | null = this.clientLog): number {
-    if (!client) {
-      return 0;
-    }
-
-    const fields: Array<keyof Client> = [
-      'photo_profil',
-      'description',
-      'ville',
-      'pays',
-      'age',
-      'sexe',
-      'interresser_par',
-      'situation_matrimoniale',
-      'profession',
-      'langue',
-      'taille',
-      'forme_du_corps',
-    ];
-
-    const completedFields = fields.filter(field => {
-      const value = client[field];
-      return value !== null && value !== undefined && value !== '';
-    }).length;
-
-    return Math.round((completedFields / fields.length) * 100);
-  }
-
-  getCompletionMessage(): string {
-    const percent = this.getCompletionPercent();
-
-    if (percent >= 85) {
-      return 'Votre profil est complet.';
-    }
-
-    if (this.clientLog?.photo_profil && this.clientLog?.description) {
-      return 'Encore quelques détails et votre profil sera complet.';
-    }
-
-    return 'Ajoutez une photo et une description pour vous présenter.';
-  }
-
-  hasInterest(code: string): boolean {
-    return (this.profileForm.value.centres_interet || []).includes(code);
-  }
-
-  toggleInterest(code: string): void {
-    const control = this.profileForm.get('centres_interet');
-    control?.setValue(toggleInterest(control.value || [], code));
-  }
-
-  onPhotosChanged(client: Client): void {
-    this.clientLog = client;
-    this.clients = [client];
-  }
-
-  showPhotos(): void {
-    this.isModalOpen = false;
-    document.getElementById('mes-photos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  modifierClientLog(compteClientId: number): void {
-    this.currentCompte_ClientId = compteClientId;
-    this.isModalOpen = true;
-
-    const compteClient = this.clients.find(client => client.id === compteClientId);
-    if (!compteClient) {
-      return;
-    }
-
-    this.profileForm.patchValue({
-      username: compteClient.username,
-      nom: compteClient.nom,
-      prenom: compteClient.prenom,
-      age: compteClient.age,
-      sexe: compteClient.sexe,
-      email: compteClient.email,
-      password: '',
-      // Anciennes valeurs au pluriel : la liste utilise celles de l'inscription.
-      interresser_par: compteClient.interresser_par?.replace(/^(Femme|Homme)s$/, '$1'),
-      situation_matrimoniale: compteClient.situation_matrimoniale,
-      scolarite: compteClient.scolarite,
-      profession: compteClient.profession,
-      langue: compteClient.langue,
-      centres_interet: (compteClient.centres_interet || '').split(',').filter(Boolean),
-      taille: compteClient.taille,
-      forme_du_corps: compteClient.forme_du_corps,
-      fumeur: compteClient.fumeur,
-      ville: compteClient.ville,
-      pays: compteClient.pays,
-      date_anniversaire: compteClient.date_anniversaire,
-      description: compteClient.description,
-    });
-  }
-
-  enregistrerCompte_client(clientId: number): void {
-    if (this.profileForm.invalid) {
-      Swal.fire('Erreur', 'Veuillez remplir correctement tous les champs requis.', 'error');
-      return;
-    }
-
-    this.isLoading = true;
-    if (!this.currentCompte_ClientId || this.currentCompte_ClientId !== clientId) {
-      this.isLoading = false;
-      Swal.fire('Erreur', 'ID du compte client non trouvé.', 'error');
-      return;
-    }
-
-    const formData = new FormData();
-    const formValues = this.profileForm.value;
-
-    Object.keys(formValues).forEach(key => {
-      const value = formValues[key];
-      if (key === 'password' && !value) {
-        return;
-      }
-
-      if (value !== null && value !== undefined) {
-        formData.append(key, typeof value === 'boolean' ? value.toString() : value);
-      }
-    });
-
-    formData.append('id', this.currentCompte_ClientId.toString());
-
-    this.clientService.updateClient(this.currentCompte_ClientId.toString(), formData).subscribe({
-      next: (updatedClient: Client) => {
-        this.clientLog = updatedClient;
-        this.clients = updatedClient ? [updatedClient] : [];
-        this.isLoading = false;
-
-        Swal.fire({
-          title: 'Succès',
-          text: 'Profil mis à jour avec succès',
-          icon: 'success',
-          confirmButtonText: 'OK',
-        }).then(() => {
-          this.isModalOpen = false;
-          this.loadCurrentClient();
-        });
-      },
-      error: (error) => {
-        this.isLoading = false;
-        console.error('Erreur lors de la mise a jour:', error);
-        Swal.fire({
-          title: 'Erreur',
-          text: 'Une erreur est survenue lors de la mise à jour du profil',
-          icon: 'error',
-          confirmButtonText: 'OK',
-        });
-      },
-    });
-  }
-
-  closeModal(): void {
-    this.isModalOpen = false;
   }
 }

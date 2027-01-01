@@ -1,7 +1,7 @@
 :host {
   display: grid;
   gap: 54px 26px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--print-min, 250px)), 1fr));
   padding-bottom: 40px;
   position: relative;
 }

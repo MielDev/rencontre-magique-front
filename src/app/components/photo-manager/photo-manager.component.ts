@@ -5,6 +5,8 @@ import Swal from 'sweetalert2';
 import { PhotoFallbackDirective } from '../../directives/photo-fallback.directive';
 import { Client } from '../../interfaces/client';
 import { ClientService, PhotoField } from '../../services/client.service';
+import { GuirlandeComponent } from '../guirlande/guirlande.component';
+import { NoeudComponent } from '../noeud/noeud.component';
 import { preparePhoto } from './prepare-photo';
 
 const FIELDS: PhotoField[] = ['photo_profil', 'photo1', 'photo2', 'photo3', 'photo4'];
@@ -12,7 +14,7 @@ const FIELDS: PhotoField[] = ['photo_profil', 'photo1', 'photo2', 'photo3', 'pho
 @Component({
   selector: 'app-photo-manager',
   standalone: true,
-  imports: [PhotoFallbackDirective],
+  imports: [GuirlandeComponent, NoeudComponent, PhotoFallbackDirective],
   templateUrl: './photo-manager.component.html',
   styleUrl: './photo-manager.component.css',
 })
