@@ -318,6 +318,12 @@ dl .key {
   font-weight: 700;
 }
 
+.join app-registration-form {
+  background: var(--el-ivoire);
+  border-radius: 8px;
+  padding: clamp(20px, 3vw, 32px);
+}
+
 /* Contact */
 .ask {
   padding: 56px 0;

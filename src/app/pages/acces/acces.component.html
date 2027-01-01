@@ -1,0 +1,21 @@
+<main class="scene" #scene [class.waiting]="isWaiting" [class.refused]="isRefused" [class.complete]="isComplete">
+  <div class="photo" #photo aria-hidden="true">
+    <img src="/brand/couple.webp" alt="" width="1672" height="941" fetchpriority="high">
+  </div>
+
+  <div class="side">
+    <router-outlet />
+  </div>
+
+  <svg class="fil" aria-hidden="true">
+    <g #heart>
+      <path #guide class="guide" />
+      <path #mirror class="strand" />
+      <path #strand class="strand" />
+      <path #light class="light" pathLength="100" />
+    </g>
+    <path #thread class="thread" />
+    <circle #knot class="knot" r="5" />
+    <g #sparks class="sparks"></g>
+  </svg>
+</main>

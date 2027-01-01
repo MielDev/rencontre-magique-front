@@ -1,142 +1,110 @@
-<form [formGroup]="clientForm" (ngSubmit)="onSubmit()" class="registration-card">
-  <div class="form-title">
-    <span>{{ eyebrow }}</span>
-    <h3>{{ title }}</h3>
+<form [formGroup]="clientForm" (ngSubmit)="onSubmit()" (focusin)="holdField($event)" novalidate>
+  <div class="step-head">
+    <h2 #stepTitle tabindex="-1">{{ steps[step].title }}</h2>
+    <p>Étape {{ step + 1 }} sur {{ steps.length }}</p>
   </div>
 
-  <div class="form-group">
-    <label for="registration-username">Pseudo</label>
-    <input
-      type="text"
-      id="registration-username"
-      formControlName="username"
-      class="form-control"
-      placeholder="Votre pseudo"
-      [ngClass]="{'is-invalid': hasError('username')}" />
-    <div class="form-error" *ngIf="hasError('username')">{{ getErrorMessage('username') }}</div>
-  </div>
-
-  <div class="form-group">
-    <label for="registration-email">Adresse email</label>
-    <input
-      type="email"
-      id="registration-email"
-      formControlName="email"
-      class="form-control"
-      placeholder="vous@example.com"
-      [ngClass]="{'is-invalid': hasError('email')}" />
-    <div class="form-error" *ngIf="hasError('email')">{{ getErrorMessage('email') }}</div>
-  </div>
-
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="registration-password">Mot de passe</label>
-      <div class="password-field">
-        <input
-          [type]="showPassword ? 'text' : 'password'"
-          id="registration-password"
-          formControlName="password"
-          class="form-control"
-          [ngClass]="{'is-invalid': hasError('password')}" />
-        <button type="button" (click)="showPassword = !showPassword" aria-label="Afficher le mot de passe">
-          <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
-        </button>
+  <ng-container *ngIf="step === 0">
+    <fieldset class="field" [class.invalid]="getError('sexe')">
+      <legend>Je suis</legend>
+      <div class="choices">
+        <label><input type="radio" value="Femme" formControlName="sexe"><span>Femme</span></label>
+        <label><input type="radio" value="Homme" formControlName="sexe"><span>Homme</span></label>
       </div>
-      <div class="form-error" *ngIf="hasError('password')">{{ getErrorMessage('password') }}</div>
+      <p class="error" *ngIf="getError('sexe') as message">{{ message }}</p>
+    </fieldset>
+
+    <fieldset class="field" [class.invalid]="getError('interresser_par')">
+      <legend>Je recherche</legend>
+      <div class="choices">
+        <label><input type="radio" value="Femme" formControlName="interresser_par"><span>Une femme</span></label>
+        <label><input type="radio" value="Homme" formControlName="interresser_par"><span>Un homme</span></label>
+      </div>
+      <p class="error" *ngIf="getError('interresser_par') as message">{{ message }}</p>
+    </fieldset>
+  </ng-container>
+
+  <ng-container *ngIf="step === 1">
+    <div class="field" [class.invalid]="getError('username')">
+      <label for="registration-username">Pseudo</label>
+      <div class="control">
+        <input type="text" id="registration-username" formControlName="username" autocomplete="nickname" aria-describedby="username-error">
+      </div>
+      <p class="error" id="username-error" *ngIf="getError('username') as message">{{ message }}</p>
     </div>
 
-    <div class="form-group">
-      <label for="registration-confirm-password">Confirmation</label>
-      <div class="password-field">
-        <input
-          [type]="showConfirmPassword ? 'text' : 'password'"
-          id="registration-confirm-password"
-          formControlName="confirmPassword"
-          class="form-control"
-          [ngClass]="{'is-invalid': hasError('confirmPassword')}" />
-        <button type="button" (click)="showConfirmPassword = !showConfirmPassword" aria-label="Afficher la confirmation">
-          <i [class]="showConfirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
-        </button>
-      </div>
-      <div class="form-error" *ngIf="hasError('confirmPassword')">{{ getErrorMessage('confirmPassword') }}</div>
-    </div>
-  </div>
-
-  <div class="form-grid compact">
-    <div class="form-group">
+    <div class="field" [class.invalid]="getError('age')">
       <label for="registration-age">Âge</label>
-      <select id="registration-age" formControlName="age" class="form-control" [ngClass]="{'is-invalid': hasError('age')}">
-        <option value="">Choisir</option>
-        <option *ngFor="let age of ageOptions" [value]="age">{{ age }}</option>
-      </select>
-      <div class="form-error" *ngIf="hasError('age')">{{ getErrorMessage('age') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label>Je suis</label>
-      <div class="choice-list" [ngClass]="{'is-invalid': hasError('sexe')}">
-        <label>
-          <input type="radio" value="Femme" formControlName="sexe" />
-          <span>Femme</span>
-        </label>
-        <label>
-          <input type="radio" value="Homme" formControlName="sexe" />
-          <span>Homme</span>
-        </label>
+      <div class="control">
+        <select id="registration-age" formControlName="age" aria-describedby="age-error">
+          <option value="">Choisir</option>
+          <option *ngFor="let age of ageOptions" [value]="age">{{ age }} ans</option>
+        </select>
       </div>
-      <div class="form-error" *ngIf="hasError('sexe')">{{ getErrorMessage('sexe') }}</div>
+      <p class="error" id="age-error" *ngIf="getError('age') as message">{{ message }}</p>
     </div>
-  </div>
+  </ng-container>
 
-  <div class="form-group">
-    <label>Je recherche</label>
-    <div class="choice-list" [ngClass]="{'is-invalid': hasError('interresser_par')}">
-      <label>
-        <input type="radio" value="Femme" formControlName="interresser_par" />
-        <span>Une femme</span>
-      </label>
-      <label>
-        <input type="radio" value="Homme" formControlName="interresser_par" />
-        <span>Un homme</span>
-      </label>
+  <ng-container *ngIf="step === 2">
+    <div class="field" [class.invalid]="getError('email')">
+      <label for="registration-email">Adresse email</label>
+      <div class="control">
+        <input type="email" id="registration-email" formControlName="email" autocomplete="email" placeholder="vous@exemple.com" aria-describedby="email-error">
+      </div>
+      <p class="error" id="email-error" *ngIf="getError('email') as message">{{ message }}</p>
     </div>
-    <div class="form-error" *ngIf="hasError('interresser_par')">{{ getErrorMessage('interresser_par') }}</div>
+
+    <div class="field" [class.invalid]="getError('password')">
+      <label for="registration-password">Mot de passe</label>
+      <div class="control">
+        <input class="secret" id="registration-password" formControlName="password" autocomplete="new-password" placeholder="Au moins 6 caractères"
+          aria-describedby="password-error" [type]="showPassword ? 'text' : 'password'">
+        <button type="button" class="eye" (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Masquer les mots de passe' : 'Afficher les mots de passe'">
+          <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="error" id="password-error" *ngIf="getError('password') as message">{{ message }}</p>
+    </div>
+
+    <div class="field" [class.invalid]="getError('confirmPassword')">
+      <label for="registration-confirm-password">Confirmation</label>
+      <div class="control">
+        <input id="registration-confirm-password" formControlName="confirmPassword" autocomplete="new-password"
+          aria-describedby="confirm-error" [type]="showPassword ? 'text' : 'password'">
+      </div>
+      <p class="error" id="confirm-error" *ngIf="getError('confirmPassword') as message">{{ message }}</p>
+    </div>
+
+    <div class="consent" [class.invalid]="getError('terms')">
+      <input type="checkbox" id="registration-terms" formControlName="terms">
+      <label for="registration-terms">
+        J’ai lu, compris et j’accepte les
+        <a routerLink="/terms" target="_blank">conditions générales</a> ainsi que la
+        <a routerLink="/privacy-policy" target="_blank">politique de confidentialité</a>.
+      </label>
+      <p class="error" *ngIf="getError('terms') as message">{{ message }}</p>
+    </div>
+
+    <div class="consent" [class.invalid]="getError('locationConsent')">
+      <input type="checkbox" id="registration-location" formControlName="locationConsent">
+      <label for="registration-location">
+        J’ai compris que mon pays et ma localisation approximative peuvent être vérifiés pour la sécurité,
+        la personnalisation et le respect des restrictions d’accès.
+      </label>
+      <small>
+        Si la position du navigateur n’est pas autorisée, une vérification approximative par adresse IP sera utilisée.
+      </small>
+      <p class="error" *ngIf="getError('locationConsent') as message">{{ message }}</p>
+    </div>
+  </ng-container>
+
+  <p class="error" role="alert" *ngIf="failure">{{ failure }}</p>
+
+  <div class="actions">
+    <button type="button" class="back" *ngIf="step > 0" [disabled]="isSending" (click)="goTo(step - 1)">Retour</button>
+    <button type="submit" class="submit" [disabled]="isSending">{{ submitLabel }}</button>
   </div>
-
-  <div class="consent-card">
-    <input
-      type="checkbox"
-      id="registration-terms"
-      formControlName="terms"
-      [ngClass]="{'is-invalid': hasError('terms')}" />
-    <label for="registration-terms">
-      J’ai lu, compris et j’accepte les
-      <a routerLink="/terms" target="_blank">conditions générales</a> ainsi que la
-      <a routerLink="/privacy-policy" target="_blank">politique de confidentialité</a>.
-    </label>
-    <div class="form-error" *ngIf="hasError('terms')">{{ getErrorMessage('terms') }}</div>
-  </div>
-
-  <div class="consent-card">
-    <input
-      type="checkbox"
-      id="registration-location"
-      formControlName="locationConsent"
-      [ngClass]="{'is-invalid': hasError('locationConsent')}" />
-    <label for="registration-location">
-      J’ai compris que mon pays et ma localisation approximative peuvent être vérifiés pour la sécurité,
-      la personnalisation et le respect des restrictions d’accès.
-    </label>
-    <small>
-      Si la position du navigateur n’est pas autorisée, une vérification approximative par adresse IP sera utilisée.
-    </small>
-    <div class="form-error" *ngIf="hasError('locationConsent')">{{ getErrorMessage('locationConsent') }}</div>
-  </div>
-
-  <button type="submit" class="submit-btn">{{ submitLabel }}</button>
-
-  <p class="login-link">
-    Déjà membre ?
-    <a routerLink="/connexion">Se connecter</a>
-  </p>
 </form>
+
+<p class="switch">Déjà membre ? <a routerLink="/connexion">Se connecter</a></p>

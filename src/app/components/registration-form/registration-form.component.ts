@@ -1,156 +1,209 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import Swal from 'sweetalert2';
 
+import { FilService } from '../../pages/acces/fil.service';
 import { AuthService } from '../../services/auth.service';
-
-interface ValidationMessages {
-  [key: string]: {
-    [key: string]: string;
-  };
-}
 
 interface RegistrationLocation {
   geolocalisation: string;
   geolocationAccuracy: number | null;
 }
 
+const STEPS = [
+  { title: 'Vous', fields: ['sexe', 'interresser_par'] },
+  { title: 'Votre profil', fields: ['username', 'age'] },
+  { title: 'Votre compte', fields: ['email', 'password', 'confirmPassword', 'terms', 'locationConsent'] }
+];
+
+const ERRORS: Record<string, Record<string, string>> = {
+  username: {
+    required: 'Le pseudo est obligatoire',
+    taken: 'Ce pseudo est déjà pris.',
+    minlength: 'Le pseudo doit contenir au moins 3 caractères'
+  },
+  password: {
+    required: 'Le mot de passe est obligatoire',
+    minlength: 'Le mot de passe doit contenir au moins 6 caractères'
+  },
+  confirmPassword: {
+    required: 'Veuillez confirmer votre mot de passe',
+    passwordMismatch: 'Les mots de passe ne correspondent pas'
+  },
+  email: {
+    required: 'L’adresse email est obligatoire',
+    taken: 'Cette adresse email est déjà utilisée.',
+    email: 'Veuillez entrer une adresse email valide'
+  },
+  age: {
+    required: 'Veuillez choisir votre âge'
+  },
+  sexe: {
+    required: 'Veuillez choisir votre genre'
+  },
+  interresser_par: {
+    required: 'Veuillez choisir votre préférence'
+  },
+  terms: {
+    required: 'Vous devez accepter les conditions générales et la politique de confidentialité'
+  },
+  locationConsent: {
+    required: 'Vous devez accepter la vérification de localisation pour continuer'
+  }
+};
+
 @Component({
   selector: 'app-registration-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './registration-form.component.html',
-  styleUrl: './registration-form.component.css'
+  styleUrls: ['../../pages/acces/formulaire.css', './registration-form.component.css']
 })
-export class RegistrationFormComponent {
-  @Input() submitLabel = 'S’inscrire gratuitement';
-  @Input() title = 'Créer mon compte';
-  @Input() eyebrow = 'Profil membre';
+export class RegistrationFormComponent implements AfterViewInit {
+  @ViewChild('stepTitle') private stepTitle!: ElementRef<HTMLElement>;
 
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  /** Absent sur l'accueil, où le formulaire s'affiche sans la photo ni le fil. */
+  private readonly fil = inject(FilService, { optional: true });
+
+  readonly steps = STEPS;
+  readonly ageOptions = Array.from({ length: 82 }, (_, i) => i + 18);
+  readonly clientForm: FormGroup = inject(FormBuilder).group({
+    username: ['', [Validators.required, Validators.minLength(3)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    age: ['', Validators.required],
+    sexe: ['', Validators.required],
+    interresser_par: ['', Validators.required],
+    terms: [false, Validators.requiredTrue],
+    locationConsent: [false, Validators.requiredTrue]
+  }, {
+    validators: this.passwordMatchValidator
+  });
+
+  step = 0;
   showPassword = false;
-  showConfirmPassword = false;
-  ageOptions = Array.from({ length: 82 }, (_, i) => i + 18);
-  clientForm: FormGroup;
+  isSending = false;
+  failure = '';
 
-  validationMessages: ValidationMessages = {
-    username: {
-      required: 'Le pseudo est obligatoire',
-      minlength: 'Le pseudo doit contenir au moins 3 caractères'
-    },
-    password: {
-      required: 'Le mot de passe est obligatoire',
-      minlength: 'Le mot de passe doit contenir au moins 6 caractères'
-    },
-    confirmPassword: {
-      required: 'Veuillez confirmer votre mot de passe',
-      passwordMismatch: 'Les mots de passe ne correspondent pas'
-    },
-    email: {
-      required: 'L’adresse email est obligatoire',
-      email: 'Veuillez entrer une adresse email valide'
-    },
-    age: {
-      required: 'Veuillez choisir votre âge'
-    },
-    sexe: {
-      required: 'Veuillez choisir votre genre'
-    },
-    interresser_par: {
-      required: 'Veuillez choisir votre préférence'
-    },
-    terms: {
-      required: 'Vous devez accepter les conditions générales et la politique de confidentialité'
-    },
-    locationConsent: {
-      required: 'Vous devez accepter la vérification de localisation pour continuer'
-    }
-  };
-
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
-    this.clientForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      age: ['', Validators.required],
-      sexe: ['', Validators.required],
-      interresser_par: ['', Validators.required],
-      terms: [false, Validators.requiredTrue],
-      locationConsent: [false, Validators.requiredTrue],
-    }, {
-      validators: this.passwordMatchValidator
+  constructor() {
+    this.clientForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.failure = '';
+      this.showProgress();
     });
   }
 
-  getErrorMessage(fieldName: string): string {
-    const control = this.clientForm.get(fieldName);
-
-    if (control?.errors && (control.dirty || control.touched)) {
-      const firstError = Object.keys(control.errors)[0];
-      return this.validationMessages[fieldName]?.[firstError] || 'Erreur de validation';
-    }
-
-    return '';
+  ngAfterViewInit(): void {
+    this.showProgress();
+    this.holdFirstField();
   }
 
-  hasError(fieldName: string): boolean {
-    const control = this.clientForm.get(fieldName);
-    return control ? control.invalid && (control.dirty || control.touched) : false;
+  get submitLabel(): string {
+    if (this.isSending) {
+      return 'Création du compte…';
+    }
+    return this.step < STEPS.length - 1 ? 'Continuer' : 'Créer mon compte';
+  }
+
+  getError(name: string): string {
+    const control = this.clientForm.get(name);
+    const [error] = control?.touched ? Object.keys(control.errors ?? {}) : [];
+    return error ? ERRORS[name][error] : '';
+  }
+
+  holdField(event: FocusEvent): void {
+    this.fil?.hold((event.target as HTMLElement).closest<HTMLElement>('.control, .choices, .consent'));
+  }
+
+  goTo(step: number): void {
+    this.step = step;
+    this.failure = '';
+    this.cdr.detectChanges();
+    this.holdFirstField();
+    // Le titre de l'étape est lu et reste visible, même si le bouton était tout en bas.
+    const title = this.stepTitle.nativeElement;
+    title.focus({ preventScroll: true });
+    if (title.getBoundingClientRect().top < 90) {
+      title.scrollIntoView({ block: 'center' });
+    }
   }
 
   async onSubmit(): Promise<void> {
-    if (!this.clientForm.valid) {
-      this.markFormAsTouched();
-
-      Swal.fire({
-        icon: 'warning',
-        title: 'Formulaire incomplet',
-        text: 'Certains champs ne sont pas correctement remplis. Veuillez vérifier les informations en rouge.',
-        confirmButtonText: 'Compris'
-      });
+    if (this.isSending || !this.checkStep()) {
+      return;
+    }
+    if (this.step < STEPS.length - 1) {
+      this.goTo(this.step + 1);
       return;
     }
 
-    Swal.fire({
-      title: 'Création du compte',
-      text: 'Veuillez patienter...',
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
-
-    const payload = await this.buildRegistrationPayload();
-
-    this.authService.registerClient(payload).subscribe({
-      next: ({ token }) => {
+    this.setSending(true);
+    this.authService.registerClient(await this.buildRegistrationPayload()).subscribe({
+      next: async ({ token }) => {
         // Le nouveau membre entre directement, sans ressaisir ses identifiants.
         sessionStorage.setItem('token', token);
-        Swal.fire({
-          icon: 'success',
-          title: 'Bienvenue !',
-          text: 'Votre compte a été créé avec succès.',
-          timer: 2000,
-          showConfirmButton: false
-        }).then(() => {
-          this.router.navigate(['/dashboard']);
-        });
+        this.fil?.wait(false);
+        await this.fil?.complete();
+        this.router.navigate(['/dashboard']);
       },
       error: (error) => {
-        Swal.fire({
-          icon: 'error',
-          title: 'Inscription impossible',
-          text: this.getRegistrationErrorMessage(error),
-          confirmButtonText: 'Réessayer'
-        });
+        this.setSending(false);
+        this.showServerError(error);
       }
     });
+  }
+
+  private checkStep(): boolean {
+    const controls = STEPS[this.step].fields.map(name => this.clientForm.get(name)!);
+    if (controls.every(control => control.valid)) {
+      return true;
+    }
+    controls.forEach(control => control.markAsTouched());
+    this.focusError();
+    return false;
+  }
+
+  private focusError(): void {
+    this.cdr.detectChanges();
+    this.host.querySelector<HTMLElement>('.invalid :is(input, select)')?.focus();
+    this.fil?.refuse();
+  }
+
+  private holdFirstField(): void {
+    this.fil?.hold(this.host.querySelector<HTMLElement>('.control, .choices'));
+  }
+
+  /** Chaque réponse juste dessine une part du cœur ; la création du compte le ferme. */
+  private showProgress(): void {
+    const controls = Object.values(this.clientForm.controls);
+    this.fil?.progress((controls.filter(control => control.valid).length / controls.length) * 0.9);
+  }
+
+  private setSending(isSending: boolean): void {
+    this.isSending = isSending;
+    this.fil?.wait(isSending);
+  }
+
+  /** Une adresse ou un pseudo déjà pris : on ramène la personne au champ à corriger. */
+  private showServerError(error: any): void {
+    const code = error.backendError?.message || error.backendError?.error || error.error?.message;
+    const taken = code === 'USERNAME_EXISTS' ? 'username' : ['EMAIL_EXISTS', 'L email est deja utilise'].includes(code) ? 'email' : null;
+    if (taken) {
+      this.goTo(STEPS.findIndex(({ fields }) => fields.includes(taken)));
+      const control = this.clientForm.get(taken)!;
+      control.setErrors({ taken: true });
+      control.markAsTouched();
+      this.focusError();
+      return;
+    }
+    this.failure = this.getRegistrationErrorMessage(code);
+    this.fil?.refuse();
   }
 
   private passwordMatchValidator(control: AbstractControl) {
@@ -170,14 +223,8 @@ export class RegistrationFormComponent {
     return null;
   }
 
-  private markFormAsTouched(): void {
-    Object.keys(this.clientForm.controls).forEach(key => {
-      this.clientForm.get(key)?.markAsTouched();
-    });
-  }
-
   private async buildRegistrationPayload(): Promise<{ email: string; password: string; [key: string]: any }> {
-    const { confirmPassword, terms, locationConsent, ...clientData } = this.clientForm.value;
+    const { confirmPassword, terms, locationConsent, ...clientData } = this.clientForm.getRawValue();
     const acceptedAt = new Date().toISOString();
     const location = await this.getOptionalBrowserLocation();
 
@@ -221,15 +268,8 @@ export class RegistrationFormComponent {
     });
   }
 
-  private getRegistrationErrorMessage(error: any): string {
-    const backendMessage = error.backendError?.message || error.backendError?.error || error.error?.message;
-
-    switch (backendMessage) {
-      case 'EMAIL_EXISTS':
-      case 'L email est deja utilise':
-        return 'Cette adresse email est déjà utilisée.';
-      case 'USERNAME_EXISTS':
-        return 'Ce pseudo est déjà pris.';
+  private getRegistrationErrorMessage(code?: string): string {
+    switch (code) {
       case 'TERMS_AND_PRIVACY_REQUIRED':
         return 'Vous devez accepter les conditions générales et la politique de confidentialité.';
       case 'LOCATION_CONSENT_REQUIRED':
@@ -241,7 +281,7 @@ export class RegistrationFormComponent {
       case 'IP_BLOCKED':
         return 'Cette connexion a été bloquée pour des raisons de sécurité.';
       default:
-        return backendMessage || 'Une erreur est survenue lors de la création du compte.';
+        return code || 'Une erreur est survenue lors de la création du compte.';
     }
   }
 }

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AcceuilComponent }      from './pages/acceuil/acceuil.component';
+import { AccesComponent }        from './pages/acces/acces.component';
 import { ConnexionComponent }    from './pages/connexion/connexion.component';
 import { InscriptionComponent }  from './pages/inscription/inscription.component';
 import { DashboardComponent }    from './pages/dashboard/dashboard.component';
@@ -33,8 +34,15 @@ export const routes: Routes = [
     component: ContentComponent,
     children: [
       { path: '',               component: AcceuilComponent,     canActivate: [loginGuard] },
-      { path: 'connexion',      component: ConnexionComponent,   canActivate: [loginGuard], title: 'Connexion' },
-      { path: 'inscription',    component: InscriptionComponent, canActivate: [loginGuard], title: 'Inscription' },
+      // Même scène pour les deux : la photo et le fil d'or restent en place, seul le formulaire change.
+      {
+        path: '',
+        component: AccesComponent,
+        children: [
+          { path: 'connexion',   component: ConnexionComponent,   canActivate: [loginGuard], title: 'Connexion' },
+          { path: 'inscription', component: InscriptionComponent, canActivate: [loginGuard], title: 'Inscription' },
+        ],
+      },
       {
         path: 'comment-ca-marche',
         component: HowItWorksComponent,

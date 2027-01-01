@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  /* Hauteur de l'en-tête, qui est posé par-dessus la page. */
+  --header: 64px;
+}
+
+.scene {
+  background: var(--el-ivoire);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(460px, 42%);
+  overflow: clip;
+  position: relative;
+}
+
+/* La photo ne bouge pas quand on passe d'une page à l'autre : seul le formulaire change. */
+.photo {
+  align-self: start;
+  background: var(--el-nuit);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: var(--header);
+  position: sticky;
+  top: 0;
+  view-transition-name: acces-photo;
+}
+
+.photo img {
+  display: block;
+  filter: brightness(calc(0.66 + var(--progress, 0) * 0.42)) saturate(calc(0.72 + var(--progress, 0) * 0.36));
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 0;
+  transition: filter 700ms ease;
+  width: 100%;
+}
+
+.side {
+  align-content: center;
+  display: grid;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--header) + 40px) 48px 56px;
+}
+
+.side ::ng-deep > :not(router-outlet) {
+  max-width: 440px;
+  width: 100%;
+}
+
+/* ── Fil ────────────────────────────────────────────────── */
+.fil {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  view-transition-name: acces-fil;
+  width: 100%;
+  z-index: 2;
+}
+
+.fil path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.guide {
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-dasharray: 1 11;
+  stroke-width: 2;
+}
+
+.strand,
+.thread {
+  stroke: #dcb475;
+  stroke-width: 3.5;
+  transition: stroke 300ms ease;
+}
+
+.strand {
+  filter: drop-shadow(0 0 7px rgba(255, 205, 128, 0.75));
+}
+
+.thread {
+  filter: drop-shadow(0 2px 2px rgba(47, 17, 27, 0.25));
+  stroke-width: 3;
+}
+
+.knot {
+  fill: #b98d4b;
+  stroke: var(--el-ivoire);
+  stroke-width: 2;
+  transition: opacity 300ms ease;
+}
+
+.refused :is(.strand, .thread) {
+  stroke: #e2717c;
+}
+
+/* Pendant l'attente, une lueur parcourt le cœur. */
+.light {
+  opacity: 0;
+  stroke: #fff3d6;
+  stroke-dasharray: 9 91;
+  stroke-width: 4;
+  transition: opacity 250ms ease;
+}
+
+.waiting .light {
+  animation: run 1.3s linear infinite;
+  opacity: 1;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.complete .strand {
+  filter: drop-shadow(0 0 16px rgba(255, 214, 140, 1));
+  stroke: #ffe0a6;
+}
+
+.complete :is(.guide, .knot) {
+  opacity: 0;
+}
+
+.sparks {
+  fill: #ffe3ad;
+}
+
+/* Téléphone et petite tablette : la photo devient un bandeau, le formulaire reste visible tout de suite. */
+@media (max-width: 900px) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo {
+    height: calc(var(--header) + clamp(160px, 24vh, 300px));
+    position: relative;
+  }
+
+  .photo img {
+    object-position: 54% 12%;
+  }
+
+  .side {
+    align-content: start;
+    min-height: 0;
+    padding: 30px 20px 48px;
+  }
+
+  .strand {
+    stroke-width: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img,
+  .waiting .light {
+    animation: none;
+    transition: none;
+  }
+}

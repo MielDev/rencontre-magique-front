@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { RegistrationFormComponent } from '../../components/registration-form/registration-form.component';
 
 @Component({
   selector: 'app-inscription',
   standalone: true,
-  imports: [RouterLink, RegistrationFormComponent],
+  imports: [RegistrationFormComponent],
   templateUrl: './inscription.component.html',
-  styleUrl: './inscription.component.css'
+  styleUrl: '../acces/formulaire.css',
+  styles: 'app-registration-form { border-top: 1px solid var(--el-bord); padding-top: 24px; }'
 })
 export class InscriptionComponent {}

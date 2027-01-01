@@ -1,0 +1,170 @@
+/* Champs et boutons communs à la connexion et à l'inscription. */
+:host {
+  color: var(--el-encre);
+  display: block;
+}
+
+h1 {
+  color: var(--el-bordeaux);
+  font-size: clamp(2.5rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+
+.intro {
+  color: var(--el-gris);
+  line-height: 1.6;
+  margin: 0 0 30px;
+}
+
+form {
+  display: grid;
+  gap: 20px;
+}
+
+.field {
+  border: 0;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.field > :is(label, legend) {
+  color: var(--el-bordeaux);
+  float: none;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
+}
+
+/* Une légende ne profite pas de l'écart de la grille. */
+.field > legend + * {
+  margin-top: 8px;
+}
+
+.control {
+  position: relative;
+}
+
+.control :is(input, select) {
+  background: #fff;
+  border: 1px solid #a58e7c;
+  border-radius: 8px;
+  color: var(--el-encre);
+  font-size: 1rem;
+  height: 54px;
+  padding: 0 16px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  width: 100%;
+}
+
+.control input[type='password'],
+.control input.secret {
+  padding-right: 56px;
+}
+
+.control input::placeholder {
+  color: #7d6a72;
+}
+
+.control :is(input, select):focus,
+.choices:focus-within,
+.consent:focus-within {
+  border-color: var(--el-or);
+  box-shadow: 0 0 0 3px rgba(198, 164, 106, 0.32);
+  outline: none;
+}
+
+.invalid .control :is(input, select),
+.invalid .choices,
+.consent.invalid {
+  border-color: var(--el-erreur);
+}
+
+.eye {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--el-prune);
+  cursor: pointer;
+  font-size: 1.15rem;
+  height: 44px;
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 44px;
+}
+
+.error {
+  color: var(--el-erreur);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.submit {
+  align-items: center;
+  background: var(--el-champagne);
+  border: 0;
+  border-radius: 8px;
+  color: var(--el-bordeaux);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.04rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 54px;
+  padding: 12px 20px;
+  transition: background 160ms ease;
+  width: 100%;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--el-champagne-vif);
+}
+
+.submit:disabled {
+  cursor: progress;
+}
+
+.text-button,
+.switch a {
+  background: none;
+  border: 0;
+  color: var(--el-prune);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:is(.text-button, .switch a):hover {
+  color: var(--el-bordeaux);
+}
+
+.switch {
+  color: var(--el-gris);
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  h1 {
+    font-size: 2.4rem;
+  }
+
+  .intro {
+    margin-bottom: 22px;
+  }
+}

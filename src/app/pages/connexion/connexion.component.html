@@ -1,192 +1,95 @@
-<main class="rm-login-page">
-    <section id="connexion" class="login-section">
-        <div class="login-shell">
-            <div class="login-visual" aria-label="EasyLova">
-                <div class="visual-content">
-                    <h1>Reprenez votre conversation</h1>
-                    <p>
-                        Connectez-vous pour retrouver votre profil, vos échanges et votre tableau de bord personnel.
-                    </p>
-                </div>
+<ng-container *ngIf="mode === 'login'">
+  <h1>Bienvenue</h1>
+  <p class="intro">Entrez vos identifiants pour accéder à votre espace EasyLova.</p>
+  <p class="notice" role="status" *ngIf="notice">{{ notice }}</p>
 
-                <div class="visual-note">
-                    <i class="bi bi-shield-check" aria-hidden="true"></i>
-                    <span>Accès sécurisé et réservé au propriétaire du compte.</span>
-                </div>
-            </div>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" (focusin)="holdField($event)" novalidate>
+    <div class="field" [class.invalid]="getError(loginForm, 'email')">
+      <label for="email">Adresse email</label>
+      <div class="control">
+        <input type="email" id="email" formControlName="email" autocomplete="email" placeholder="vous@exemple.com" aria-describedby="email-error">
+      </div>
+      <p class="error" id="email-error" *ngIf="getError(loginForm, 'email') as message">{{ message }}</p>
+    </div>
 
-            <div class="login-card" aria-labelledby="login-title">
-                <ng-container *ngIf="mode === 'login'">
-                    <div class="card-heading">
-                        <span class="eyebrow dark">Connexion</span>
-                        <h2 id="login-title">Bienvenue</h2>
-                        <p>Entrez vos identifiants pour accéder à votre espace EasyLova.</p>
-                    </div>
+    <div class="field" [class.invalid]="getError(loginForm, 'password')">
+      <label for="password">Mot de passe</label>
+      <div class="control">
+        <input class="secret" id="password" formControlName="password" autocomplete="current-password" aria-describedby="password-error"
+          [type]="passwordVisible ? 'text' : 'password'">
+        <button type="button" class="eye" (click)="passwordVisible = !passwordVisible"
+          [attr.aria-label]="passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+          <i class="bi" [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="error" id="password-error" *ngIf="getError(loginForm, 'password') as message">{{ message }}</p>
+    </div>
 
-                    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-                        <div class="form-field">
-                            <label for="email">Adresse email</label>
-                            <div class="input-shell">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                                <input type="email" id="email" formControlName="email" autocomplete="email"
-                                    placeholder="vous@exemple.com" />
-                            </div>
-                            <p class="field-error"
-                                *ngIf="loginForm.get('email')?.hasError('required') && (loginForm.get('email')?.touched || loginForm.get('email')?.dirty)">
-                                Adresse email requise.
-                            </p>
-                            <p class="field-error"
-                                *ngIf="loginForm.get('email')?.hasError('email') && (loginForm.get('email')?.touched || loginForm.get('email')?.dirty)">
-                                Adresse email invalide.
-                            </p>
-                        </div>
+    <div class="options">
+      <label class="remember">
+        <input type="checkbox" formControlName="rememberMe">
+        Rester connecté
+      </label>
+      <button type="button" class="text-button" (click)="showForgotPassword()">Mot de passe oublié ?</button>
+    </div>
 
-                        <div class="form-field">
-                            <label for="password">Mot de passe</label>
-                            <div class="input-shell">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <input id="password" formControlName="password" autocomplete="current-password"
-                                    placeholder="Votre mot de passe" [type]="passwordVisible ? 'text' : 'password'" />
-                                <button type="button" class="password-toggle" (click)="togglePasswordVisibility()"
-                                    [attr.aria-label]="passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
-                                    <i class="bi" [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"
-                                        aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <p class="field-error"
-                                *ngIf="loginForm.get('password')?.hasError('required') && (loginForm.get('password')?.touched || loginForm.get('password')?.dirty)">
-                                Mot de passe requis.
-                            </p>
-                        </div>
+    <p class="error" role="alert" *ngIf="failure">{{ failure }}</p>
+    <button type="submit" class="submit" [disabled]="isLoading">{{ isLoading ? 'Connexion…' : 'Se connecter' }}</button>
+  </form>
 
-                        <div class="form-options">
-                            <label class="remember-option" for="remember-me">
-                                <input type="checkbox" id="remember-me" formControlName="rememberMe" />
-                                <span>Rester connecté</span>
-                            </label>
+  <p class="switch">Pas encore membre ? <a routerLink="/inscription">Créer un profil</a></p>
+</ng-container>
 
-                            <button type="button" class="link-button" (click)="showForgotPassword()">
-                                Mot de passe oublié ?
-                            </button>
-                        </div>
+<ng-container *ngIf="mode === 'forgot'">
+  <h1>Mot de passe oublié</h1>
+  <p class="intro">Indiquez votre adresse email. Si un compte existe, un lien de réinitialisation sera envoyé.</p>
 
-                        <button type="submit" class="login-submit" [disabled]="loginForm.invalid || isLoading">
-                            <span>{{ isLoading ? 'Connexion...' : 'Se connecter' }}</span>
-                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                        </button>
-                    </form>
+  <form [formGroup]="forgotPasswordForm" (ngSubmit)="onForgotPassword()" (focusin)="holdField($event)" novalidate>
+    <div class="field" [class.invalid]="getError(forgotPasswordForm, 'email')">
+      <label for="forgot-email">Adresse email</label>
+      <div class="control">
+        <input type="email" id="forgot-email" formControlName="email" autocomplete="email" placeholder="vous@exemple.com" aria-describedby="forgot-error">
+      </div>
+      <p class="error" id="forgot-error" *ngIf="getError(forgotPasswordForm, 'email') as message">{{ message }}</p>
+    </div>
 
-                    <div class="register-strip">
-                        <span>Pas encore membre ?</span>
-                        <a routerLink="/inscription">Créer un profil</a>
-                    </div>
-                </ng-container>
+    <p class="error" role="alert" *ngIf="failure">{{ failure }}</p>
+    <button type="submit" class="submit" [disabled]="isLoading">{{ isLoading ? 'Envoi…' : 'Recevoir le lien' }}</button>
+  </form>
 
-                <ng-container *ngIf="mode === 'forgot'">
-                    <div class="card-heading">
-                        <span class="eyebrow dark">Récupération</span>
-                        <h2 id="login-title">Mot de passe oublié</h2>
-                        <p>
-                            Indiquez votre adresse email. Si un compte existe, un lien de réinitialisation sera envoyé.
-                        </p>
-                    </div>
+  <p class="switch"><button type="button" class="text-button" (click)="showLogin()">Retour à la connexion</button></p>
+</ng-container>
 
-                    <form [formGroup]="forgotPasswordForm" (ngSubmit)="onForgotPassword()" novalidate>
-                        <div class="form-field">
-                            <label for="forgot-email">Adresse email</label>
-                            <div class="input-shell">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                                <input type="email" id="forgot-email" formControlName="email" autocomplete="email"
-                                    placeholder="vous@exemple.com" />
-                            </div>
-                            <p class="field-error"
-                                *ngIf="forgotPasswordForm.get('email')?.hasError('required') && (forgotPasswordForm.get('email')?.touched || forgotPasswordForm.get('email')?.dirty)">
-                                Adresse email requise.
-                            </p>
-                            <p class="field-error"
-                                *ngIf="forgotPasswordForm.get('email')?.hasError('email') && (forgotPasswordForm.get('email')?.touched || forgotPasswordForm.get('email')?.dirty)">
-                                Adresse email invalide.
-                            </p>
-                        </div>
+<ng-container *ngIf="mode === 'reset'">
+  <h1>Choisir un mot de passe</h1>
+  <p class="intro">Votre lien est valide pour une durée limitée. Choisissez un mot de passe difficile à deviner.</p>
 
-                        <button type="submit" class="login-submit" [disabled]="forgotPasswordForm.invalid || isLoading">
-                            <span>{{ isLoading ? 'Envoi...' : 'Recevoir le lien' }}</span>
-                            <i class="bi bi-envelope-arrow-up" aria-hidden="true"></i>
-                        </button>
-                    </form>
+  <form [formGroup]="resetPasswordForm" (ngSubmit)="onResetPassword()" (focusin)="holdField($event)" novalidate>
+    <div class="field" [class.invalid]="getError(resetPasswordForm, 'password')">
+      <label for="new-password">Nouveau mot de passe</label>
+      <div class="control">
+        <input class="secret" id="new-password" formControlName="password" autocomplete="new-password" placeholder="Au moins 6 caractères"
+          aria-describedby="new-password-error" [type]="passwordVisible ? 'text' : 'password'">
+        <button type="button" class="eye" (click)="passwordVisible = !passwordVisible"
+          [attr.aria-label]="passwordVisible ? 'Masquer les mots de passe' : 'Afficher les mots de passe'">
+          <i class="bi" [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="error" id="new-password-error" *ngIf="getError(resetPasswordForm, 'password') as message">{{ message }}</p>
+    </div>
 
-                    <div class="register-strip">
-                        <button type="button" class="link-button" (click)="showLogin()">Retour à la connexion</button>
-                    </div>
-                </ng-container>
+    <div class="field" [class.invalid]="getError(resetPasswordForm, 'confirmPassword')">
+      <label for="confirm-password">Confirmer le mot de passe</label>
+      <div class="control">
+        <input id="confirm-password" formControlName="confirmPassword" autocomplete="new-password" aria-describedby="confirm-password-error"
+          [type]="passwordVisible ? 'text' : 'password'">
+      </div>
+      <p class="error" id="confirm-password-error" *ngIf="getError(resetPasswordForm, 'confirmPassword') as message">{{ message }}</p>
+    </div>
 
-                <ng-container *ngIf="mode === 'reset'">
-                    <div class="card-heading">
-                        <span class="eyebrow dark">Nouveau mot de passe</span>
-                        <h2 id="login-title">Choisir un mot de passe</h2>
-                        <p>Votre lien est valide pour une durée limitée. Choisissez un mot de passe difficile à deviner.</p>
-                    </div>
+    <p class="error" role="alert" *ngIf="failure">{{ failure }}</p>
+    <button type="submit" class="submit" [disabled]="isLoading">{{ isLoading ? 'Mise à jour…' : 'Mettre à jour' }}</button>
+  </form>
 
-                    <form [formGroup]="resetPasswordForm" (ngSubmit)="onResetPassword()" novalidate>
-                        <div class="form-field">
-                            <label for="new-password">Nouveau mot de passe</label>
-                            <div class="input-shell">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <input id="new-password" formControlName="password" autocomplete="new-password"
-                                    placeholder="Au moins 6 caractères"
-                                    [type]="newPasswordVisible ? 'text' : 'password'" />
-                                <button type="button" class="password-toggle" (click)="toggleNewPasswordVisibility()"
-                                    [attr.aria-label]="newPasswordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
-                                    <i class="bi" [ngClass]="newPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
-                                        aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <p class="field-error"
-                                *ngIf="resetPasswordForm.get('password')?.hasError('required') && (resetPasswordForm.get('password')?.touched || resetPasswordForm.get('password')?.dirty)">
-                                Nouveau mot de passe requis.
-                            </p>
-                            <p class="field-error"
-                                *ngIf="resetPasswordForm.get('password')?.hasError('minlength') && (resetPasswordForm.get('password')?.touched || resetPasswordForm.get('password')?.dirty)">
-                                Le mot de passe doit contenir au moins 6 caractères.
-                            </p>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="confirm-password">Confirmer le mot de passe</label>
-                            <div class="input-shell">
-                                <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                                <input id="confirm-password" formControlName="confirmPassword" autocomplete="new-password"
-                                    placeholder="Confirmez le mot de passe"
-                                    [type]="confirmPasswordVisible ? 'text' : 'password'" />
-                                <button type="button" class="password-toggle" (click)="toggleConfirmPasswordVisibility()"
-                                    [attr.aria-label]="confirmPasswordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
-                                    <i class="bi" [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
-                                        aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <p class="field-error"
-                                *ngIf="resetPasswordForm.get('confirmPassword')?.hasError('required') && (resetPasswordForm.get('confirmPassword')?.touched || resetPasswordForm.get('confirmPassword')?.dirty)">
-                                Confirmation requise.
-                            </p>
-                            <p class="field-error" *ngIf="passwordsDoNotMatch()">
-                                Les mots de passe ne correspondent pas.
-                            </p>
-                        </div>
-
-                        <button type="submit" class="login-submit" [disabled]="resetPasswordForm.invalid || isLoading">
-                            <span>{{ isLoading ? 'Mise à jour...' : 'Mettre à jour' }}</span>
-                            <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                        </button>
-                    </form>
-
-                    <div class="register-strip">
-                        <button type="button" class="link-button" (click)="showLogin()">Retour à la connexion</button>
-                    </div>
-                </ng-container>
-            </div>
-        </div>
-    </section>
-
-    <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter...">
-    </app-heart-loader>
-</main>
+  <p class="switch"><button type="button" class="text-button" (click)="showLogin()">Retour à la connexion</button></p>
+</ng-container>
