@@ -41,8 +41,8 @@ export class FaqComponent {
         },
         {
           question: 'Comment supprimer mon compte ?',
-          answer: "Écrivez-nous depuis l'adresse e-mail de votre compte en demandant sa suppression.",
-          link: { label: 'Voir les adresses de contact', path: '/contact' },
+          answer: "En bas de la page « Mon profil », choisissez « Supprimer mon compte » et confirmez avec votre mot de passe. Votre profil, vos photos et vos messages sont effacés définitivement, et les jetons restants sont perdus.",
+          link: { label: 'Aller à mon profil', path: '/dashboard/profile-client' },
         },
       ],
     },
