@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { HeartBox, Point, placeHeart, traceStrand } from '../../pages/acces/coeur';
+import { DRAW_SECONDS, getDrawnPart, HeartBox, Point, placeHeart, traceStrand } from '../../pages/acces/coeur';
 import { Rope } from '../../pages/acces/corde';
 import { FilEvent, FilService } from '../../pages/acces/fil.service';
 import { getReadLength, Mark, Stop, traceStops } from '../../pages/acces/parcours';
@@ -13,7 +13,7 @@ const COMPLETE_MS = 950;
 
 /**
  * Le fil d'or de l'accueil. Il dessine le cœur autour du couple, descend la page au rythme du défilement
- * en entourant les trois étapes, puis forme un second cœur à mesure que l'inscription se remplit.
+ * en entourant les trois étapes, puis dessine un second cœur à côté de l'inscription.
  * Les éléments à suivre portent « data-fil ».
  */
 @Component({
@@ -28,7 +28,6 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
   @ViewChild('rope') private ropeLine!: ElementRef<SVGPathElement>;
   @ViewChild('heroStrand') private heroStrand!: ElementRef<SVGPathElement>;
   @ViewChild('heroMirror') private heroMirror!: ElementRef<SVGPathElement>;
-  @ViewChild('guide') private guide!: ElementRef<SVGPathElement>;
   @ViewChild('formStrand') private formStrand!: ElementRef<SVGPathElement>;
   @ViewChild('formMirror') private formMirror!: ElementRef<SVGPathElement>;
   @ViewChild('light') private light!: ElementRef<SVGPathElement>;
@@ -53,8 +52,8 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
   private isCompact = false;
   private marks: Mark[] = [];
   private drawn = 0;
-  private formGoal = 0;
-  private formDrawn = 0;
+  /** Temps passé à dessiner le second cœur, en secondes. */
+  private formDrawTime = 0;
   private held: HTMLElement | null = null;
   private heroEnd: Point = { x: 0, y: 0 };
   private button: Point = { x: 0, y: 0 };
@@ -98,9 +97,6 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
 
   private react(event: FilEvent): void {
     switch (event.type) {
-      case 'progress':
-        this.formGoal = event.value;
-        break;
       case 'hold':
         this.held = event.element;
         break;
@@ -113,7 +109,6 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
         this.later(() => (this.isRefused = false), REFUSED_MS);
         break;
       case 'complete':
-        this.formGoal = 1;
         this.held = null;
         this.isComplete = true;
         this.later(event.done, this.hasReducedMotion ? 0 : COMPLETE_MS);
@@ -163,7 +158,6 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     const left = traceStrand(form, true);
     this.formStrand.nativeElement.setAttribute('d', right);
     this.formMirror.nativeElement.setAttribute('d', left);
-    this.guide.nativeElement.setAttribute('d', right + left);
     this.light.nativeElement.setAttribute('d', right + left);
 
     this.marks = traceStops(this.thread.nativeElement, this.getStops(button, form));
@@ -254,8 +248,8 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
 
     this.show(this.heroStrand, 1 - (1 - opening) ** 3);
     this.show(this.heroMirror, 1 - (1 - opening) ** 3);
-    this.show(this.formStrand, this.formDrawn);
-    this.show(this.formMirror, this.formDrawn);
+    this.show(this.formStrand, getDrawnPart(this.formDrawTime));
+    this.show(this.formMirror, getDrawnPart(this.formDrawTime));
     this.thread.nativeElement.style.strokeDasharray = `${this.drawn} 99999`;
     this.thread.nativeElement.style.opacity = this.drawn < 1 ? '0' : '1';
     energy += opening < 1 ? 1 : 0;
@@ -275,11 +269,11 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
   /** Sans animation : tout est dessiné, les fils sont posés à leur place. */
   private settle(goal: number): number {
     this.drawn = goal;
-    this.formDrawn = this.formGoal;
+    this.formDrawTime = DRAW_SECONDS;
     if (!this.isCompact) {
       this.heroRope.place(this.heroEnd, this.button);
       this.ropeLine.nativeElement.setAttribute('d', this.heroRope.toPath());
-      this.formRope.place(this.getFormTip(), this.getHold());
+      this.formRope.place(this.getFormTail(), this.getHold());
       this.renderFormRope(true);
     }
     return 0;
@@ -289,19 +283,20 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     const steps = Math.max(1, Math.round(elapsed * 120));
     const dt = elapsed / steps;
     const hasHeroRope = !this.isCompact && opening > 0.15;
-    // Le second cœur n'accroche le formulaire qu'une fois le fil arrivé jusqu'à lui.
-    const hasFormRope = !this.isCompact && this.drawn > this.marks[this.marks.length - 1].length - 4;
+    // Le second cœur se dessine une fois le fil arrivé jusqu'à lui, et s'accroche alors au formulaire.
+    const hasArrived = this.formDrawTime > 0 || this.drawn > this.marks[this.marks.length - 1].length - 4;
+    const hasFormRope = !this.isCompact && hasArrived;
     let energy = 0;
 
     for (let step = 0; step < steps; step++) {
       this.drawn += (goal - this.drawn) * Math.min(1, dt * 7);
-      this.formDrawn += (this.formGoal - this.formDrawn) * Math.min(1, dt * 5);
-      energy = Math.abs(goal - this.drawn) * 0.5 + Math.abs(this.formGoal - this.formDrawn) * 400;
+      this.formDrawTime = hasArrived ? Math.min(DRAW_SECONDS, this.formDrawTime + dt) : 0;
+      energy = Math.abs(goal - this.drawn) * 0.5 + (hasArrived && this.formDrawTime < DRAW_SECONDS ? 1 : 0);
       if (hasHeroRope) {
         energy += this.heroRope.step(this.heroEnd, this.button, dt);
       }
       if (hasFormRope) {
-        energy += this.formRope.step(this.getFormTip(), this.getHold(), dt);
+        energy += this.formRope.step(this.getFormTail(), this.getHold(), dt);
       }
     }
 
@@ -316,15 +311,15 @@ export class FilAccueilComponent implements AfterViewInit, OnDestroy {
     this.knot.nativeElement.setAttribute('transform', `translate(${this.formRope.end.x.toFixed(1)} ${this.formRope.end.y.toFixed(1)})`);
   }
 
-  private getFormTip(): Point {
-    const line = this.formStrand.nativeElement;
-    const { x, y } = line.getPointAtLength(line.getTotalLength() * this.formDrawn);
+  /** Bout du nœud, sous le second cœur, du côté du formulaire. */
+  private getFormTail(): Point {
+    const { x, y } = this.formMirror.nativeElement.getPointAtLength(0);
     return { x, y };
   }
 
   private getHold(): Point {
     if (!this.held?.isConnected) {
-      return this.getFormTip();
+      return this.getFormTail();
     }
     // Le nœud se pose sur le bord du formulaire, à la hauteur du champ.
     const { top, height } = this.getBox(this.held);

@@ -19,6 +19,15 @@ const STRAND: [string, ...number[]][] = [
   ['C', 80, 70, 100, 53, 100, 29], ['C', 100, 11, 87, 0, 73, 0], ['C', 62, 0, 53, 7, 50, 19]
 ];
 
+/** Temps que met le fil à dessiner le cœur tout seul, en secondes. */
+export const DRAW_SECONDS = 2.4;
+
+/** Part du cœur dessinée après ce temps : départ et arrivée en douceur. */
+export function getDrawnPart(seconds: number): number {
+  const t = Math.min(1, seconds / DRAW_SECONDS);
+  return t * t * (3 - 2 * t);
+}
+
 /** Tracé SVG d'un des deux brins. L'autre est son reflet. */
 export function traceStrand({ left, top, size }: HeartBox, isMirrored = false): string {
   return STRAND.map(([command, ...values]) =>

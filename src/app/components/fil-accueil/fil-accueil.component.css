@@ -26,14 +26,8 @@ path {
   stroke-width: 3.5;
 }
 
-.heart > path:not(.guide, .light, .held) {
+.heart > path:not(.light, .held) {
   filter: drop-shadow(0 0 7px rgba(255, 205, 128, 0.6));
-}
-
-.heart .guide {
-  stroke: rgba(255, 255, 255, 0.34);
-  stroke-dasharray: 1 11;
-  stroke-width: 2;
 }
 
 .heart .held {
@@ -46,7 +40,7 @@ path {
   stroke-width: 2;
 }
 
-.refused path:not(.guide) {
+.refused path {
   stroke: #e2717c;
 }
 
@@ -73,7 +67,7 @@ path {
   stroke: #ffe0a6;
 }
 
-.complete :is(.guide, .knot) {
+.complete .knot {
   opacity: 0;
 }
 

@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Point, placeHeart, traceStrand } from './coeur';
+import { DRAW_SECONDS, getDrawnPart, Point, placeHeart, traceStrand } from './coeur';
 import { Rope } from './corde';
 import { FilEvent, FilService } from './fil.service';
 
@@ -10,7 +10,8 @@ const COMPLETE_MS = 950;
 
 /**
  * Scène commune à la connexion et à l'inscription : la photo, et le fil d'or.
- * Deux brins montent autour des visages à chaque champ juste, et se rejoignent quand c'est accepté.
+ * À l'arrivée, le fil dessine tout seul un cœur autour des visages, puis vient se nouer au champ en cours.
+ * La photo s'éclaire à mesure que les champs sont justes, et le cœur brille quand c'est accepté.
  */
 @Component({
   selector: 'app-acces',
@@ -27,7 +28,6 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
   @ViewChild('heart') private heart!: ElementRef<SVGGElement>;
   @ViewChild('strand') private strand!: ElementRef<SVGPathElement>;
   @ViewChild('mirror') private mirror!: ElementRef<SVGPathElement>;
-  @ViewChild('guide') private guide!: ElementRef<SVGPathElement>;
   @ViewChild('light') private light!: ElementRef<SVGPathElement>;
   @ViewChild('thread') private thread!: ElementRef<SVGPathElement>;
   @ViewChild('knot') private knot!: ElementRef<SVGCircleElement>;
@@ -47,8 +47,10 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
   private lastTime = 0;
   private hasReducedMotion = false;
   private strandLength = 0;
-  private goal = 0;
-  private drawn = 0;
+  /** Part des champs justes, qui éclaire la photo. */
+  private progress = 0;
+  /** Temps passé à dessiner le cœur, en secondes. */
+  private drawTime = 0;
   private held: HTMLElement | null = null;
   private readonly rope = new Rope();
 
@@ -68,7 +70,7 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
       window.addEventListener('scroll', this.wake, { passive: true });
       window.addEventListener('pointermove', this.followPointer, { passive: true });
     });
-    this.scene.nativeElement.style.setProperty('--progress', String(this.goal));
+    this.scene.nativeElement.style.setProperty('--progress', String(this.progress));
     this.measure();
   }
 
@@ -86,7 +88,7 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
   private react(event: FilEvent): void {
     switch (event.type) {
       case 'progress':
-        this.goal = event.value;
+        this.progress = event.value;
         break;
       case 'hold':
         this.held = event.element;
@@ -100,13 +102,13 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
         this.later(() => (this.isRefused = false), REFUSED_MS);
         break;
       case 'complete':
-        this.goal = 1;
+        this.progress = 1;
         this.held = null;
         this.isComplete = true;
         this.later(event.done, this.hasReducedMotion ? 0 : COMPLETE_MS);
         break;
     }
-    this.scene?.nativeElement.style.setProperty('--progress', String(this.goal));
+    this.scene?.nativeElement.style.setProperty('--progress', String(this.progress));
     this.cdr.markForCheck();
     this.wake();
   }
@@ -134,7 +136,6 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
     const other = traceStrand(box, true);
     this.strand.nativeElement.setAttribute('d', right);
     this.mirror.nativeElement.setAttribute('d', other);
-    this.guide.nativeElement.setAttribute('d', right + other);
     this.light.nativeElement.setAttribute('d', right + other);
     this.strandLength = this.strand.nativeElement.getTotalLength();
     this.wake();
@@ -145,15 +146,16 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
     return this.photo.nativeElement.offsetTop;
   }
 
-  private getTip(): Point {
-    const { x, y } = this.strand.nativeElement.getPointAtLength(this.strandLength * this.drawn);
+  /** Bout du nœud, sous le cœur, du côté du formulaire : c'est de là que part le fil. */
+  private getTail(): Point {
+    const { x, y } = this.mirror.nativeElement.getPointAtLength(0);
     return { x, y: y + this.getPhotoShift() };
   }
 
   /** Bord gauche du champ tenu. Sur téléphone, le haut du formulaire : le fil ne doit pas barrer les textes. */
-  private getHold(tip: Point): Point {
+  private getHold(tail: Point): Point {
     if (!this.held?.isConnected) {
-      return tip;
+      return tail;
     }
     const isStacked = window.matchMedia('(max-width: 900px)').matches;
     const box = this.held.getBoundingClientRect();
@@ -186,7 +188,7 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
 
     const isMoving = this.hasReducedMotion ? this.settle() : this.move(elapsed);
     this.render();
-    if (this.isComplete && this.drawn > 0.95 && !this.sparks.nativeElement.childElementCount) {
+    if (this.isComplete && !this.sparks.nativeElement.childElementCount) {
       this.scatter();
     }
     if (isMoving) {
@@ -196,9 +198,9 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
 
   /** Sans animation : le fil est posé à sa place, avec son creux naturel. */
   private settle(): boolean {
-    this.drawn = this.goal;
-    const tip = this.getTip();
-    this.rope.place(tip, this.getHold(tip));
+    this.drawTime = DRAW_SECONDS;
+    const tail = this.getTail();
+    this.rope.place(tail, this.getHold(tail));
     return false;
   }
 
@@ -208,26 +210,27 @@ export class AccesComponent implements AfterViewInit, OnDestroy {
     let energy = 0;
 
     for (let step = 0; step < steps; step++) {
-      this.drawn += (this.goal - this.drawn) * Math.min(1, dt * 5);
-      const tip = this.getTip();
-      energy = this.rope.step(tip, this.getHold(tip), dt) + Math.abs(this.goal - this.drawn) * 400;
+      this.drawTime = Math.min(DRAW_SECONDS, this.drawTime + dt);
+      const tail = this.getTail();
+      energy = this.rope.step(tail, this.getHold(tail), dt) + (this.drawTime < DRAW_SECONDS ? 1 : 0);
     }
     return energy > 0.6;
   }
 
   private render(): void {
     this.heart.nativeElement.setAttribute('transform', `translate(0 ${this.getPhotoShift()})`);
+    const drawn = getDrawnPart(this.drawTime);
     for (const { nativeElement } of [this.strand, this.mirror]) {
-      nativeElement.style.strokeDasharray = `${this.strandLength * this.drawn} ${this.strandLength * 2}`;
+      nativeElement.style.strokeDasharray = `${this.strandLength * drawn} ${this.strandLength * 2}`;
       // Un trait de longueur nulle laisserait un point rond au départ.
-      nativeElement.style.opacity = this.drawn < 0.002 ? '0' : '1';
+      nativeElement.style.opacity = drawn < 0.002 ? '0' : '1';
     }
 
     this.thread.nativeElement.setAttribute('d', this.rope.toPath());
     this.knot.nativeElement.setAttribute('transform', `translate(${this.rope.end.x.toFixed(1)} ${this.rope.end.y.toFixed(1)})`);
   }
 
-  /** Poussière d'or quand le cœur se ferme. */
+  /** Poussière d'or quand la demande est acceptée. */
   private scatter(): void {
     if (this.hasReducedMotion) {
       return;

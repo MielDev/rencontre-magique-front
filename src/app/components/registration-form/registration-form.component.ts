@@ -179,7 +179,7 @@ export class RegistrationFormComponent implements AfterViewInit {
     this.fil?.hold(this.host.querySelector<HTMLElement>('.control, .choices'));
   }
 
-  /** Chaque réponse juste dessine une part du cœur ; la création du compte le ferme. */
+  /** La photo s'éclaire à chaque réponse juste. */
   private showProgress(): void {
     const controls = Object.values(this.clientForm.controls);
     this.fil?.progress((controls.filter(control => control.valid).length / controls.length) * 0.9);

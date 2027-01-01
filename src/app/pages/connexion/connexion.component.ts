@@ -187,7 +187,7 @@ export class ConnexionComponent implements OnInit, AfterViewInit {
     control?.querySelector('input')?.focus({ preventScroll: true });
   }
 
-  /** Chaque champ juste dessine une part du cœur ; la connexion réussie le ferme. */
+  /** La photo s'éclaire à chaque champ juste. */
   private showProgress(): void {
     const form = { login: this.loginForm, forgot: this.forgotPasswordForm, reset: this.resetPasswordForm }[this.mode];
     const fields = Object.entries(form.controls).filter(([name]) => name !== 'rememberMe');

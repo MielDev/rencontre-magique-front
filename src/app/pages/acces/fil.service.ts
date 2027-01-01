@@ -18,7 +18,7 @@ export class FilService {
   private readonly events = new Subject<FilEvent>();
   readonly events$ = this.events.asObservable();
 
-  /** Part du cœur déjà dessinée, de 0 à 1. Il ne se ferme qu'avec complete(). */
+  /** Part des champs justes, de 0 à 1 : la photo s'éclaire avec elle. */
   progress(value: number): void {
     this.events.next({ type: 'progress', value });
   }
@@ -38,7 +38,7 @@ export class FilService {
     this.events.next({ type: 'refuse' });
   }
 
-  /** Ferme le cœur, puis rend la main. */
+  /** Fait briller le cœur, puis rend la main. */
   complete(): Promise<void> {
     return new Promise(done => this.events.next({ type: 'complete', done }));
   }

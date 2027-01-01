@@ -66,12 +66,6 @@
   stroke-linecap: round;
 }
 
-.guide {
-  stroke: rgba(255, 255, 255, 0.34);
-  stroke-dasharray: 1 11;
-  stroke-width: 2;
-}
-
 .strand,
 .thread {
   stroke: #dcb475;
@@ -124,7 +118,7 @@
   stroke: #ffe0a6;
 }
 
-.complete :is(.guide, .knot) {
+.complete .knot {
   opacity: 0;
 }
 
