@@ -1,4 +1,4 @@
-<p class="paypal-state" role="status" *ngIf="!error && (isLoading || !isReady)">
+<p class="paypal-state" [class.waiting]="!isLoading" role="status" *ngIf="!error && (isLoading || !isReady)">
   {{ isLoading ? 'Vérification de votre paiement…' : 'Chargement de PayPal…' }}
 </p>
 

@@ -54,6 +54,6 @@ export class OffersComponent implements OnInit {
     }
 
     this.packService.setPack(pack);
-    this.router.navigate(['/dashboard/paiement-step-2']);
+    this.router.navigate(['/dashboard/buy-coins']);
   }
 }

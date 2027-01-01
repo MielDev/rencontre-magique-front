@@ -1,15 +1,19 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnChanges, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
-import Swal from 'sweetalert2';
 import { PaymentPack } from '../../interfaces/payment-pack';
 import { CookieConsentService } from '../../services/cookie-consent.service';
 import { ClientService } from '../../services/client.service';
 import { SettingsService } from '../../services/settings.service';
 import { PaymentService } from '../../services/payment.service';
+
+export interface PaymentReceipt {
+  /** Faux si ce paiement avait déjà été enregistré. */
+  credited: boolean;
+  coins: number;
+}
 
 @Component({
   selector: 'app-paypal-payment',
@@ -18,20 +22,31 @@ import { PaymentService } from '../../services/payment.service';
   templateUrl: './paypal-payment.component.html',
   styleUrl: './paypal-payment.component.css'
 })
-export class PaypalPaymentComponent implements OnInit {
+export class PaypalPaymentComponent implements OnInit, OnChanges {
   @Input() selectedPack: PaymentPack | null = null;
+  @Output() paid = new EventEmitter<PaymentReceipt>();
   error = '';
   isLoading = false;
   isReady = false;
+  /** PayPal est inutilisable : changer de pack n'y fera rien. */
+  private isUnavailable = false;
   private isPackOutdated = false;
+  /** Pack de la commande en cours. La personne peut en choisir un autre pendant que PayPal est ouvert. */
+  private orderedPack: PaymentPack | null = null;
 
   constructor(
     private paymentService: PaymentService,
     private clientService: ClientService,
     private consent: CookieConsentService,
-    private router: Router,
-    private settings: SettingsService
+    private settings: SettingsService,
+    private zone: NgZone
   ) {}
+
+  ngOnChanges(): void {
+    if (!this.isUnavailable) {
+      this.error = '';
+    }
+  }
 
   async ngOnInit() {
     if (!this.selectedPack?.id) {
@@ -42,21 +57,26 @@ export class PaypalPaymentComponent implements OnInit {
     const clientId = (await this.settings.load().catch(() => null))?.paypalClientId;
     if (!clientId) {
       console.error('Identifiant PayPal non reçu : vérifiez PAYPAL_CLIENT_ID sur le serveur');
+      this.isUnavailable = true;
       this.error = 'Le paiement est momentanément indisponible. Réessayez plus tard.';
       return;
     }
 
     try {
       await this.initializePayPal(clientId);
-      this.isReady = true;
+      this.zone.run(() => (this.isReady = true));
     } catch (error) {
-      this.error = 'PayPal ne répond pas. Vérifiez votre connexion, puis rechargez la page.';
+      this.zone.run(() => {
+        this.isUnavailable = true;
+        this.error = 'PayPal ne répond pas. Vérifiez votre connexion, puis rechargez la page.';
+      });
       console.error(error);
     }
   }
 
   private async handlePaymentSuccess(orderId: string) {
-    if (!this.selectedPack?.id) {
+    const pack = this.orderedPack;
+    if (!pack?.id) {
       this.error = 'Pack invalide.';
       return;
     }
@@ -66,25 +86,17 @@ export class PaypalPaymentComponent implements OnInit {
 
     try {
       const result = await firstValueFrom(
-        this.paymentService.capturePayPalOrder(orderId, this.selectedPack.id)
+        this.paymentService.capturePayPalOrder(orderId, pack.id)
       );
 
       const transactionId = result.transaction?.providerCaptureId || result.transaction?.providerOrderId || orderId;
-      const amount = result.pack?.price ?? this.selectedPack.price;
-      const packId = result.pack?.id ?? this.selectedPack.id;
+      const amount = result.pack?.price ?? pack.price;
+      const packId = result.pack?.id ?? pack.id;
 
       this.consent.trackPurchase(transactionId, amount, packId);
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Paiement confirmé',
-        text: result.credited
-          ? 'Votre paiement est validé et vos jetons sont ajoutés.'
-          : 'Ce paiement était déjà validé.'
-      });
-
       this.clientService.balanceChanged$.next();
-      this.router.navigate(['/dashboard/chat']);
+      this.paid.emit({ credited: result.credited, coins: result.pack?.coins ?? pack.coins });
     } catch (error) {
       console.error('Erreur de validation PayPal:', error);
       this.error = 'Le paiement n’est pas encore confirmé. Attendez quelques minutes avant de réessayer : s’il a été encaissé, vos jetons seront ajoutés automatiquement.';
@@ -103,6 +115,7 @@ export class PaypalPaymentComponent implements OnInit {
       throw new Error('PayPal SDK indisponible');
     }
 
+    // PayPal appelle ces fonctions de son côté : sans zone.run, Angular n'afficherait pas le résultat.
     await (paypal as any).Buttons({
       style: {
         layout: 'vertical',
@@ -111,12 +124,14 @@ export class PaypalPaymentComponent implements OnInit {
         label: 'pay'
       },
 
-      createOrder: async () => {
+      createOrder: () => this.zone.run(async () => {
         if (!this.selectedPack?.id) {
           throw new Error('Pack invalide');
         }
 
+        this.error = '';
         this.isPackOutdated = false;
+        this.orderedPack = this.selectedPack;
         try {
           const response = await firstValueFrom(this.paymentService.createPayPalOrder(this.selectedPack));
           return response.orderId;
@@ -124,22 +139,18 @@ export class PaypalPaymentComponent implements OnInit {
           this.isPackOutdated = error instanceof HttpErrorResponse && [400, 409].includes(error.status);
           throw error;
         }
-      },
+      }),
 
-      onApprove: async (data: any) => {
-        await this.handlePaymentSuccess(data.orderID);
-      },
+      onApprove: (data: any) => this.zone.run(() => this.handlePaymentSuccess(data.orderID)),
 
-      onError: (err: any) => {
+      onError: (err: any) => this.zone.run(() => {
         this.error = this.isPackOutdated
-          ? 'Ce pack vient de changer et rien n’a été débité. Revenez à la liste des packs pour voir le nouveau prix.'
+          ? 'Ce pack vient de changer et rien n’a été débité. Rechargez la page pour voir le nouveau prix.'
           : 'Le paiement n’a pas abouti. Vous pouvez réessayer.';
         console.error('Erreur PayPal:', err);
-      },
+      }),
 
-      onCancel: () => {
-        this.error = 'Paiement annulé. Rien n’a été débité.';
-      }
+      onCancel: () => this.zone.run(() => (this.error = 'Paiement annulé. Rien n’a été débité.'))
     }).render('#paypal-button-container');
   }
 }

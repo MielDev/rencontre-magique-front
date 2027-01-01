@@ -1,76 +1,132 @@
-<main class="wallet">
+<main class="page">
   <div class="shell">
     <h1>Acheter des jetons</h1>
-    <p class="lead">
-      @if (messageCost) {
-        Envoyer un message coûte <strong>{{ messageCost }} jetons</strong>.
+    <p class="balance" role="status">
+      @if (balance !== null) {
+        Vous avez <strong>{{ balance | number: '1.0-0' : 'fr' }} jeton{{ balance > 1 ? 's' : '' }}</strong>@if (messageCost) {, de quoi envoyer {{ countMessages(balance) }} message{{ countMessages(balance) > 1 ? 's' : '' }}}.
       }
-      Chaque pack est un achat unique, sans abonnement.
+      @if (messageCost) {
+        Un message coûte {{ messageCost }} jetons.
+      }
     </p>
 
-    @if (packsError) {
-      <p role="alert">
-        Les packs n'ont pas pu être chargés.
-        <button type="button" class="retry" (click)="loadPacks()">Réessayer</button>
-      </p>
-    } @else if (!packs) {
-      <p role="status">Chargement des packs…</p>
+    @if (messageCost && balance !== null && packs?.length) {
+      <app-perles [owned]="countMessages(balance)" [added]="selected ? countMessages(selected.coins) : 0" [largest]="largestPack" />
     }
-    <ul class="cards packs">
-      @for (pack of packs; track pack.id) {
-        <li class="card-item pack" [class.featured]="pack.featured">
-          <h2>{{ pack.name }}</h2>
-          <p class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</p>
-          <p class="coins">{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</p>
-          @if (messagesFor(pack); as count) {
-            <p class="messages">soit {{ count }} messages</p>
-          }
-          <button type="button" class="button" [class.outline]="!pack.featured" (click)="selectPack(pack)"
-            [attr.aria-label]="'Choisir ' + pack.name">
-            Choisir ce pack
-          </button>
-        </li>
-      }
-    </ul>
-    <p class="note">Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire.</p>
 
-    <h2 id="historique" class="history-title">Mes achats</h2>
-    @if (historyError) {
-      <p role="alert">
-        Vos achats n'ont pas pu être chargés.
-        <button type="button" class="retry" (click)="loadHistory()">Réessayer</button>
-      </p>
-    } @else if (!history) {
-      <p role="status">Chargement de vos achats…</p>
-    } @else if (!history.length) {
-      <p>Vous n'avez encore rien acheté. Vos achats apparaîtront ici.</p>
+    @if (receipt) {
+      <section class="receipt" #receiptPanel tabindex="-1" aria-labelledby="receipt-title">
+        <h2 id="receipt-title">{{ receipt.credited ? 'Paiement confirmé' : 'Ce paiement était déjà validé' }}</h2>
+        @if (receipt.credited) {
+          <p>{{ receipt.coins | number: '1.0-0' : 'fr' }} jetons viennent d'être ajoutés à votre solde.</p>
+        }
+        <div>
+          <a class="button" routerLink="/dashboard/chat">Aller à mes messages</a>
+          <button type="button" class="text-button" (click)="receipt = null">Acheter un autre pack</button>
+        </div>
+      </section>
     } @else {
-      <table class="history" aria-labelledby="historique">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Jetons</th>
-            <th scope="col">Montant</th>
-            <th scope="col">Référence du paiement</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of history; track item.id) {
-            <tr>
-              <td>{{ item.date | date: 'd MMMM y, HH:mm' : undefined : 'fr' }}</td>
-              <td class="number">{{ item.coins | number: '1.0-0' : 'fr' }} jetons</td>
-              <td class="number">{{ item.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}
-                @if (item.refund; as refund) {
-                  <small class="refund">
-                    Remboursé : {{ refund.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}@if (refund.coins) {, {{ refund.coins | number: '1.0-0' : 'fr' }} jetons retirés}
-                  </small>
-                }
-              </td>
-              <td class="reference"><span>Référence </span>{{ item.reference }}</td>
-            </tr>
+      <div class="counter">
+        <div class="choose">
+          @if (packsError) {
+            <p role="alert">
+              Les packs n'ont pas pu être chargés.
+              <button type="button" class="text-button" (click)="loadPacks()">Réessayer</button>
+            </p>
+          } @else if (!packs) {
+            <p role="status">Chargement des packs…</p>
+          } @else {
+            <fieldset>
+              <legend>Choisissez un pack</legend>
+              @for (pack of packs; track pack.id) {
+                <label class="pack">
+                  <input type="radio" name="pack" [value]="pack.id" [checked]="selected?.id === pack.id" (change)="selectPack(pack)">
+                  <span class="amount">
+                    <strong>{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</strong>
+                    <small>{{ pack.name }}@if (messageCost) {, {{ countMessages(pack.coins) }} messages}</small>
+                  </span>
+                  <span class="price">{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</span>
+                </label>
+              }
+            </fieldset>
           }
-        </tbody>
-      </table>
+
+          @if (selected; as pack) {
+            <div class="thumb-bar">
+              <button type="button" class="button" (click)="goToPayment()">
+                Payer {{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <section class="ticket" #payment tabindex="-1" aria-labelledby="ticket-title">
+          <h2 id="ticket-title">Votre achat</h2>
+          @if (selected; as pack) {
+            <dl>
+              <div>
+                <dt>{{ pack.name }}</dt>
+                <dd>{{ pack.coins | number: '1.0-0' : 'fr' }} jetons</dd>
+              </div>
+              @if (balance !== null) {
+                <div>
+                  <dt>Solde après l'achat</dt>
+                  <dd>{{ balance + pack.coins | number: '1.0-0' : 'fr' }} jetons</dd>
+                </div>
+              }
+              <div class="total">
+                <dt>Total</dt>
+                <dd>{{ pack.price | currency: pack.currency : 'symbol' : '1.2-2' : 'fr' }}</dd>
+              </div>
+            </dl>
+            <app-paypal-payment [selectedPack]="pack" (paid)="onPaid($event)" />
+          } @else {
+            <p>Choisissez un pack pour voir le total et payer.</p>
+          }
+          <p class="note">Achat unique, sans abonnement. Le paiement passe par PayPal, avec un compte PayPal ou une carte bancaire.</p>
+        </section>
+      </div>
     }
+
+    <section class="purchases" aria-labelledby="historique">
+      <h2 id="historique">Mes achats</h2>
+      @if (historyError) {
+        <p role="alert">
+          Vos achats n'ont pas pu être chargés.
+          <button type="button" class="text-button" (click)="loadHistory()">Réessayer</button>
+        </p>
+      } @else if (!history) {
+        <p role="status">Chargement de vos achats…</p>
+      } @else if (!history.length) {
+        <p>Vous n'avez encore rien acheté. Vos achats apparaîtront ici.</p>
+      } @else {
+        <table aria-labelledby="historique">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Jetons</th>
+              <th scope="col">Montant</th>
+              <th scope="col">Référence du paiement</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of history; track item.id) {
+              <tr>
+                <td>{{ item.date | date: 'd MMMM y, HH:mm' : undefined : 'fr' }}</td>
+                <td class="number">{{ item.coins | number: '1.0-0' : 'fr' }} jetons</td>
+                <td class="number">{{ item.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}
+                  @if (item.refund; as refund) {
+                    <small>
+                      Remboursé : {{ refund.amount | currency: item.currency : 'symbol' : '1.2-2' : 'fr' }}@if (refund.coins) {, {{ refund.coins | number: '1.0-0' : 'fr' }} jetons retirés}
+                    </small>
+                  }
+                </td>
+                <td class="reference"><span>Référence </span>{{ item.reference }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
   </div>
 </main>

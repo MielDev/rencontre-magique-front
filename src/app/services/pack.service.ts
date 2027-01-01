@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PaymentPack } from '../interfaces/payment-pack';
 
-/** Retient le pack choisi entre la liste et la page de paiement. */
+/** Retient le pack choisi entre les offres publiques et la page d'achat. */
 @Injectable({
   providedIn: 'root'
 })
@@ -11,6 +11,10 @@ export class PackService {
   /** Seul l'identifiant est gardé : le prix est toujours relu sur le serveur. */
   setPack(pack: PaymentPack): void {
     sessionStorage.setItem(this.storageKey, pack.id);
+  }
+
+  clear(): void {
+    sessionStorage.removeItem(this.storageKey);
   }
 
   getPackId(): string | null {

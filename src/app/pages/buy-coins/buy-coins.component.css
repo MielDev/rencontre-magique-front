@@ -1,98 +1,336 @@
-.wallet {
+:host {
+  display: block;
+}
+
+.page {
   background: var(--el-ivoire);
+  color: var(--el-encre);
+  min-height: 90vh;
+  overflow: clip;
   padding: 116px 0 80px;
+}
+
+.shell {
+  margin: 0 auto;
+  max-width: 1130px;
+  padding: 0 24px;
+}
+
+/* Le style général des sections ajoute un fond et des marges. */
+section {
+  background: none;
+  overflow: visible;
+  padding: 0;
+}
+
+section:focus {
+  outline: none;
 }
 
 h1 {
   color: var(--el-bordeaux);
-  font-size: clamp(2.3rem, 4.4vw, 3.4rem);
+  font-size: clamp(2.5rem, 4.8vw, 3.7rem);
   font-weight: 600;
-  line-height: 1.02;
-  margin: 0 0 10px;
+  line-height: 1;
+  margin: 0;
 }
 
-.pack h2 {
+h2 {
   color: var(--el-bordeaux);
-  font-size: 1.35rem;
+  font-size: 1.9rem;
   font-weight: 600;
-  margin: 0 0 8px;
+  line-height: 1.1;
+  margin: 0;
 }
 
-.wallet p {
+p {
   color: var(--el-gris);
-  line-height: 1.7;
-  margin-bottom: 0;
+  line-height: 1.6;
+  margin: 0;
 }
 
-.wallet .price {
+.balance {
+  font-size: 1.1rem;
+  margin: 14px 0 30px;
+  min-height: 1.6em;
+}
+
+.balance strong {
   color: var(--el-bordeaux);
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.2;
-  margin: 6px 0 10px;
 }
 
-.wallet .coins {
+/* ── Choix ──────────────────────────────────────────────── */
+.counter {
+  align-items: start;
+  display: grid;
+  gap: 40px 64px;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  margin-top: 46px;
+}
+
+fieldset {
+  border: 0;
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  color: var(--el-bordeaux);
+  float: none;
+  font-family: var(--el-titre);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin-bottom: 14px;
+  padding: 0;
+  width: auto;
+}
+
+.pack {
+  align-items: center;
+  border-top: 1px solid var(--el-bord);
+  cursor: pointer;
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  min-height: 78px;
+  padding: 12px 18px 12px 14px;
+}
+
+.pack:last-of-type {
+  border-bottom: 1px solid var(--el-bord);
+}
+
+.pack:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.pack:has(:checked) {
+  background: #ecd3d3;
+}
+
+.pack:has(:focus-visible) {
+  outline: 3px solid var(--el-or);
+  outline-offset: -3px;
+}
+
+/* Le rond de choix est une perle. */
+.pack input {
+  appearance: none;
+  background: #ffffff;
+  border: 2px solid #a58e7c;
+  border-radius: 50%;
+  cursor: pointer;
+  flex: none;
+  height: 24px;
+  margin: 0;
+  outline: none;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  width: 24px;
+}
+
+.pack input:checked {
+  background: #a22c46;
+  border-color: #a22c46;
+  box-shadow: inset 0 0 0 4px #ecd3d3;
+}
+
+.amount {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.amount strong {
+  color: var(--el-bordeaux);
+  font-family: var(--el-titre);
+  font-size: 1.6rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.amount small {
+  color: var(--el-gris);
+  font-size: 0.96rem;
+}
+
+.pack:has(:checked) small {
+  color: var(--el-encre);
+}
+
+.price {
+  color: var(--el-encre);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Ticket ─────────────────────────────────────────────── */
+.ticket {
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 18px 40px rgba(72, 28, 43, 0.14);
+  padding: 30px 28px;
+  position: sticky;
+  top: 112px;
+}
+
+.ticket h2 {
+  margin-bottom: 14px;
+}
+
+dl {
+  margin: 0 0 22px;
+}
+
+dl div {
+  align-items: baseline;
+  border-bottom: 1px solid var(--el-bord);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+dt {
+  color: var(--el-gris);
+  font-weight: 500;
+}
+
+dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+}
+
+dl .total {
+  border: 0;
+  padding-top: 18px;
+}
+
+.total dt {
   color: var(--el-encre);
   font-weight: 700;
 }
 
-.wallet .messages {
-  margin-bottom: 22px;
-}
-
-@media (max-width: 640px) {
-  .wallet {
-    padding: 92px 0 56px;
-  }
-}
-
-.history-title {
+.total dd {
   color: var(--el-bordeaux);
-  font-size: 1.8rem;
+  font-family: var(--el-titre);
+  font-size: 2.3rem;
+  font-variant-numeric: lining-nums;
   font-weight: 600;
-  margin: 56px 0 14px;
+  line-height: 1;
 }
 
-.history {
-  background: #ffffff;
-  border: 1px solid rgba(72, 28, 43, 0.12);
-  border-collapse: separate;
+.note {
+  font-size: 0.95rem;
+  margin-top: 18px;
+}
+
+.thumb-bar {
+  display: none;
+}
+
+.button {
+  align-items: center;
+  background: var(--el-champagne);
+  border: 0;
   border-radius: 8px;
-  border-spacing: 0;
+  color: var(--el-bordeaux);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.04rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 28px;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--el-champagne-vif);
+  color: var(--el-bordeaux);
+}
+
+.text-button {
+  background: none;
+  border: 0;
+  color: var(--el-prune);
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── Paiement accepté ───────────────────────────────────── */
+.receipt {
+  margin-top: 46px;
+}
+
+.receipt h2 {
+  font-size: 2.6rem;
+}
+
+.receipt p {
+  font-size: 1.1rem;
+  margin-top: 10px;
+}
+
+.receipt div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin-top: 26px;
+}
+
+/* ── Achats ─────────────────────────────────────────────── */
+.purchases {
+  margin-top: 76px;
+}
+
+.purchases h2 {
+  margin-bottom: 16px;
+}
+
+table {
+  border-collapse: collapse;
   color: var(--el-encre);
   width: 100%;
 }
 
-.history th,
-.history td {
-  padding: 14px 18px;
+th,
+td {
+  border-bottom: 1px solid var(--el-bord);
+  padding: 14px 14px 14px 0;
   text-align: left;
 }
 
-.history th {
+th {
   color: var(--el-gris);
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.history td {
-  border-top: 1px solid rgba(72, 28, 43, 0.12);
-}
-
-.history .number {
+.number {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-.history .refund {
+td small {
   color: var(--el-gris);
   display: block;
+  font-size: 0.92rem;
   font-weight: 600;
   margin-top: 4px;
 }
 
-.history .reference {
+.reference {
   color: var(--el-gris);
   overflow-wrap: anywhere;
 }
@@ -101,8 +339,60 @@ h1 {
   display: none;
 }
 
+@media (max-width: 920px) {
+  .counter {
+    gap: 36px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticket {
+    position: relative;
+    scroll-margin: 90px;
+    top: auto;
+  }
+
+  /* Le total reste sous le pouce pendant le choix. */
+  .thumb-bar {
+    background: var(--el-ivoire);
+    bottom: 0;
+    display: flex;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    position: sticky;
+  }
+
+  .thumb-bar .button {
+    flex: 1;
+  }
+}
+
 @media (max-width: 640px) {
-  .history thead {
+  .page {
+    padding: 96px 0 56px;
+  }
+
+  .shell {
+    padding: 0 16px;
+  }
+
+  .balance {
+    font-size: 1.04rem;
+    margin-bottom: 22px;
+  }
+
+  .counter {
+    margin-top: 34px;
+  }
+
+  .pack {
+    gap: 14px;
+    padding: 12px 12px 12px 8px;
+  }
+
+  .ticket {
+    padding: 26px 20px;
+  }
+
+  thead {
     clip-path: inset(50%);
     height: 1px;
     overflow: hidden;
@@ -110,29 +400,26 @@ h1 {
     width: 1px;
   }
 
-  .history,
-  .history tbody {
+  table,
+  tbody {
     display: block;
   }
 
-  .history tr {
+  tr {
+    border-bottom: 1px solid var(--el-bord);
     display: grid;
     gap: 4px 12px;
     grid-template-columns: 1fr auto;
-    padding: 14px 16px;
+    padding: 14px 0;
   }
 
-  .history tr + tr {
-    border-top: 1px solid rgba(72, 28, 43, 0.12);
-  }
-
-  .history td {
+  td {
     border: 0;
     padding: 0;
   }
 
-  .history td:first-child,
-  .history .reference {
+  td:first-child,
+  .reference {
     grid-column: 1 / -1;
   }
 

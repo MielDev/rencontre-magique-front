@@ -12,7 +12,6 @@ import { ProfileComponent }      from './pages/profile/profile.component';
 import { ChatComponent }         from './pages/chat/chat.component';
 import { ProfileClientComponent } from './pages/profile-client/profile-client.component';
 import { BuyCoinsComponent }     from './pages/buy-coins/buy-coins.component';
-import { PaiementStep2Component } from './pages/paiement-step-2/paiement-step-2.component';
 import { TermsComponent }        from './pages/terms/terms.component';
 import { SafetyCenterComponent } from './pages/safety-center/safety-center.component';
 import { PrivacyPolicyComponent } from './pages/privacy-policy/privacy-policy.component';
@@ -91,7 +90,8 @@ export const routes: Routes = [
       { path: 'profile/:id',     component: ProfileComponent },
       { path: 'profile-client',  component: ProfileClientComponent },
       { path: 'buy-coins',       component: BuyCoinsComponent },
-      { path: 'paiement-step-2', component: PaiementStep2Component },
+      // Ancienne adresse du paiement, qui se fait maintenant sur la même page que le choix.
+      { path: 'paiement-step-2', redirectTo: 'buy-coins' },
       { path: 'chat',            component: ChatComponent },
       { path: 'securite',        component: SafetyCenterComponent },
     ],

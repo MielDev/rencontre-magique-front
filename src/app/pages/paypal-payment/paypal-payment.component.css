@@ -12,6 +12,11 @@
   margin: 0 0 12px;
 }
 
+/* PayPal annonce la fin du chargement bien après avoir posé ses boutons, et parfois jamais. */
+:host:has(#paypal-button-container:not(:empty)) .waiting {
+  display: none;
+}
+
 .paypal-error {
   background: var(--el-ivoire);
   border: 1px solid var(--el-bordeaux);
