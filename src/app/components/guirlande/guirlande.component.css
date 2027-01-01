@@ -1,0 +1,55 @@
+:host {
+  display: grid;
+  gap: 54px 26px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  padding-bottom: 40px;
+  position: relative;
+}
+
+/* L'accroche est au milieu du bord haut de chaque photo. */
+:host ::ng-deep > :not(svg) {
+  position: relative;
+  transform-origin: 50% 0;
+  z-index: 1;
+}
+
+svg {
+  height: 1px;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+path {
+  fill: none;
+  stroke: #cfa15c;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+/* Téléphone : une seule guirlande, qu'on fait glisser du doigt. */
+@media (max-width: 640px) {
+  :host {
+    display: flex;
+    gap: 20px;
+    margin: 0 -16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 14px 11vw 52px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  :host::-webkit-scrollbar {
+    display: none;
+  }
+
+  :host ::ng-deep > :not(svg) {
+    flex: 0 0 78vw;
+    max-width: 320px;
+    scroll-snap-align: center;
+  }
+}

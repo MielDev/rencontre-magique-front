@@ -6,6 +6,8 @@
   background: var(--el-ivoire);
   color: var(--el-encre);
   min-height: 80vh;
+  /* Le fil dépasse jusqu'aux bords de l'écran. */
+  overflow: clip;
   padding: 116px 0 80px;
 }
 
@@ -37,13 +39,7 @@ h1 {
   margin: 8px 0 0;
 }
 
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.shortcuts a,
+.unread,
 .filter-toggle,
 .pager button,
 .empty button {
@@ -62,7 +58,7 @@ h1 {
   text-decoration: none;
 }
 
-.shortcuts a:hover,
+.unread:hover,
 .filter-toggle:hover,
 .pager button:hover:not(:disabled),
 .empty button:hover {
@@ -71,116 +67,199 @@ h1 {
   color: var(--el-perle);
 }
 
+/* Recherche */
+/* Le style général des sections ajoute des marges et coupe ce qui dépasse. */
+.search,
+.profiles {
+  overflow: visible;
+  padding: 0;
+}
+
+.search {
+  margin: 28px 0 44px;
+}
+
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.city {
+  flex: 1 1 240px;
+  margin: 0;
+  position: relative;
+}
+
+.city i {
+  color: var(--el-prune);
+  left: 16px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.city input,
+.field select {
+  background: #ffffff;
+  border: 1px solid #a58e7c;
+  border-radius: 8px;
+  color: var(--el-encre);
+  font-size: 1rem;
+  height: 50px;
+  padding: 0 14px;
+  width: 100%;
+}
+
+.city input {
+  padding-left: 44px;
+}
+
+.city input::placeholder {
+  color: #7d6a72;
+}
+
+.genders {
+  background: #ffffff;
+  border: 1px solid #a58e7c;
+  border-radius: 8px;
+  display: flex;
+  gap: 2px;
+  height: 50px;
+  padding: 2px;
+}
+
+.genders button,
+.choices button,
+.applied button {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--el-bordeaux);
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.genders button:hover,
+.choices button:hover {
+  background: var(--el-ivoire);
+}
+
+.genders button[aria-pressed='true'],
+.choices button[aria-pressed='true'] {
+  background: var(--el-bordeaux);
+  color: #ffffff;
+}
+
 .filter-toggle {
+  min-height: 50px;
+}
+
+.filter-toggle[aria-expanded='true'] {
+  background: #ecd3d3;
+}
+
+.filter-toggle[aria-expanded='true']:hover {
+  color: var(--el-bordeaux);
+}
+
+.filters {
+  display: grid;
+  gap: 22px 40px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding-top: 24px;
+}
+
+.filters[hidden] {
   display: none;
 }
 
-/* Filtres */
-.filters {
-  align-items: end;
-  border-bottom: 1px solid var(--el-bord);
-  border-top: 1px solid var(--el-bord);
-  display: grid;
-  gap: 20px 32px;
-  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr) minmax(150px, 0.7fr);
-  margin: 28px 0 20px;
-  padding: 20px 0;
-}
-
 .field {
+  align-content: start;
   display: grid;
   gap: 8px;
   margin: 0;
 }
 
 .field > span {
-  color: var(--el-encre);
-  font-size: 0.92rem;
+  color: var(--el-bordeaux);
   font-weight: 700;
-}
-
-.field input[type='search'],
-.field select {
-  background: #ffffff;
-  border: 1px solid var(--el-bord);
-  border-radius: 8px;
-  color: var(--el-encre);
-  font-size: 1rem;
-  min-height: 46px;
-  padding: 10px 14px;
-  width: 100%;
 }
 
 .field input[type='range'] {
   accent-color: var(--el-bordeaux);
-  height: 46px;
+  height: 50px;
   width: 100%;
-}
-
-.choices {
-  display: flex;
-  gap: 8px;
 }
 
 .interests {
   grid-column: 1 / -1;
 }
 
-.interests .choices {
+.choices,
+.applied {
+  display: flex;
   flex-wrap: wrap;
-}
-
-.interests .choices button {
-  font-size: 0.92rem;
-  min-height: 44px;
-  padding: 8px 14px;
-}
-
-.result-count {
-  color: var(--el-gris);
-  margin: 0 0 16px;
+  gap: 8px;
 }
 
 .choices button {
   background: #ffffff;
-  border: 1px solid var(--el-bord);
-  border-radius: 8px;
-  color: var(--el-bordeaux);
-  cursor: pointer;
-  font-weight: 700;
-  min-height: 46px;
-  padding: 10px 18px;
 }
 
-.choices button:hover {
-  border-color: var(--el-prune);
+.applied {
+  margin-top: 16px;
 }
 
-.choices button.active {
-  background: var(--el-bordeaux);
-  border-color: var(--el-bordeaux);
-  color: var(--el-perle);
+.applied button {
+  align-items: center;
+  background: #ecd3d3;
+  display: inline-flex;
+  gap: 10px;
 }
 
-.reset {
+.applied button:hover {
+  background: #e3c0c1;
+}
+
+.applied i {
+  font-size: 0.8rem;
+}
+
+.applied .reset {
   background: none;
-  border: 0;
-  color: var(--el-prune);
-  cursor: pointer;
-  font-weight: 700;
-  justify-self: start;
-  min-height: 46px;
-  padding: 0;
+  padding: 0 8px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
+.result-count {
+  color: var(--el-gris);
+  margin: 16px 0 0;
+}
+
+.result-count:empty {
+  display: none;
+}
+
 /* Profils */
 .profiles {
-  display: grid;
-  padding: 0;
-  gap: 22px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  scroll-margin-top: 130px;
+}
+
+.waiting-photo {
+  animation: wait 1.4s ease-in-out infinite alternate;
+  aspect-ratio: 4 / 6.1;
+  background: #ffffff;
+  border-radius: 3px;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.55;
+  }
 }
 
 /* Etat vide et pagination */
@@ -217,53 +296,58 @@ h1 {
   cursor: default;
 }
 
-@media (max-width: 960px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 640px) {
   .discover {
-    padding: 92px 0 56px;
+    padding: 96px 0 56px;
   }
 
   .shell {
     padding: 0 16px;
   }
 
-  .shortcuts {
+  .unread {
     width: 100%;
   }
 
-  .shortcuts a {
-    flex: 1 1 auto;
-    font-size: 0.92rem;
-    padding: 10px 12px;
+  .search {
+    margin: 22px 0 26px;
+  }
+
+  .city {
+    flex-basis: 100%;
+  }
+
+  .genders {
+    flex: 1;
+  }
+
+  .genders button {
+    flex: 1;
+    padding: 0 8px;
   }
 
   .filter-toggle {
-    display: flex;
-    margin: 12px 0 22px;
-    width: 100%;
+    padding: 0;
+    width: 50px;
+  }
+
+  /* Le nom du bouton reste lu, mais l'icône suffit à l'œil. */
+  .filter-toggle span {
+    clip-path: inset(50%);
+    position: absolute;
   }
 
   .filters {
-    display: none;
     grid-template-columns: minmax(0, 1fr);
-    margin: 0 0 24px;
   }
 
-  .filters.open {
-    display: grid;
+  .pager {
+    margin-top: 10px;
   }
+}
 
-  .choices button {
-    flex: 1;
-    padding: 10px;
-  }
-
-  .interests .choices button {
-    flex: 0 1 auto;
+@media (prefers-reduced-motion: reduce) {
+  .waiting-photo {
+    animation: none;
   }
 }

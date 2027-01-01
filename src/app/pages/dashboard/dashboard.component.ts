@@ -1,11 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { catchError, debounceTime, EMPTY, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { INTERESTS, toggleInterest } from '../../interests';
 import { CompteFictifService, ProfileSearchResult } from '../../services/compte-fictif.service';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HeartLoaderComponent } from '../heart-loader/heart-loader.component';
+import { GuirlandeComponent } from '../../components/guirlande/guirlande.component';
 import { NotificationService } from '../../services/notification.service';
 import { FavoriteService } from '../../services/favorite.service';
 import { ProfileCardComponent, ProfileCardData } from '../../components/profile-card/profile-card.component';
@@ -27,11 +27,13 @@ interface DashboardConversation {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterModule, CommonModule, ProfileCardComponent, HeartLoaderComponent],
+  imports: [RouterModule, CommonModule, GuirlandeComponent, ProfileCardComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  @ViewChild('profilesTop') private profilesTop?: ElementRef<HTMLElement>;
+
   readonly itemsPerPage = 9;
   /** Sélection du jour, affichée tant qu'aucun filtre n'est actif. */
   selection: ProfileCardData[] = [];
@@ -39,8 +41,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   searchResult: ProfileSearchResult | null = null;
   hasSearchError = false;
   currentPage = 1;
-  isDarkMode: boolean = false;
-  isLoading = false;
+  /** La sélection du jour n'est pas encore arrivée. */
+  isLoading = true;
   locationTerm = '';
   selectedGender = '';
   readonly highestAge = 110;
@@ -89,20 +91,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isLoading = true;
     this.clientInfo = this.authService.getUserInfo();
 
     this.clientService.getCurrentClient().subscribe({
       next: (client: Client) => {
         this.clients = client ? [client] : [];
         this.clientLog = client;
-        this.isLoading = false;
         this.loadUnreadTotal();
         this.startUnreadRefresh();
         this.connectRealtimeUnread();
       },
       error: (error) => {
-        this.isLoading = false;
         if (this.authService.handleInvalidSession(error)) {
           return;
         }
@@ -127,7 +126,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private fetchSelection(): void {
-    this.isLoading = true;
     this.compteFictifService.getDailySelection().subscribe({
       next: (data) => {
         this.selection = Array.isArray(data?.profiles) ? data.profiles : [];
@@ -198,6 +196,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
     } else {
       this.currentPage = page;
     }
+    this.profilesTop?.nativeElement.scrollIntoView({ block: 'start' });
+  }
+
+  /** « Nouvelle sélection dans 7 h », d'après la date donnée par le serveur. */
+  get selectionNotice(): string {
+    const minutes = Math.ceil((new Date(this.selectionCycle?.expiresAt ?? 0).getTime() - Date.now()) / 60000);
+    if (minutes <= 0) {
+      return `Votre sélection de profils change toutes les ${this.selectionCycle?.durationHours || 24} heures.`;
+    }
+    return `Votre sélection du moment. La prochaine arrive dans ${minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 60)} h`}.`;
+  }
+
+  /** Filtres du panneau : visibles et retirables même quand il est fermé. */
+  get appliedFilters(): { label: string; remove: () => void }[] {
+    return [
+      ...(this.ageMax < this.highestAge ? [{ label: `Jusqu'à ${this.ageMax} ans`, remove: () => this.setAgeMax(this.highestAge) }] : []),
+      ...(this.selectedLanguage ? [{ label: this.selectedLanguage, remove: () => this.setLanguage('') }] : []),
+      ...this.interests.filter(({ code }) => this.selectedInterests.includes(code))
+        .map(({ code, label }) => ({ label, remove: () => this.toggleInterest(code) }))
+    ];
   }
 
   getWelcomeName(): string {
@@ -229,12 +247,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   onAgeMaxChange(event: Event): void {
-    this.ageMax = Number((event.target as HTMLInputElement).value);
+    this.setAgeMax(Number((event.target as HTMLInputElement).value));
+  }
+
+  private setAgeMax(age: number): void {
+    this.ageMax = age;
     this.applyFilters();
   }
 
   onLanguageChange(event: Event): void {
-    this.selectedLanguage = (event.target as HTMLSelectElement).value;
+    this.setLanguage((event.target as HTMLSelectElement).value);
+  }
+
+  private setLanguage(language: string): void {
+    this.selectedLanguage = language;
     this.applyFilters();
   }
 

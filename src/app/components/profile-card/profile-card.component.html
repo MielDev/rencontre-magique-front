@@ -1,22 +1,26 @@
 <article class="profile">
-  <a class="photo" [routerLink]="['/dashboard/profile', profile.id]"
-    [attr.aria-label]="'Voir le profil de ' + profile.username">
-    <img [src]="profile.photo_profil || defaultPhoto" alt="" loading="lazy" (error)="useDefaultPhoto($event)">
+  <span class="peg" [class.loved]="favorites.isFavorite(profile.id)" aria-hidden="true">
+    <svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 11.6 1 7a5.6 5.6 0 0 1 11-1.8A5.6 5.6 0 0 1 23 7c0 4.6-4 8.5-11 14Z"/></svg>
+  </span>
+
+  <a class="photo" [routerLink]="['/dashboard/profile', profile.id]" [attr.aria-label]="'Voir le profil de ' + profile.username">
+    <img [src]="profile.photo_profil || defaultPhoto" alt="" loading="lazy" draggable="false" (error)="useDefaultPhoto($event)">
   </a>
+
   <button type="button" class="favorite" appHeartBeat [attr.aria-pressed]="favorites.isFavorite(profile.id)"
     [attr.aria-label]="'Garder ' + profile.username + ' dans mes favoris'" (click)="favorites.toggle(profile.id)">
     <i class="bi" [class.bi-heart]="!favorites.isFavorite(profile.id)"
       [class.bi-heart-fill]="favorites.isFavorite(profile.id)" aria-hidden="true"></i>
   </button>
+
   <div class="identity">
     <h2>{{ profile.username }}@if (profile.age) {, {{ profile.age }} ans}</h2>
-    <p>{{ location }}</p>
-    @if (profile.profession) {
-      <p>{{ profile.profession }}</p>
-    }
-    <div class="profile-actions">
-      <a class="write" routerLink="/dashboard/chat" [queryParams]="{ profilFictifId: profile.id }">Écrire</a>
-      <a class="view" [routerLink]="['/dashboard/profile', profile.id]">Voir le profil</a>
-    </div>
+    <p>{{ details }}</p>
+  </div>
+
+  <div class="profile-actions">
+    <a class="write" routerLink="/dashboard/chat" [queryParams]="{ profilFictifId: profile.id }"
+      [attr.aria-label]="'Écrire à ' + profile.username">Écrire</a>
+    <a class="view" [routerLink]="['/dashboard/profile', profile.id]">Voir le profil</a>
   </div>
 </article>

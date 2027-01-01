@@ -3,78 +3,86 @@
     <header class="top">
       <div>
         <h1>Bonjour {{ getWelcomeName() }}</h1>
-        <p>Votre sélection de profils change toutes les {{ selectionCycle?.durationHours || 24 }} heures.</p>
+        <p>{{ selectionNotice }}</p>
       </div>
-
-      <div class="shortcuts">
-        <a routerLink="/dashboard/chat">
-          <i class="bi bi-chat-dots" aria-hidden="true"></i>
-          {{ unreadTotal > 0 ? getUnreadLabel() : 'Mes messages' }}
-        </a>
-        <a routerLink="/dashboard/buy-coins">
-          <i class="bi bi-coin" aria-hidden="true"></i>
-          Acheter des jetons
-        </a>
-      </div>
+      <a class="unread" *ngIf="unreadTotal > 0" routerLink="/dashboard/chat">
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        {{ getUnreadLabel() }}
+      </a>
     </header>
 
-    <button type="button" class="filter-toggle" [attr.aria-expanded]="isFilterVisible" aria-controls="filters"
-      (click)="toggleFilter()">
-      <i class="bi bi-sliders" aria-hidden="true"></i>
-      Filtrer les profils
-    </button>
+    <section class="search" aria-label="Recherche de profils">
+      <div class="search-bar">
+        <label class="city" for="city-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span class="visually-hidden">Ville ou pays</span>
+          <input id="city-search" type="search" [value]="locationTerm" (input)="onLocationTermChange($event)"
+            placeholder="Ville ou pays">
+        </label>
 
-    <section id="filters" class="filters" [class.open]="isFilterVisible" aria-label="Filtres de recherche">
-      <label class="field" for="city-search">
-        <span>Ville ou pays</span>
-        <input id="city-search" type="search" [value]="locationTerm" (input)="onLocationTermChange($event)"
-          placeholder="Paris, Lyon, Belgique…">
-      </label>
+        <div class="genders" role="group" aria-label="Je recherche">
+          <button type="button" *ngFor="let gender of genders" [attr.aria-pressed]="selectedGender === gender"
+            (click)="setGender(gender)">{{ gender }}</button>
+        </div>
 
-      <div class="field" role="group" aria-labelledby="gender-label">
-        <span id="gender-label">Je recherche</span>
-        <div class="choices">
-          <button type="button" *ngFor="let gender of genders" [class.active]="selectedGender === gender"
-            [attr.aria-pressed]="selectedGender === gender" (click)="setGender(gender)">{{ gender }}</button>
+        <button type="button" class="filter-toggle" [attr.aria-expanded]="isFilterVisible" aria-controls="filters"
+          (click)="toggleFilter()">
+          <i class="bi bi-sliders" aria-hidden="true"></i>
+          <span>Plus de filtres</span>
+        </button>
+      </div>
+
+      <div id="filters" class="filters" [hidden]="!isFilterVisible">
+        <label class="field" for="age-slider">
+          <span>{{ ageMax < highestAge ? "Jusqu'à " + ageMax + ' ans' : 'Tous les âges' }}</span>
+          <input id="age-slider" type="range" min="18" [max]="highestAge" step="1" [value]="ageMax" (input)="onAgeMaxChange($event)">
+        </label>
+
+        <label class="field" for="language">
+          <span>Langue</span>
+          <select id="language" [value]="selectedLanguage" (change)="onLanguageChange($event)">
+            <option value="">Toutes</option>
+            <option *ngFor="let language of languages" [value]="language">{{ language }}</option>
+          </select>
+        </label>
+
+        <div class="field interests" role="group" aria-labelledby="interests-label" *ngIf="interests.length">
+          <span id="interests-label">Centres d'intérêt</span>
+          <div class="choices">
+            <button type="button" *ngFor="let interest of interests"
+              [attr.aria-pressed]="selectedInterests.includes(interest.code)"
+              (click)="toggleInterest(interest.code)">{{ interest.label }}</button>
+          </div>
         </div>
       </div>
 
-      <label class="field" for="age-slider">
-        <span>Jusqu'à {{ ageMax }} ans</span>
-        <input id="age-slider" type="range" min="18" max="110" step="1" [value]="ageMax"
-          (input)="onAgeMaxChange($event)">
-      </label>
-
-      <label class="field" for="language">
-        <span>Langue</span>
-        <select id="language" [value]="selectedLanguage" (change)="onLanguageChange($event)">
-          <option value="">Toutes</option>
-          <option *ngFor="let language of languages" [value]="language">{{ language }}</option>
-        </select>
-      </label>
-
-      <div class="field interests" role="group" aria-labelledby="interests-label">
-        <span id="interests-label">Centres d'intérêt</span>
-        <div class="choices">
-          <button type="button" *ngFor="let interest of interests"
-            [class.active]="selectedInterests.includes(interest.code)"
-            [attr.aria-pressed]="selectedInterests.includes(interest.code)"
-            (click)="toggleInterest(interest.code)">{{ interest.label }}</button>
-        </div>
+      <div class="applied" *ngIf="hasActiveFilters()">
+        <button type="button" *ngFor="let filter of appliedFilters" (click)="filter.remove()"
+          [attr.aria-label]="'Retirer le filtre ' + filter.label">
+          {{ filter.label }}
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="reset" (click)="resetFilters()">Tout effacer</button>
       </div>
 
-      <button type="button" class="reset" *ngIf="hasActiveFilters()" (click)="resetFilters()">Tout effacer</button>
+      <p class="result-count" role="status">
+        <ng-container *ngIf="searchResult?.total as total">
+          {{ total }} profil{{ total > 1 ? 's' : '' }} trouvé{{ total > 1 ? 's' : '' }} parmi tous les profils
+        </ng-container>
+      </p>
     </section>
 
-    <p class="result-count" role="status">
-      <ng-container *ngIf="searchResult?.total as total">
-        {{ total }} profil{{ total > 1 ? 's' : '' }} trouvé{{ total > 1 ? 's' : '' }} parmi tous les profils
-      </ng-container>
-    </p>
-
-    <section class="profiles" *ngIf="!hasSearchError" [attr.aria-label]="searchResult ? 'Résultats de la recherche' : 'Profils de la sélection'">
-      <app-profile-card *ngFor="let profil of profiles; let i = index; trackBy: trackById" [profile]="profil"
-        [style.animation-delay.ms]="i * 70"></app-profile-card>
+    <section #profilesTop class="profiles" *ngIf="!hasSearchError && (isLoading || profiles.length)" [attr.aria-busy]="isLoading"
+      [attr.aria-label]="searchResult ? 'Résultats de la recherche' : 'Profils de la sélection'">
+      <app-guirlande *ngIf="isLoading; else loaded">
+        <div class="waiting-photo" *ngFor="let slot of [1, 2, 3, 4]" aria-hidden="true"></div>
+      </app-guirlande>
+      <ng-template #loaded>
+        <app-guirlande>
+          <app-profile-card *ngFor="let profil of profiles; let i = index; trackBy: trackById" [profile]="profil"
+            [style.animation-delay.ms]="i * 60"></app-profile-card>
+        </app-guirlande>
+      </ng-template>
     </section>
 
     <div class="empty" *ngIf="hasSearchError" role="alert">
@@ -96,6 +104,4 @@
       <button type="button" [disabled]="currentPage === totalPages" (click)="changePage(1)">Suivants</button>
     </nav>
   </div>
-
-  <app-heart-loader [isLoading]="isLoading" [darkMode]="isDarkMode" loadingText="Veuillez patienter..."></app-heart-loader>
 </main>

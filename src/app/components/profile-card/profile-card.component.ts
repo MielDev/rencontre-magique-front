@@ -26,12 +26,14 @@ export class ProfileCardComponent {
 
   constructor(readonly favorites: FavoriteService) {}
 
-  get location(): string {
-    return [this.profile.ville, this.profile.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
+  get details(): string {
+    const place = [this.profile.ville, this.profile.pays].filter(Boolean).join(', ') || 'Lieu non précisé';
+    return [place, this.profile.profession].filter(Boolean).join(' · ');
   }
 
   get defaultPhoto(): string {
-    return this.profile.sexe === 'Homme' ? '/img/homme.com.png' : '/img/femme.png';
+    // Selon le formulaire d'origine : « Homme », « homme » ou « Masculin ».
+    return /^[hm]/i.test(this.profile.sexe ?? '') ? '/img/homme.com.png' : '/img/femme.png';
   }
 
   /** Remplace une photo introuvable par l'image neutre. */

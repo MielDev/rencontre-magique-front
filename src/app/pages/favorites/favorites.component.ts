@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GuirlandeComponent } from '../../components/guirlande/guirlande.component';
 import { ProfileCardComponent, ProfileCardData } from '../../components/profile-card/profile-card.component';
 import { AuthService } from '../../services/auth.service';
 import { FavoriteService } from '../../services/favorite.service';
@@ -7,7 +8,7 @@ import { FavoriteService } from '../../services/favorite.service';
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [RouterLink, ProfileCardComponent],
+  imports: [RouterLink, GuirlandeComponent, ProfileCardComponent],
   templateUrl: './favorites.component.html',
   styleUrls: ['../dashboard/dashboard.component.css', './favorites.component.css'],
 })
